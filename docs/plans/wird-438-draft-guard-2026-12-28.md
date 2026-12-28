@@ -53,3 +53,17 @@ The same-branch correction escapes literal shell-variable dollars in every affec
 ## Trigger reliability correction
 
 Repeated `pull_request_target` runs ended `startup_failure` before any job was created, including after the original implementation and on the new branch. There were no job logs to attribute this to the shell or the workflow logic. Rather than treating these as passes or repeatedly rerunning them, the trigger was moved to `workflow_run` for the trusted `TypeScript build` workflow, on both `requested` and `completed`. The guard therefore runs from the default-branch workflow definition, receives the associated PR metadata, and still performs only GitHub API reads plus the narrowly scoped Draft conversion. It does not checkout or execute PR code. The event contract is now explicitly covered by the focused test.
+
+
+## Second CI failure diagnosis and same-branch corrective plan — 2026-12-28
+
+The first completed \`live-production-qa\` run on \`2fbe78fcd1e95c170e9f16a18ff8c789b8aa66cf\` failed in two candidate-preview-only steps:
+- \`live-learning-route-focused-audit.mjs\`: all six student/teacher/admin × 390/1440 login attempts timed out waiting for \`.demo-access button\`.
+- \`live-bottom-nav-end-scroll-390.mjs\`: all three role attempts timed out waiting for the same selector.
+The logs show \`VISUAL_DEMO_ONLY=true\`, no owner-approved auth credentials, and a candidate preview build that did not expose \`.demo-access\`. The source \`App.tsx\` renders that local display-only access section only when \`VITE_ACADEMY_QUICK_ACCESS=true\`; \`enterQuickAccess\` additionally requires \`VITE_ACADEMY_DEMO_MODE=true\`. The candidate preview workflow's exact branch allowlists did not include this workflow-only #446 branch, so both flags were false. This is a CI preview configuration mismatch, not an app route defect, not an Auth timeout, and not evidence of authenticated production state.
+
+### Corrective plan (same branch only)
+1. Add only \`fix/wird-438-owner-draft-clearance-gate-2026-12-28\` to the candidate-preview build allowlists for \`VITE_ACADEMY_DEMO_MODE\` and \`VITE_ACADEMY_QUICK_ACCESS\` in \`.github/workflows/live-production-role-mushaf.yml\`. These flags apply only to the local candidate preview build step; do not change production deployment settings or production env.
+2. Add a focused contract assertion to \`apps/web/scripts/single-active-pr-draft-guard.test.mjs\` that the #446 branch is included in both preview-only allowlists and that no \`LIVE_DEMO_*\` credentials are introduced for it.
+3. Re-run \`npm run check\`, validate, both independent builds, GitGuardian, and live-production-qa on the new exact branch head. Inspect every failure from its logs; do not weaken assertions or count skipped auth evidence as PASS.
+4. Keep PR #446 Draft until all five required checks are SUCCESS on one exact head with a documented scoped PASS. No credentials, Supabase writes, demo sessions in production, schema/RLS/secrets, landing/pricing/mascot changes, or #200 changes.
