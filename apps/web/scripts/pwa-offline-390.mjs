@@ -70,7 +70,7 @@ try{
  await waitForScript('/sw.js');
  await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js'),null,{timeout:15000});
  fs.rmSync(nextWorkerPath,{force:true});generatedWorkerPath=null;
- const cacheState=await page.evaluate(async(name)=>({keys:await caches.keys(),urls:(await caches.open(name)).keys().then(requests=>requests.map(request=>request.url))}),shellCache);
+ const cacheState=await page.evaluate(async(name)=>({keys:await caches.keys(),urls:await (await caches.open(name)).keys().then(requests=>requests.map(request=>request.url))}),shellCache);
  assert.ok(cacheState.keys.includes(shellCache),'the exact current release shell cache must be active');
  assert.ok(cacheState.urls.some(url=>url.endsWith('/index.html')));
  assert.ok(!cacheState.keys.some(key=>key.startsWith('wird-shell-')&&key!==shellCache&&key!==assetCache),'no prior release cache may survive activation');
