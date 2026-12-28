@@ -751,8 +751,8 @@ jobs:
           PUBLIC_PLANS_CACHE_OUTCOME: ${{ steps.public_plans_cache.outcome }}
           UI_UX_CACHE_REQUIRED: ${{ steps.batch_mode.outputs.ui_ux_cache_required }}
           PR_HEAD_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref_name }}
-          PR_HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
-          CANDIDATE_PREVIEW_URL: ${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_name == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28')) && 'http://127.0.0.1:4173' || '' }}
+          PR_HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || '' }}
+          CANDIDATE_PREVIEW_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || '' }}
         run: |
           node --input-type=module <<'NODE'
           const uiUxOnly = process.env.UI_UX_ONLY === 'true';
