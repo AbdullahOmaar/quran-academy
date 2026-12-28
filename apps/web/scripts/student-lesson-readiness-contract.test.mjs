@@ -112,12 +112,12 @@ test('390px and 1440px browser checks require the card on planned student detail
 
 test('live production QA keeps this branch UI-only and excludes production writes', async () => {
   const workflow = await read('../../../.github/workflows/live-production-role-mushaf.yml')
-  const branch = 'feat/student-lesson-readiness-2026-12-26'
   const qaJobStart = workflow.indexOf('live-production-qa:');
   const qaJobEnd = workflow.indexOf('\n    runs-on:', qaJobStart);
   const qaJobHeader = workflow.slice(qaJobStart, qaJobEnd);
-  assert.ok(qaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'") && !qaJobHeader.includes('head.ref =='))
-  assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'))
+  assert.ok(qaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'") && qaJobHeader.includes('needs: preview-eligibility') && !qaJobHeader.includes('head.ref =='))
+  assert.ok(workflow.includes('LOCAL_PREVIEW_ALLOWED: ${{ needs.preview-eligibility.outputs.local_preview }}'))
+  assert.ok(workflow.includes('if [ "$EVENT_NAME" = "pull_request" ] && [ "$LOCAL_PREVIEW_ALLOWED" = "true" ]; then'))
   assert.match(workflow, /ui_ux_only=true/)
   assert.match(workflow, /steps\.batch_mode\.outputs\.ui_ux_only != 'true'/)
 })
