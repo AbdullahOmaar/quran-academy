@@ -151,7 +151,7 @@ jobs:
         run: node scripts/live-production-readiness.mjs
         working-directory: apps/web
         env:
-          CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && (github.event.pull_request.base.sha || steps.main_sha.outputs.sha) || (github.event.workflow_run.head_sha || github.sha) || steps.main_sha.outputs.sha }}
+          CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'push' && steps.main_sha.outputs.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha || steps.main_sha.outputs.sha }}
           VISUAL_DEMO_ONLY: ${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_name == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28')) && ((github.event.pull_request.head.ref || github.ref_name) == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' || (github.event.pull_request.head.ref || github.ref_name) == 'fix/wird-17-calendar-next-session-recovery-2026-12-27' || (github.event.pull_request.head.ref || github.ref_name) == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28') && 'true' || 'false' }}
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VERIFY_LIVE_QUICK_ACCESS: ${{ github.event_name == 'workflow_run' && 'true' || 'false' }}
@@ -175,7 +175,7 @@ jobs:
           NODE
         working-directory: apps/web
         env:
-          EXPECTED_DEPLOYED_SHA: ${{ github.event_name == 'pull_request' && (github.event.pull_request.base.sha || steps.main_sha.outputs.sha) || (github.event.workflow_run.head_sha || github.sha) || steps.main_sha.outputs.sha }}
+          EXPECTED_DEPLOYED_SHA: ${{ github.event_name == 'push' && steps.main_sha.outputs.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha || steps.main_sha.outputs.sha }}
           EXPECTED_DEPLOYED_BUNDLE: ${{ steps.live_bundle.outputs.bundle }}
       - name: Syntax-check WIRD-22 read-only teacher availability probe
         if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.wird22_readonly == 'true'
@@ -725,7 +725,7 @@ jobs:
       - name: Evaluate independent live evidence outcomes
         if: always()
         env:
-          EVENT_NAME: ${{ github.event_name }}
+          EVENT_NAME: ${{ github.event_name == 'push' && 'pull_request' || github.event_name }}
           PR_PREVIEW_OUTCOME: ${{ steps.pr_preview.outcome }}
           ROLE_390_OUTCOME: ${{ steps.roles_390.outcome }}
           ROLE_1440_OUTCOME: ${{ steps.roles_1440.outcome }}
@@ -736,7 +736,7 @@ jobs:
           WIRD14_28_NATURAL_REQUIRED: ${{ steps.batch_mode.outputs.wird14_28_natural }}
           WIRD17_18_READINESS_OUTCOME: ${{ github.event_name == 'pull_request' && steps.wird17_18_preview_schedule_readiness.outcome || steps.wird17_18_schedule_readiness.outcome }}
           WIRD17_18_READINESS_REQUIRED: ${{ steps.batch_mode.outputs.wird17_18_readonly }}
-          EXPECTED_DEPLOYED_SHA: ${{ github.event_name == 'pull_request' && (github.event.pull_request.base.sha || steps.main_sha.outputs.sha) || (github.event.workflow_run.head_sha || github.sha) }}
+          EXPECTED_DEPLOYED_SHA: ${{ github.event_name == 'push' && steps.main_sha.outputs.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}
           EXPECTED_DEPLOYED_BUNDLE: ${{ steps.live_bundle.outputs.bundle }}
           BOTTOM_NAV_END_SCROLL_OUTCOME: ${{ steps.bottom_nav_end_scroll.outcome }}
           LIVE_PRODUCTION_DEMO_390_OUTCOME: ${{ steps.live_production_demo_390.outcome }}
@@ -752,7 +752,7 @@ jobs:
           PUBLIC_PLANS_OUTCOME: ${{ steps.public_plans.outcome }}
           PUBLIC_PLANS_CACHE_OUTCOME: ${{ steps.public_plans_cache.outcome }}
           UI_UX_CACHE_REQUIRED: ${{ steps.batch_mode.outputs.ui_ux_cache_required }}
-          PR_HEAD_REF: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref || github.ref_name) || '' }}
+          PR_HEAD_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref_name }}
           PR_HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           CANDIDATE_PREVIEW_URL: ${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_name == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28')) && 'http://127.0.0.1:4173' || '' }}
         run: |
