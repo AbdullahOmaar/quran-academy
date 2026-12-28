@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { isProductionWriteAllowed } from './production-write-allowlist.mjs'
 
 const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
 const mascotMatrix = readFileSync(new URL('./wird-28-live-mascot-state-matrix.mjs', import.meta.url), 'utf8')
@@ -655,21 +656,16 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
   assert.equal(cancelPolicy.trim(), 'cancel-in-progress: false',
     'shared-account QA runs must not be cancelled while a role/browser journey is in progress');
 
-  const writeEnv = workflow.split(String.fromCharCode(10)).find(line =>
-    line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:')) || '';
-  for (const required of [
-    "vars.LIVE_DEMO_WRITE_APPROVED_BRANCH != ''",
-    'github.event.pull_request.head.ref == vars.LIVE_DEMO_WRITE_APPROVED_BRANCH',
-    "vars.LIVE_DEMO_WRITE_APPROVAL_REFERENCE != ''",
-    "secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES == 'true'"
-  ]) assert.ok(writeEnv.includes(required), 'production writes require exact owner approval: ' + required);
+  const writeEnv = workflow.split(String.fromCharCode(10)).find(line => line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:')) || '';
+  for (const required of ['vars.PRODUCTION_WRITE_ALLOWED_BRANCHES','vars.PRODUCTION_WRITE_APPROVAL_REFERENCE','secrets.PRODUCTION_WRITE_OPT_IN_SECRET']) {
+    assert.ok(writeEnv.includes(required), 'production writes require the exact owner-managed allowlist: ' + required);
+  }
+  assert.ok(workflow.includes('isProductionWriteAllowed'));
+  assert.ok(workflow.includes('PRODUCTION_WRITE_OPT_IN: ${{ steps.batch_mode.outputs.production_write_opt_in }}'));
   assert.ok(workflow.includes('ui_ux_only=true'), 'the workflow starts in read-only mode');
-  assert.ok(writeEnv.includes("github.event.pull_request.head.ref != 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'"), 'the bootstrap PR is excluded from production writes even if approval inputs are accidentally set');
-
   const unknownBranch = 'qa/unlisted-negative-branch';
-  const writeApproved = ({ branch, approvedBranch, approvalReference, secret }) =>
-    Boolean(approvedBranch && branch === approvedBranch && approvalReference && secret === 'true');
-  const unlisted = { branch: unknownBranch, approvedBranch: '', approvalReference: '', secret: '' };
+  assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: unknownBranch, allowlistedBranches: '', approvalReference: '', optInSecret: '' }), false, 'an unlisted branch cannot enable writes');
+  assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: 'fix/owner-approved', allowlistedBranches: 'fix/owner-approved', approvalReference: 'OWNER-123', optInSecret: 'true' }), true, 'a positively allowlisted exact branch is accepted');
   assert.equal(triggerLine.includes("github.event.pull_request.base.ref == 'main'"), true,
     'an unlisted branch targeting main still enters QA');
   assert.equal(writeApproved(unlisted), false,
