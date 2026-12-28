@@ -474,14 +474,14 @@ test('unlisted branches receive no LIVE_DEMO credentials and cannot reach authen
   assert.deepEqual(injectedCredentials, Object.fromEntries(credentialNames.map(name => [name, ''])),
     'all role credential values remain empty for an unlisted branch');
 
-  const lines = workflow.split('\\n');
-  const credentialLines = lines.filter(line => /^\\s+LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/.test(line));
+  const lines = workflow.split('\n');
+  const credentialLines = lines.filter(line => /^\s+LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/.test(line));
   assert.ok(credentialLines.length >= 6);
   assert.ok(credentialLines.every(line =>
     line.includes("github.event.pull_request.head.ref == vars.WIRD_AUTH_READS_APPROVED_BRANCH") &&
     line.includes("vars.WIRD_AUTH_READS_APPROVAL_REFERENCE != ''") &&
     line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") &&
-    /secrets\\.LIVE_DEMO_/.test(line)),
+    /secrets\.LIVE_DEMO_/.test(line)),
   'every role secret expression requires exact branch, approval reference and the computed owner gate');
 
   const authStep = workflow.split('      - name: Capture authenticated role/theme screenshots for official Nusuk comparison')[1]?.split('      - name: Upload Nusuk parity diagnostics')[0] || '';
@@ -492,7 +492,10 @@ test('unlisted branches receive no LIVE_DEMO credentials and cannot reach authen
     compareStep.includes("steps.nusuk_theme_matrix.outcome == 'success'"));
   assert.doesNotMatch(publicAssetsStep, /LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD)/,
     'public reference-asset capture is separate and receives no role credentials');
-  const workflowOnlyBatch = (lines.find(line => line.includes('workflow_only_batch=true')) || '').includes(branch);\n  const nusukComparisonAllowed = authApproved && !workflowOnlyBatch;\n  assert.equal(nusukComparisonAllowed, false, 'unapproved workflow-only branch cannot enter the authenticated comparison path');
+
+  const workflowOnlyBatch = (lines.find(line => line.includes('workflow_only_batch=true')) || '').includes(branch);
+  const nusukComparisonAllowed = authApproved && !workflowOnlyBatch;
+  assert.equal(nusukComparisonAllowed, false, 'unapproved workflow-only branch cannot enter the authenticated comparison path');
 
   const workflowOnlySelector = lines.find(line => line.includes('workflow_only_batch=true')) || '';
   assert.ok(workflowOnlySelector.includes(branch), 'this security-only PR is explicitly routed to the minimal read-only workflow lane');
