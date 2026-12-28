@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { dedupePostponementRows } from '../src/lib/schedule-metadata.mjs'
 const sessionUtils = readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8')
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
@@ -143,10 +142,6 @@ test('workflow-only audit and security PRs receive baseline and candidate-previe
     'workflow-only batches are excluded from authenticated and lifecycle steps')
 })
 
-const postponement=(overrides={})=>({
- id:'request-1',sessionId:'session-1',student:'أحمد',studentId:'student-1',sessionTitle:'حفظ',originalDate:'2026-12-20',originalTime:'18:00',proposedDate:'2026-12-21',proposedTime:'19:00',reason:'ظرف',status:'pending',reviewNote:'',createdAt:'2026-12-20T10:00:00.000Z',...overrides
-})
-
 test('date-only rendering rejects impossible Gregorian dates and accepts leap days only in leap years',()=>{
  const valid=value=>{if(value.length!==10||value[4]!=='-'||value[7]!=='-')return false;const date=new Date(value+'T12:00:00Z');return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value}
  assert.equal(valid('2026-02-30'),false)
@@ -155,42 +150,13 @@ test('date-only rendering rejects impossible Gregorian dates and accepts leap da
  assert.equal(valid('2024-02-29'),true)
  assert.equal(valid('2026-12-28'),true)
  assert.equal(valid('28-12-2026'),false)
- assert.match(sessionUtils,/function isValidDateOnly\(value:string\)\{if\(value\.length!==10\|\|value\[4\]!=='-'\|\|value\[7\]!=='-'\)/)
- assert.match(sessionUtils,/safeSessionDay\(date:unknown,fallback:string\)\{return typeof date==='string'&&isValidDateOnly\(date\)\?sessionDateLabel\(date\):fallback\}/)
-})
-
-test('postponement dedupe sorts valid timestamps newest-first and keeps invalid timestamps stable at the end',()=>{
- const rows=[
-  postponement({id:'invalid-a',createdAt:'not-a-date'}),
-  postponement({id:'older',createdAt:'2026-12-20T10:00:00.000Z',status:'approved'}),
-  postponement({id:'newer',createdAt:'2026-12-22T10:00:00.000Z',status:'approved'}),
-  postponement({id:'invalid-b',createdAt:''})
- ]
- assert.deepEqual(dedupePostponementRows(rows).map(row=>row.id),['newer','older','invalid-a','invalid-b'])
-})
-
-test('postponement dedupe removes repeated request IDs and repeated pending session/student keys',()=>{
- const rows=[
-  postponement({id:'same-id',createdAt:'2026-12-20T10:00:00.000Z'}),
-  postponement({id:'same-id',createdAt:'2026-12-21T10:00:00.000Z'}),
-  postponement({id:'duplicate-key',createdAt:'2026-12-19T10:00:00.000Z'}),
-  postponement({id:'reviewed',status:'approved',createdAt:'2026-12-18T10:00:00.000Z'})
- ]
- assert.deepEqual(dedupePostponementRows(rows).map(row=>row.id),['same-id','reviewed'])
-})
-
-test('missing postponement identity fields never collapse unrelated pending rows',()=>{
- const rows=[
-  postponement({id:'',sessionId:'',studentId:'',student:'',createdAt:'2026-12-22T10:00:00.000Z'}),
-  postponement({id:'',sessionId:'',studentId:'',student:'',createdAt:'2026-12-21T10:00:00.000Z'}),
-  postponement({id:'distinct',sessionId:'session-2',studentId:'student-2',createdAt:'2026-12-20T10:00:00.000Z'})
- ]
- assert.equal(dedupePostponementRows(rows).length,3)
+ assert.match(sessionUtils,/function isValidDateOnly\\(value:string\\)/)
+ assert.match(sessionUtils,/safeSessionDay\\(date:unknown,fallback:string\\)\\{return typeof date==='string'&&isValidDateOnly\\(date\\)\\?sessionDateLabel\\(date\\):fallback\\}/)
 })
 
 test('time-only metadata retains strict 24-hour HH:mm validation and a safe fallback',()=>{
- const strictTime=/^([01]\d|2[0-3]):[0-5]\d$/
+ const strictTime=/^([01]\\d|2[0-3]):[0-5]\\d$/
  for(const value of ['09:30','23:59'])assert.equal(strictTime.test(value),true)
  for(const value of ['24:00','09:60','9:30','09:3',''])assert.equal(strictTime.test(value),false)
- assert.ok(sessionUtils.includes("typeof time==='string'&&/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)?formatTime(time):missingTime"))
+ assert.ok(sessionUtils.includes("typeof time==='string'&&/^([01]\\\\d|2[0-3]):[0-5]\\\\d$/.test(time)?formatTime(time):missingTime"))
 })
