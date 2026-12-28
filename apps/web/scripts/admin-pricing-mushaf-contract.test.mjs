@@ -430,7 +430,8 @@ test('public plans cache proof seeds the browser with the actual live Supabase R
   assert.ok(proof.includes("route.fulfill({status:liveSeed.status"));
   assert.ok(proof.includes('rpcTransport.seeded!==1'));
   assert.doesNotMatch(proof,/fetchLiveManagedPlans|const supabaseUrl=process\\.env/);
-  assert.ok(proof.includes('rpcTransport.blocked<5'));
+  assert.ok(proof.includes('rpcTransport.blocked<9'),'the live proof must exercise RPC outage at all three required widths');
+  assert.ok(proof.includes('for(let sample=1;sample<=3;sample++)'),'the live proof must repeat successful loads before outage tests');
 });
 
 
