@@ -37,7 +37,7 @@ export function dedupePostponementRequests(rows:PostponementRequest[]){
  const seen=new Set<string>()
  return [...rows].sort((a,b)=>{
   const x=Date.parse(a.createdAt||''),y=Date.parse(b.createdAt||'')
-  return isNaN(x)-isNaN(y)||y-x
+  return (isNaN(x)?1:0)-(isNaN(y)?1:0)||y-x
  }).filter(r=>{
   if(r.id&&seen.has(r.id))return false
   if(r.id)seen.add(r.id)
