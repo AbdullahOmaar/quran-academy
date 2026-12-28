@@ -654,5 +654,5 @@ test('protected branch push fallback runs the same read-only live QA for this PR
   const writeLines = triggerLines.filter(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:'));
   assert.equal(writeLines.length, 3);
   assert.ok(writeLines.every(line => line.includes("github.event_name == 'pull_request'")), 'push fallback can never enable production writes');
-  assert.ok(workflow.includes("github.event_name == 'push' ? ''"), 'push fallback must not inject production session identifiers');
+  assert.ok(workflow.includes("github.event_name == 'push' && github.ref_name == '${branch}')) ? ''"), 'push fallback must not inject production session identifiers');
 });
