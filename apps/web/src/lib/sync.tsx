@@ -5,6 +5,7 @@ import type { AcademyOperation, AcademyOperationType } from './operations.js'
 import { readLanguage } from '../i18n'
 import { isNotificationForAccount } from './notification-badge'
 import { DEFAULT_ACADEMY_TIMEZONE } from './timezone'
+import { validateProfileMediaFile } from './profile-media-validation.mjs'
 export { academyLocalDateTimeToUtc } from './timezone'
 
 type SyncState = 'not_configured' | 'waiting_for_auth' | 'pending' | 'idle' | 'synced' | 'error'
@@ -341,15 +342,14 @@ export async function uploadAccountMedia(kind: ProfileMediaKind, file: File): Pr
   const supabase = getProfileMediaClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
   if (authError || !user) throw new Error(localized(localized('سجّل الدخول بحساب الأكاديمية قبل رفع الصورة.','Sign in with your academy account before uploading an image.'),'Sign in with your academy account before uploading an image.'))
-  const mimeToExtension: Record<string, string> = {
-    'image/jpeg': 'jpg',
-    'image/png': 'png',
-    'image/webp': 'webp',
-    'image/avif': 'avif',
+  const validation = validateProfileMediaFile(file)
+  if (!validation.valid) {
+    if (validation.reason === 'unsupported_type') {
+      throw new Error(localized('الصيغ المدعومة: JPG أو PNG أو WEBP أو AVIF.','Supported formats: JPG, PNG, WEBP, and AVIF.'))
+    }
+    throw new Error(localized('حجم الصورة يجب ألا يتجاوز 3 ميجابايت.','The image must not exceed 3 MB.'))
   }
-  const extension = mimeToExtension[file.type]
-  if (!extension) throw new Error(localized(localized('الصيغ المدعومة: JPG أو PNG أو WEBP أو AVIF.','Supported formats: JPG, PNG, WEBP, and AVIF.'),'Supported formats: JPG, PNG, WEBP, and AVIF.'))
-  if (file.size <= 0 || file.size > 3 * 1024 * 1024) throw new Error(localized(localized('حجم الصورة يجب ألا يتجاوز 3 ميجابايت.','The image must not exceed 3 MB.'),'The image must not exceed 3 MB.'))
+  const extension = validation.extension
   const column = profileMediaColumn(kind)
   const path = `${user.id}/${kind}.${extension}`
   const { error: uploadError } = await supabase.storage
