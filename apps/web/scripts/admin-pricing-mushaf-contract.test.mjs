@@ -203,12 +203,13 @@ test('live production QA authenticates every role audit and allows this follow-u
     for (const candidate of [
       'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27',
       'fix/wird-17-calendar-next-session-recovery-2026-12-27',
-      'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'
+      'feat/wird-14-17-18-28-local-failure-regression-2026-12-28',
+      'chore/live-production-qa-any-main-pr-readonly-2026-12-28'
     ]) assert.ok(previewFlag.includes(candidate), name + ' is restricted to the approved local candidate preview: ' + candidate);
     assert.ok(previewFlag.includes("github.event_name == 'pull_request'") && previewFlag.includes("'true' || 'false'"),
       name + ' is false outside an explicitly recognized candidate pull-request preview');
-    assert.ok(!previewFlag.includes('chore/live-production-qa-any-main-pr-readonly-2026-12-28'),
-      name + ' is never enabled for the workflow-only PR');
+    assert.ok(previewFlag.includes("github.ref_name == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'"),
+      name + ' is enabled for the bootstrap push only through its exact branch context');
   }
   assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
   assert.doesNotMatch(roleSheets,/VISUAL_DEMO_ONLY: \$\{\{ secrets\./);
@@ -370,6 +371,8 @@ test('public prices survive transient RPC failures using only a short-lived cach
 
 test('live production role and package checks run independently of the optional PR preview',()=>{
   assert.match(productionLiveWorkflow,/id: public_plans\n        if: always\(\) && steps\.wait_live\.outcome == 'success'/);
+  const sessionGuard = productionLiveWorkflow.split(String.fromCharCode(10)).filter(line => line.includes('LIVE_DEMO_MUSHAF_SESSION_ID:')).join(String.fromCharCode(10));
+  assert.ok(sessionGuard.includes("github.event.pull_request.head.ref == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'") && sessionGuard.includes("github.ref_name == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'") && sessionGuard.includes("? '' :"), 'the workflow-only bootstrap branch never receives a Mushaf session ID');
   const previewStep = productionLiveWorkflow.match(/id: pr_preview\\n([\\s\\S]*?)(?=\\n      - name:)/)?.[1] || '';
   assert.ok(previewStep.includes("if: always() && steps.wait_live.outcome == 'success'") &&
     previewStep.includes("github.event_name == 'pull_request'") && previewStep.includes("github.event_name == 'push'") &&
