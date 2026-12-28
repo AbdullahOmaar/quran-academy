@@ -16,8 +16,9 @@ Scope: public landing deterministic content and pricing-source resilience; no re
 
 ## Implementation plan
 
-- `apps/web/src/main.tsx`: register the service worker with the exact build commit from the injected meta tag as a query parameter; use a safe fallback only for local/unknown builds.
-- `apps/web/public/sw.js`: derive cache namespace from the registered release identity, and on activation delete all previous Wird release caches. Preserve the network-first navigation behavior, cache privacy exclusions, and offline fallback.
+- `apps/web/vite.config.ts`: inject the exact `sourceCommit` into the built `dist/sw.js` during `writeBundle`, so the service-worker script bytes change on every release; keep the same SHA in `meta[name="wird-build-commit"]`.
+- `apps/web/src/main.tsx`: register `/sw.js` with `updateViaCache: 'none'`, ensuring the browser revalidates the script instead of relying on HTTP cache.
+- `apps/web/public/sw.js`: derive cache namespace from the build-injected SHA (local-only fallback for unbuilt development), and on activation delete all previous Wird release caches. Preserve network-first navigation, private API exclusions, and offline fallback.
 - `apps/web/src/lib/sync-public.ts`: for `activeOnly`, reject missing/empty RPC data and reject a catalogue that produces no valid public plans. Keep the admin-managed RPC as the sole source; no localStorage fallback or hardcoded prices.
 - `apps/web/scripts/live-public-plans-390-1440.mjs`: add repeated successful loads at identical values, contaminate only browser localStorage with known stale fixture rows and prove they cannot change the display, prove RPC error and empty catalogue both render the designed unavailable state with no prices, and cover 375/390/1440.
 - `apps/web/scripts/pwa-offline-390.mjs` and focused contract tests: prove release-specific cache naming, registration binding to the build SHA, and deletion of prior release caches; retain offline/privacy behavior.
