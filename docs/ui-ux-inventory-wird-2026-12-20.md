@@ -181,3 +181,10 @@ The original Nusuk screenshots were supplied in this conversation. Compare the s
 - Internal authenticated Nusuk parity review at 390px remains unperformed because no owner-approved authenticated test session or online capture workstation was available in this batch. Do not mark any internal visual screen as passed or defect-free on the strength of public screenshots or local visual-only fixtures.
 - Keep `parityStatus=not_signed_off`. No new measured tokens or original Nusuk in-app screen evidence were obtained. No public landing changes were made.
 - The OS-223 form-presentation policy remains: compact forms use internally scrolling Bottom Sheets above the persistent navigation; dense group/class/plan editors use dedicated pages. Public prices remain admin-managed and dynamic.
+
+
+## #461 → #462 deployment evidence chronology — 28 Dec 2026
+
+- #461 merged to `553cf200b51f833825eb69d3eee6a94fee8b9189` at 21:55 Cairo. The earlier #461 PR proof described `99af6e9`, the pre-merge deployed base, and is not itself post-merge proof for 553cf.
+- The exact 553cf production verification was later captured by #462 PR run [52389833939](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52389833939), at 23:33 Cairo (about four minutes after the 23:30 closeout target): version/deployed SHA 553cf, live bundle HTTP 200, Home/Login at 390/1440, approved hero, dynamic 40/55/70 plans, three quick-access buttons visibility-only, zero raw errors/runtime errors/public mascot/production mutations.
+- Therefore post-#461 proof was late relative to the target but was subsequently recorded before #462 merged. The later post-#462 proof on 779d7b82 is separately recorded above. Authenticated internal evidence remains out of scope and Nusuk stays not_signed_off.
