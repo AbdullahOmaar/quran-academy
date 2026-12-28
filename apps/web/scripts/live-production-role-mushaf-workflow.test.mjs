@@ -80,6 +80,21 @@ test('candidate preview proves public Home/Login, three role buttons and stale-p
   assert.ok(workflow.includes("VITE_ACADEMY_DEMO_ACCESS: 'false'"), 'candidate preview build must keep demo access disabled');
 });
 
+test('workflow-only PRs require post-#464 production stale-cache, RPC-failure and empty-catalogue proof',()=>{
+ const start=workflow.indexOf('id: public_plans_cache');
+ const end=workflow.indexOf('id: roles_390',start);
+ const live=workflow.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.ok(live.includes("LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev"));
+ assert.ok(live.includes("VERIFY_PUBLIC_PLANS_CACHE: 'true'"));
+ assert.ok(live.includes("VERIFY_PUBLIC_PLANS_COLD_RETRY: 'true'"));
+ assert.ok(live.includes("VERIFY_PUBLIC_PLANS_EMPTY_SOURCE: 'true'"));
+ assert.ok(live.includes("CF_PAGES_COMMIT_SHA: \${{ github.event_name == 'pull_request' && (github.event.pull_request.base.sha) || (github.event.workflow_run.head_sha || github.sha) }}"));
+ assert.ok(live.includes("steps.batch_mode.outputs.workflow_only_batch == 'true'"));
+ assert.ok(workflow.includes("process.env.PUBLIC_PLANS_CACHE_OUTCOME === 'success'"));
+ assert.doesNotMatch(workflow,/process\\.env\\.PUBLIC_PLANS_CACHE_OUTCOME === 'skipped'/);
+});
+
 test('WIRD-28 uses the exact bundle from the live readiness summary in both capture paths', () => {
   assert.ok(workflow.includes('artifacts/live-production-readiness/summary.json'))
   assert.ok(workflow.includes('expectedSha'))
