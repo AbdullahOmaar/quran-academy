@@ -22,7 +22,6 @@ jobs:
         id: batch_mode
         env:
           EVENT_NAME: ${{ github.event_name == 'push' && 'pull_request' || github.event_name }}
-          LIVE_AUTH_APPROVED: ${{ steps.batch_mode.outputs.live_auth_approved }}
           PR_HEAD_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref_name }}
           DEPLOYED_HEAD_SHA: ${{ github.event_name == 'push' && github.sha || github.event.workflow_run.head_sha }}
           # Authenticated read-only QA is opt-in per exact owner-approved branch; all other PRs receive no demo credentials.
@@ -741,6 +740,7 @@ jobs:
         if: always()
         env:
           EVENT_NAME: ${{ github.event_name == 'push' && 'pull_request' || github.event_name }}
+          LIVE_AUTH_APPROVED: ${{ steps.batch_mode.outputs.live_auth_approved }}
           PR_PREVIEW_OUTCOME: ${{ steps.pr_preview.outcome }}
           LIVE_READINESS_OUTCOME: ${{ steps.wait_live.outcome }}
           WORKFLOW_ONLY_BATCH: ${{ steps.batch_mode.outputs.workflow_only_batch }}
