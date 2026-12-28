@@ -5,7 +5,8 @@ import { academyLocalDateTimeToUtc } from './timezone'
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}
 type PostponementRequest = {id:string;sessionId:string;student:string;studentId?:string;sessionTitle:string;originalDate:string;originalTime:string;proposedDate:string;proposedTime:string;reason:string;status:'pending'|'approved'|'rejected';reviewNote:string;createdAt:string}
 const uiText=(ar:string,en:string)=>readLanguage()==='en'?en:ar
-function sessionDateLabel(date:string){return new Date(date+'T12:00:00Z').toLocaleDateString(readLanguage()==='en'?'en-US':'ar-EG',{day:'numeric',month:'long',timeZone:'UTC'})}
+function isValidDateOnly(value:string){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const parsed=new Date(value+'T00:00:00.000Z');return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===value}
+function sessionDateLabel(date:string){if(!isValidDateOnly(date))return uiText('تاريخ غير متاح','Date unavailable');return new Date(date+'T12:00:00Z').toLocaleDateString(readLanguage()==='en'?'en-US':'ar-EG',{day:'numeric',month:'long',timeZone:'UTC'})}
 
 export const weekDays=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 export function isValidZoomUrl(value:string){try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password&&(url.hostname==='zoom.us'||url.hostname.endsWith('.zoom.us'))&&(url.pathname.startsWith('/j/')||url.pathname.startsWith('/my/')||url.pathname.startsWith('/s/'))}catch{return false}}
@@ -35,12 +36,29 @@ export function academyTodayKey(timezone?:string){
 }
 export function dedupePostponementRequests(rows:PostponementRequest[]){
  const seenIds=new Set<string>(),seenPending=new Set<string>();
- return [...rows].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).filter(row=>{
-  if(seenIds.has(row.id))return false;seenIds.add(row.id);
-  if(row.status!=='pending')return true;
-  const key=row.sessionId+':'+(row.studentId||row.student.trim().toLowerCase());
-  if(seenPending.has(key))return false;seenPending.add(key);return true;
- });
+ return rows.map((row,index)=>({row,index,createdAt:Date.parse(row.createdAt)}))
+  .sort((a,b)=>{
+   const aValid=Number.isFinite(a.createdAt),bValid=Number.isFinite(b.createdAt);
+   if(aValid&&bValid)return b.createdAt-a.createdAt||a.index-b.index;
+   if(aValid!==bValid)return aValid?-1:1;
+   return a.index-b.index;
+  })
+  .filter(({row})=>{
+   const requestId=typeof row.id==='string'?row.id.trim():'';
+   if(requestId&&seenIds.has(requestId))return false;
+   if(requestId)seenIds.add(requestId);
+   if(row.status!=='pending')return true;
+   const sessionId=typeof row.sessionId==='string'?row.sessionId.trim():'';
+   const studentId=typeof row.studentId==='string'?row.studentId.trim():'';
+   const studentName=typeof row.student==='string'?row.student.trim().toLocaleLowerCase():'';
+   const studentKey=studentId||studentName;
+   if(!sessionId||!studentKey)return true;
+   const key=JSON.stringify([sessionId,studentKey]);
+   if(seenPending.has(key))return false;
+   seenPending.add(key);
+   return true;
+  })
+  .map(({row})=>row);
 }
 export function friendlyUiError(error:unknown,fallback:string){
  const message=error instanceof Error?error.message:String(error||'');
@@ -86,7 +104,7 @@ export function safeSessionText(value:unknown,fallback:string){
  return english[text]||text;
 }
 export function safeSessionTime(time:unknown,duration:unknown,missingTime:string,missingDuration:string,minuteLabel:string){const safeTime=typeof time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time)?formatTime(time):missingTime;const safeDuration=typeof duration==='number'&&Number.isFinite(duration)&&duration>0?duration+' '+minuteLabel:missingDuration;return safeTime+' · '+safeDuration}
-export function safeSessionDay(date:unknown,fallback:string){return typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)?sessionDateLabel(date):fallback}
+export function safeSessionDay(date:unknown,fallback:string){return typeof date==='string'&&isValidDateOnly(date)?sessionDateLabel(date):fallback}
 
 
 export function canStartSession(session:SessionRecord,now=Date.now()){if(session.status!=='planned')return false;const start=sessionStartEpoch(session);return Number.isFinite(start)&&now>=start-15*60*1000&&now<=sessionEndEpoch(session)}
