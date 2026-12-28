@@ -11,8 +11,6 @@ const timestampOf = value => {
   return Number.isFinite(timestamp) ? timestamp : null
 }
 
-const identityOf = value => typeof value === 'string' ? value.normalize('NFKC').trim().toLocaleLowerCase() : ''
-
 /**
  * Filter a teacher's postponement inbox and prioritize requests needing attention.
  * Pending requests come first, oldest valid pending first; reviewed requests follow
