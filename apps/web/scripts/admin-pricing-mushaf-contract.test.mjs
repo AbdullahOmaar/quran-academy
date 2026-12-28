@@ -111,7 +111,7 @@ test('live postponement proof remains owner-blocked without production session w
   assert.match(livePostponement, /status:'BLOCKED-OWNER'/)
   assert.match(livePostponement, /persistedAfterReload: true/)
   assert.match(livePostponement, /scheduleMutation: 'none/)
-  assert.match(liveFilledWorkflow, /Record real authenticated production flows as owner-blocked; retain isolated local-fixture proof/);
+  assert.match(liveFilledWorkflow, /Record real authenticated production flows as owner-blocked; no role activation/);
   assert.doesNotMatch(liveFilledWorkflow, /LIVE_DEMO_POSTPONEMENT_SESSION_ID|Verify live student-to-admin atomic postponement/, 'public post-deploy proof must not schedule or reuse a production demo session');
 })
 
