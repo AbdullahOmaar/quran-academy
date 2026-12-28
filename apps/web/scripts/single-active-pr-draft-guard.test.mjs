@@ -84,3 +84,20 @@ test('the #446 workflow-only PR gets local display-only role access only in its 
   assert.ok(quickAccess.includes("github.event_name == 'pull_request'"))
   assert.doesNotMatch(preview, /LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/)
 })
+
+
+test('the post-449 audit branch gets local display-only role access in candidate preview without live credentials', () => {
+  const liveQa = read('../../../.github/workflows/live-production-role-mushaf.yml')
+  const previewStart = liveQa.indexOf('name: Build PR preview for candidate live role proofs')
+  assert.ok(previewStart >= 0, 'candidate preview build step must exist')
+  const previewEnd = liveQa.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview', previewStart)
+  const preview = liveQa.slice(previewStart, previewEnd)
+  const demoMode = preview.split('\\n').find(line => line.trimStart().startsWith('VITE_ACADEMY_DEMO_MODE:'))
+  const quickAccess = preview.split('\\n').find(line => line.trimStart().startsWith('VITE_ACADEMY_QUICK_ACCESS:'))
+  assert.ok(demoMode?.includes('qa/wird-post449-guard-live-readback-2026-12-28'), 'the audit branch is explicitly enabled for local demo mode')
+  assert.ok(quickAccess?.includes('qa/wird-post449-guard-live-readback-2026-12-28'), 'the audit branch is explicitly enabled for local quick access')
+  assert.ok(demoMode.includes("github.event_name == 'pull_request'"))
+  assert.ok(quickAccess.includes("github.event_name == 'pull_request'"))
+  assert.doesNotMatch(preview, /LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/)
+  assert.doesNotMatch(preview, /LIVE_DEMO_ALLOW_PRODUCTION_WRITES:/)
+})
