@@ -14,7 +14,7 @@ const main = readFileSync('src/main.tsx', 'utf8');
 const plans = readFileSync('src/PlansAdmin.tsx', 'utf8');
 const learningLoop = readFileSync('src/LearningLoopPanel.tsx', 'utf8');
 assert.ok(learningLoop.includes('details className="form-disclosure" data-os223-presentation="sheet"><summary>{ar(\'تعديل المقدار الافتراضي للأكاديمية\',\'Edit academy default daily amount\')}</summary><form data-os223-force-sheet="true" onSubmit={saveDefault}'), 'the short admin academy-default amount editor is a closed-by-default OS-223 Bottom Sheet');
-assert.doesNotMatch(learningLoop, /user\\.role===\'admin\'&&<form onSubmit=\\{saveDefault\\}/, 'the academy-default amount editor must not regress to an inline form');
+assert.ok(!learningLoop.includes("user.role==='admin'&&<form onSubmit={saveDefault}"), 'the academy-default amount editor must not regress to an inline form');
 const syncPublicAdmin = readFileSync('src/lib/sync-public-admin.ts', 'utf8');
 const liveSheetTest = readFileSync('scripts/live-home-390.mjs', 'utf8');
 const workflow = readFileSync('../../.github/workflows/typescript-build.yml', 'utf8');
