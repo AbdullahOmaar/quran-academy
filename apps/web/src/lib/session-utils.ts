@@ -1,7 +1,7 @@
 import { readLanguage } from '../i18n'
 import { formatTime } from './formatters'
 import { academyLocalDateTimeToUtc } from './timezone'
-import { dedupePostponementRequests as dedupePostponementRequestsShared, type PostponementDedupeRow } from './postponement-dedupe.mjs'
+export { dedupePostponementRequests } from './postponement-dedupe.mjs'
 
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}
 const uiText=(ar:string,en:string)=>readLanguage()==='en'?en:ar
@@ -33,10 +33,6 @@ export function academyTodayKey(timezone?:string){
  if(!timezone)return '';
  try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=(type:string)=>parts.find(item=>item.type===type)?.value||'';const value=part('year')+'-'+part('month')+'-'+part('day');return /^\d{4}-\d{2}-\d{2}$/.test(value)?value:''}catch{return ''}
 }
-export function dedupePostponementRequests<T extends PostponementDedupeRow>(rows:T[]):T[]{
- return dedupePostponementRequestsShared(rows)
-}
-
 export function friendlyUiError(error:unknown,fallback:string){
  const message=error instanceof Error?error.message:String(error||'');
  if(/network|fetch|timeout|502|503|504|connection/i.test(message))return uiText('الاتصال بالأكاديمية غير متاح الآن. تحقق من الاتصال ثم أعد المحاولة.','The academy connection is temporarily unavailable. Check your connection and try again.');
