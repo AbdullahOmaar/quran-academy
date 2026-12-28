@@ -101,7 +101,7 @@ test('workspace snapshot orders postponements newest-first before display dedupl
  assert.ok(workspaceSync.includes("const postponements=await q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at').order('created_at',{ascending:false});"))
 })
 
-test('non-string and malformed timestamps sort after valid rows with stable invalid ties',()=>{
+test('dedupe preserves incoming order and immutability for malformed timestamp metadata',()=>{
  const rows=[
   request({id:'numeric-invalid',createdAt:42}),
   request({id:'valid-new',createdAt:'2026-12-27T10:00:00.000Z'}),
@@ -109,9 +109,11 @@ test('non-string and malformed timestamps sort after valid rows with stable inva
   request({id:'string-invalid',createdAt:'not-a-date'}),
   request({id:'valid-old',createdAt:'2026-12-20T10:00:00.000Z'})
  ]
+ const before=JSON.stringify(rows)
  assert.deepEqual(dedupePostponementRequests(rows).map(row=>row.id),[
-  'valid-new','valid-old','numeric-invalid','null-invalid','string-invalid'
+  'numeric-invalid','valid-new','null-invalid','string-invalid','valid-old'
  ])
+ assert.equal(JSON.stringify(rows),before)
 })
 
 test('request-ID and pending identity namespaces cannot collide',()=>{
