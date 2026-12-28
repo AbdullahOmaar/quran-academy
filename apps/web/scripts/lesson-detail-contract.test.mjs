@@ -240,7 +240,7 @@ test('live class scheduling reports form validation and auth state instead of a 
 test('live production proof runs authenticated evidence against the deployed base before and after merge',()=>{
  assert.match(liveProofWorkflow,/pull_request:/);
  assert.match(liveProofWorkflow,/github\.event\.pull_request\.base\.sha/);
-  assert.match(liveProofWorkflow,/CF_PAGES_COMMIT_SHA: \$\{\{ github\.event_name == 'push' && steps\.main_sha\.outputs\.sha \|\| github\.event_name == 'pull_request' && github\.event\.pull_request\.base\.sha \|\| github\.event\.workflow_run\.head_sha \|\| steps\.main_sha\.outputs\.sha \}\}/,'public readiness verifies main/deployed base SHA on PR and push, never the un-deployed PR head');
+  assert.ok(liveProofWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}"),'the public readiness probe must verify the deployed base SHA, not the un-deployed PR head');
  assert.match(liveProofWorkflow,/ref: \$\{\{ github\.event_name == 'pull_request'/);
  assert.match(liveProofWorkflow,/name: Build PR preview for candidate live role proofs/);
  assert.ok(liveProofWorkflow.includes('npm run preview -- --host 127.0.0.1 --port 4173 --strictPort'));
@@ -484,7 +484,7 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  const postDeployWird22=liveProofWorkflow.slice(postDeployWird22Index,postDeployWird22End);
  assert.ok(postDeployWird22Index>=0&&postDeployWird22End>postDeployWird22Index,'the production WIRD-22 check remains a separate post-deploy proof');
  assert.match(postDeployWird22,/github\.event_name == 'workflow_run'/);
- assert.match(postDeployWird22,/CF_PAGES_COMMIT_SHA: \$\{\{ \(github\.event\.workflow_run\.head_sha \|\| github\.sha\) \}\}/,'post-deploy proof uses the workflow_run deployed head, with event SHA fallback');
+ assert.match(postDeployWird22,/CF_PAGES_COMMIT_SHA: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
  const candidateWird22End=liveProofWorkflow.indexOf('name: Upload WIRD-22 candidate preview evidence',candidateWird22Index);
  const candidateWird22=liveProofWorkflow.slice(candidateWird22Index,candidateWird22End);
  assert.match(candidateWird22,/LIVE_VISUAL_BASE_URL: http:\/\/127\.0\.0\.1:4173/);
