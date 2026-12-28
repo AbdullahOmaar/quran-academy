@@ -58,3 +58,10 @@ Separate backend HTTP failure evidence from browser transport failures so only a
 - The next full `npm run check` reached the existing live-role workflow contract and failed because it asserted an exact sequence of the previous read-only branch exclusions.
 - The workflow now explicitly adds this branch to the production-write deny list, so the exact-sequence assertion needed to include the new branch. Updated that expected sequence without removing or weakening the existing branch checks.
 - The focused evidence helper suite and audit-contract tests were already passed earlier in the same run before this downstream contract failure; the final head must rerun the full check and all five required gates.
+
+
+## Execution note — bounded candidate QA without demo/session injection
+
+- The live-production-qa run on the earlier head exposed an existing preview-only assumption: the WIRD-14 candidate route and bottom-nav scripts attempted to click `.demo-access button` while the candidate build correctly had `VITE_ACADEMY_DEMO_ACCESS=false`. All six role/viewport attempts timed out at that unavailable control; no authentication or mutation was attempted.
+- The project rules prohibit session/demo injection and this branch must not enable demo access or `LIVE_DEMO_*` credentials. Rather than weakening the role assertions or fabricating sessions, classify this instrumentation-only PR in the existing exact `workflow_only_batch` lane. It still runs the candidate preview build, deployed readiness, and public plans read; role screenshots, Bottom Sheet captures, and bottom-nav role proof remain explicitly outside this non-UI diff.
+- The branch is explicitly denied production-write opt-in, is not enabled for any `VITE_ACADEMY_DEMO_*` or quick-access flag, and does not qualify for authenticated role credentials. Post-merge public home/login verification at 390/1440 remains required. No role/natural-state evidence is promoted; #14/#28 remain PARTIAL.
