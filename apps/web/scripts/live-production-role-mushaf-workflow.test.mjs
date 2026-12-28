@@ -617,3 +617,35 @@ test('WIRD-14 independent-source readiness batch remains UI/UX-only after its ex
   assert.doesNotMatch(caseBlock, /wird22_readonly=true|wird28_postdeploy=true|wird_quick_access=true/, 'do not enable unrelated lifecycle or owner-only proofs');
   assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'PR mode must stay excluded from production-write opt-in');
 });
+
+
+test('every main-targeting PR runs live-production-qa while an unapproved branch remains read-only', () => {
+  const trigger = workflow.split('  live-production-qa:')[0].split('  pull_request:')[1] || '';
+  assert.ok(trigger.includes("if: (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main')"),
+    'every PR targeting main triggers the live QA job without a head-branch allowlist');
+  assert.doesNotMatch(trigger, /head\\.ref\\s*==/, 'the trigger must not depend on a branch-name allowlist');
+
+  const writeEnv = workflow.split('\\n').find(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:')) || '';
+  for (const required of [
+    "vars.LIVE_DEMO_WRITE_APPROVED_BRANCH != ''",
+    'github.event.pull_request.head.ref == vars.LIVE_DEMO_WRITE_APPROVED_BRANCH',
+    "vars.LIVE_DEMO_WRITE_APPROVAL_REFERENCE != ''",
+    "secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES == 'true'"
+  ]) assert.ok(writeEnv.includes(required), 'production writes require exact owner approval: ' + required);
+  assert.ok(workflow.includes('ui_ux_only=true'), 'the workflow starts in read-only mode');
+
+  const unknownBranch = 'qa/unlisted-negative-branch';
+  const approved = ({ branch, approvedBranch, approvalReference, secret }) =>
+    Boolean(approvedBranch && branch === approvedBranch && approvalReference && secret === 'true');
+  const unlistedContext = {
+    branch: unknownBranch,
+    approvedBranch: '',
+    approvalReference: '',
+    secret: ''
+  };
+  assert.equal(trigger.includes("github.event.pull_request.base.ref == 'main'"), true,
+    'the unlisted branch still triggers QA because its base is main');
+  assert.equal(approved(unlistedContext), false,
+    'the unlisted branch cannot enable writes without the exact branch, reference and secret');
+  assert.ok(!workflow.includes(unknownBranch), 'the negative-test branch is not hard-coded into workflow logic');
+});
