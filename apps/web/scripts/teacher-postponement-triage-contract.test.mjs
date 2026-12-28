@@ -30,6 +30,6 @@ const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8')
 
 test('App imports and ships the directly tested canonical postponement dedupe utility',()=>{
  assert.doesNotMatch(sessionUtils,/dedupePostponementRequests/)
- assert.match(app,/import \{ dedupePostponementRequests \} from '\.\/lib\/postponement-dedupe\.mjs'/)
+ assert.match(app,/import dedupePostponementRequests from '\.\/lib\/postponement-dedupe\.mjs'/)
  assert.match(app,/dedupePostponementRequests\(postponements\.filter\(r=>personReferenceMatches/)
 })

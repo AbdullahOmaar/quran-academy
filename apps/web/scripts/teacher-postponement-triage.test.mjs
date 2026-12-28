@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { filterAndPrioritizePostponements } from '../src/lib/teacher-postponement-triage.mjs'
 
 const workspaceSync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8')
-const dedupePostponementRequests = (await import('../src/lib/postponement-dedupe.mjs')).dedupePostponementRequests
+const dedupePostponementRequests = (await import('../src/lib/postponement-dedupe.mjs')).default
 
 const request=(overrides={})=>({
  id:'r1',sessionId:'s1',student:'أحمد محمد',sessionTitle:'حفظ سورة البقرة',
