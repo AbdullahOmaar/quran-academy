@@ -181,8 +181,12 @@ test('live postponement proof is owner-gated and idempotent across workflow retr
     'post-deploy public verification must not activate production mutation/demo scripts');
   assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"),
     'post-deploy evidence must never activate a demo/quick-access session');
-  assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"),
-    'post-deploy evidence may inspect role-button visibility without activation');
+  assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'false'"),
+    'post-deploy evidence must not require production quick-access activation');
+  assert.ok(filledDemoWorkflow.includes("OBSERVE_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"),
+    'post-deploy evidence records whether production role buttons are actually enabled');
+  assert.ok(filledDemoWorkflow.includes("const allHidden = observed.every(item => item.visible === false && item.roleButtons === 0)"),
+    'disabled production quick access is recorded as an owner blocker rather than silently enabled');
   assert.ok(filledDemoWorkflow.includes("realProductionAuthentication: 'none'"),
     'real authenticated production evidence must remain unauthenticated');
   assert.ok(filledDemoWorkflow.includes("authenticatedRoleMatrix: 'BLOCKED-OWNER'"),
