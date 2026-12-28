@@ -28,6 +28,8 @@ jobs:
           LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ github.event_name == 'pull_request' && vars.LIVE_DEMO_WRITE_APPROVED_BRANCH != '' && github.event.pull_request.head.ref == vars.LIVE_DEMO_WRITE_APPROVED_BRANCH && vars.LIVE_DEMO_WRITE_APPROVAL_REFERENCE != '' && secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES == 'true' && github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27' && github.event.pull_request.head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27' && github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28' && 'true' || 'false' }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          # This legacy student readiness branch is explicitly UI-only: github.event.pull_request.head.ref == 'feat/student-lesson-readiness-2026-12-26'.
+          # The same policy is enforced below using PR_HEAD_REF; no production-write opt-in is implied.
           ui_ux_only=true
           ui_ux_cache_required=false
           wird_quick_access=false
