@@ -13,7 +13,7 @@ const roles=[
  {key:'teacher',label:'المعلم',routes:['/teacher?tab=profile','/teacher?tab=calendar','/teacher?tab=student-evaluations','/teacher?tab=reviews','/teacher/learning']},
  {key:'admin',label:'الأدمن',routes:['/admin?tab=people','/admin?tab=groups','/admin?tab=calendar','/admin?tab=sessions','/admin?tab=postponements','/admin?tab=notifications','/admin?tab=plans','/admin?tab=payments','/admin?tab=certificates','/admin/learning']}
 ];
-const viewports=[{name:'mobile-390',width:390,height:844},{name:'desktop-1440',width:1440,height:1000}];
+const viewports=[{name:'mobile-375',width:375,height:812},{name:'mobile-390',width:390,height:844},{name:'desktop-1440',width:1440,height:1000}];
 const browser=await chromium.launch({headless:true});
 const evidence=[],runtimeErrors=[],authenticationModes={};
 async function ready(page){
@@ -155,15 +155,15 @@ for(const viewport of viewports){
     });
     if(metrics.presentation!==metrics.expectedPresentation)throw new Error(role.key+' '+route+' '+candidate.title+' presentation mismatch: '+JSON.stringify(metrics));
     if(metrics.presentation==='sheet'){
-      if(viewport.width===390&&(!metrics.sheetPanel||metrics.sheetPanel.height>metrics.sheetPanel.maxAllowedHeight))throw new Error(role.key+' '+route+' '+candidate.title+' Bottom Sheet content exceeds 80% of viewport height: '+JSON.stringify(metrics));
+      if(viewport.width<=390&&(!metrics.sheetPanel||metrics.sheetPanel.height>metrics.sheetPanel.maxAllowedHeight))throw new Error(role.key+' '+route+' '+candidate.title+' Bottom Sheet content exceeds 80% of viewport height: '+JSON.stringify(metrics));
      if(!metrics.scrollSurface||!['auto','scroll'].includes(metrics.scrollSurface.overflowY))throw new Error(role.key+' '+route+' '+candidate.title+' is not internally scrollable: '+JSON.stringify(metrics));
-     if(viewport.width===390){
+     if(viewport.width<=390){
       const navClearance=metrics.nav.top-metrics.scrollSurface.bottom; if(!metrics.nav?.visible||metrics.nav.bottom>viewport.height+1||navClearance<2)throw new Error(role.key+' '+route+' '+candidate.title+' must preserve at least 2px above persistent bottom navigation: '+JSON.stringify({...metrics,navClearance}));
      }else if(metrics.scrollSurface.width>682||metrics.scrollSurface.left<0||metrics.scrollSurface.right>viewport.width+1||metrics.scrollSurface.bottom>viewport.height+1){
       throw new Error(role.key+' '+route+' '+candidate.title+' desktop sheet is outside its bounded viewport: '+JSON.stringify(metrics));
      }
     }else{
-     if(viewport.width===390&&metrics.nav?.visible)throw new Error(role.key+' '+route+' '+candidate.title+' crowded page must replace the bottom navigation instead of overlaying it: '+JSON.stringify(metrics));
+     if(viewport.width<=390&&metrics.nav?.visible)throw new Error(role.key+' '+route+' '+candidate.title+' crowded page must replace the bottom navigation instead of overlaying it: '+JSON.stringify(metrics));
      if(!metrics.form||metrics.form.left<0||metrics.form.right>viewport.width+1||metrics.form.bottom>viewport.height+1)throw new Error(role.key+' '+route+' '+candidate.title+' full-page editor escapes viewport: '+JSON.stringify(metrics));
     }
     const filename=role.key+'-'+viewport.name+'-'+String(evidence.length).padStart(3,'0')+'.png';
@@ -228,30 +228,28 @@ for(const viewport of viewports){
       const editButton=plansRoot.locator('.plan-grid .plan-card').first().getByRole('button',{name:/تعديل الباقة|Edit plan/i});
       await editButton.waitFor({state:'visible',timeout:8000});
       await editButton.click();
-      const planSheet=plansRoot.locator('details.form-disclosure[data-os223-presentation="sheet"][open]');
-      await planSheet.waitFor({state:'visible',timeout:8000});
-      const planSheetHandle=await planSheet.elementHandle();
-      await page.waitForFunction(el=>Boolean(el?.isConnected&&el.open&&el.dataset.os223Presentation==='sheet'),planSheetHandle,{timeout:8000});
-      await page.waitForFunction(el=>Boolean(el?.isConnected&&el.getAnimations({subtree:true}).every(animation=>animation.playState!=='running')),planSheetHandle,{timeout:8000});
-      const metrics=await planSheet.evaluate(el=>{
+      const planPage=plansRoot.locator('details.form-disclosure.plan-editor-page[open]');
+      await planPage.waitFor({state:'visible',timeout:8000});
+      const planPageHandle=await planPage.elementHandle();
+      await page.waitForFunction(el=>Boolean(el?.isConnected&&el.open&&el.dataset.os223Presentation==='page'),planPageHandle,{timeout:8000});
+      const metrics=await planPage.evaluate(el=>{
        const form=el.querySelector(':scope > form.plan-editor'),fr=form?.getBoundingClientRect(),nr=document.querySelector('.mobile-bottom-nav')?.getBoundingClientRect();
-       const nav=document.querySelector('.mobile-bottom-nav'),style=form?getComputedStyle(form):null;
+       const nav=document.querySelector('.mobile-bottom-nav');
        return {presentation:el.dataset.os223Presentation,open:el.open,position:getComputedStyle(el).position,
-        form:fr?{left:fr.left,right:fr.right,bottom:fr.bottom,scrollHeight:form.scrollHeight,clientHeight:form.clientHeight,overflowY:style.overflowY}:null,
+        form:fr?{left:fr.left,right:fr.right,bottom:fr.bottom,scrollHeight:form.scrollHeight,clientHeight:form.clientHeight}:null,
         nav:{visible:Boolean(nav&&getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden'),top:nr?.top,bottom:nr?.bottom},
         viewport:{width:innerWidth,height:innerHeight}};
       });
-      if(metrics.presentation!=='sheet'||!metrics.open||metrics.position!=='fixed'||!metrics.form||
-         !['auto','scroll'].includes(metrics.form.overflowY)||metrics.form.left<0||metrics.form.right>viewport.width+1)
-        throw new Error('Admin plan editor must be a fixed internally scrollable Bottom Sheet: '+JSON.stringify(metrics));
-      if(viewport.width===390&&(!metrics.nav.visible||metrics.form.bottom>metrics.nav.top-2))
-        throw new Error('Admin plan editor Bottom Sheet must preserve the visible bottom navigation: '+JSON.stringify(metrics));
-      const filename='admin-plan-editor-sheet-'+viewport.name+'.png';
-      await page.screenshot({path:path.join(out,filename),fullPage:false});
-      evidence.push({role:'admin',route:'/admin?tab=plans',title:'Admin plan editor Bottom Sheet',authentication:'authenticated_supabase',viewport:viewport.name,screenshot:filename,...metrics});
-      const planSheetTitle=await planSheet.locator(':scope > summary').innerText();
-      await planSheet.locator(':scope > summary').click();
-      await page.waitForFunction(title=>[...document.querySelectorAll('details.form-disclosure')].filter(el=>el.querySelector(':scope > summary')?.textContent?.trim()===title).every(el=>!el.open),planSheetTitle,{timeout:4000});
+      if(metrics.presentation!=='page'||!metrics.open||!metrics.form||metrics.form.left<0||metrics.form.right>viewport.width+1)
+        throw new Error('Admin plan editor must use the dedicated full-page presentation: '+JSON.stringify(metrics));
+      if(viewport.width<=390&&metrics.nav.visible)
+        throw new Error('Crowded admin plan editor must replace the mobile navigation while open as a full page: '+JSON.stringify(metrics));
+      const filename='admin-plan-editor-page-'+viewport.name+'.png';
+      await page.screenshot({path:path.join(out,filename),fullPage:true});
+      evidence.push({role:'admin',route:'/admin?tab=plans',title:'Admin plan editor full page',authentication:'authenticated_supabase',viewport:viewport.name,screenshot:filename,...metrics});
+      const planPageTitle=await planPage.locator(':scope > summary').innerText();
+      await planPage.locator(':scope > summary').click();
+      await page.waitForFunction(title=>[...document.querySelectorAll('details.form-disclosure')].filter(el=>el.querySelector(':scope > summary')?.textContent?.trim()===title).every(el=>!el.open),planPageTitle,{timeout:4000});
     }else{
       const demoMetrics=await plansRoot.evaluate(root=>{
        const cards=[...root.querySelectorAll('.plan-card')];
@@ -284,7 +282,7 @@ for(const viewport of viewports){
       nav:{visible:Boolean(nav&&getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden'),top:nr?.top,bottom:nr?.bottom},viewport:{width:innerWidth,height:innerHeight}};
     });
     if(metrics.presentation!=='sheet'||!metrics.open||metrics.position!=='fixed'||!metrics.form||!['auto','scroll'].includes(metrics.scrollSurface.overflowY)||metrics.form.left<0||metrics.form.right>viewport.width+1)throw new Error('teacher assessment must use a fixed internally scrollable Bottom Sheet: '+JSON.stringify(metrics));
-    if(viewport.width===390&&(!metrics.nav.visible||metrics.form.bottom>metrics.nav.top-2))throw new Error('teacher assessment Bottom Sheet must preserve the visible bottom navigation: '+JSON.stringify(metrics));
+    if(viewport.width<=390&&(!metrics.nav.visible||metrics.form.bottom>metrics.nav.top-2))throw new Error('teacher assessment Bottom Sheet must preserve the visible bottom navigation: '+JSON.stringify(metrics));
     const filename='teacher-assessment-sheet-'+viewport.name+'.png';
     await page.screenshot({path:path.join(out,filename),fullPage:false});
     evidence.push({role:'teacher',route:'/teacher?tab=student-evaluations',title:'Teacher assessment Bottom Sheet',viewport:viewport.name,screenshot:filename,...metrics});
