@@ -54,9 +54,14 @@ try {
     let trackDemoIsolation = false;
     const demoDataRequests = [];
     const productionMutations = [];
+    const readOnlyPublicPlansRpcCalls = [];
     page.on('request', request => {
       const url = new URL(request.url());
-      if (url.hostname === 'xcgyepborwglivrmyyto.supabase.co' &&
+      const readOnlyPlansRpc = url.hostname === 'xcgyepborwglivrmyyto.supabase.co' &&
+        url.pathname === '/rest/v1/rpc/public_academy_plans' && request.method() === 'POST';
+      if (readOnlyPlansRpc) {
+        readOnlyPublicPlansRpcCalls.push({ method: request.method(), path: url.pathname });
+      } else if (url.hostname === 'xcgyepborwglivrmyyto.supabase.co' &&
           !['GET', 'HEAD', 'OPTIONS'].includes(request.method())) {
         productionMutations.push({ method: request.method(), path: url.pathname });
       }
@@ -222,6 +227,7 @@ try {
     productionWrites: productionMutations.filter(item => ['POST', 'PUT', 'PATCH'].includes(item.method)).length,
     productionDeletes: productionMutations.filter(item => item.method === 'DELETE').length,
     supabaseMutations: productionMutations,
+    readOnlyPublicPlansRpcCalls,
     runtimeErrors: errors
   };
   fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
