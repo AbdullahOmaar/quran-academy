@@ -24,3 +24,14 @@ test('WIRD-18 teacher postponement triage remains display-only and exposes no de
  assert.match(component,/filterAndPrioritizePostponements/)
  assert.doesNotMatch(component,/decideAcademyPostponementRequest|createAcademyPostponementRequest|\.rpc\(|\.insert\(|\.update\(|\.delete\(/)
 })
+
+const sessionUtils=readFileSync(new URL('../src/lib/session-utils.ts',import.meta.url),'utf8')
+const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8')
+
+test('the shipped postponement path delegates to the same tested canonical dedupe implementation',()=>{
+ assert.match(sessionUtils,/import \{ dedupePostponementRequests as dedupePostponementRequestsShared, type PostponementDedupeRow \} from '\.\/postponement-dedupe\.mjs'/)
+ assert.match(sessionUtils,/export function dedupePostponementRequests<T extends PostponementDedupeRow>\(rows:T\[\]\):T\[\]\{\s*return dedupePostponementRequestsShared\(rows\)\s*\}/)
+ assert.doesNotMatch(sessionUtils,/const ids=new Set\(\),pairs=new Set\(\)/)
+ assert.match(app,/dedupePostponementRequests\(postponements\.filter\(r=>personReferenceMatches/)
+ assert.match(app,/import \{[^}]*dedupePostponementRequests[^}]*\} from '\.\/lib\/session-utils'/s)
+})

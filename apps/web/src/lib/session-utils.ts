@@ -1,6 +1,7 @@
 import { readLanguage } from '../i18n'
 import { formatTime } from './formatters'
 import { academyLocalDateTimeToUtc } from './timezone'
+import { dedupePostponementRequests as dedupePostponementRequestsShared, type PostponementDedupeRow } from './postponement-dedupe.mjs'
 
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}
 const uiText=(ar:string,en:string)=>readLanguage()==='en'?en:ar
@@ -32,12 +33,8 @@ export function academyTodayKey(timezone?:string){
  if(!timezone)return '';
  try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=(type:string)=>parts.find(item=>item.type===type)?.value||'';const value=part('year')+'-'+part('month')+'-'+part('day');return /^\d{4}-\d{2}-\d{2}$/.test(value)?value:''}catch{return ''}
 }
-export function dedupePostponementRequests<T extends {id:string;sessionId:string;student:string;studentId?:string;status:string;createdAt:string}>(rows:T[]):T[]{
- const ids=new Set(),pairs=new Set()
- return rows.filter(r=>{
-  const id=r.id.trim(),s=r.sessionId.trim(),u=r.studentId?.trim()||r.student.trim().toLowerCase(),k=r.status[0]==='p'&&s&&u&&s+':'+u
-  return !(id&&ids.has(id)||k&&pairs.has(k))&&(ids.add(id),pairs.add(k),true)
- })
+export function dedupePostponementRequests<T extends PostponementDedupeRow>(rows:T[]):T[]{
+ return dedupePostponementRequestsShared(rows)
 }
 
 export function friendlyUiError(error:unknown,fallback:string){

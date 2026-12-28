@@ -100,3 +100,26 @@ test('deduplication drops repeated non-empty request IDs but keeps independent i
 test('workspace snapshot orders postponements newest-first before display deduplication',()=>{
  assert.ok(workspaceSync.includes("const postponements=await q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at').order('created_at',{ascending:false});"))
 })
+
+test('non-string and malformed timestamps sort after valid rows with stable invalid ties',()=>{
+ const rows=[
+  request({id:'numeric-invalid',createdAt:42}),
+  request({id:'valid-new',createdAt:'2026-12-27T10:00:00.000Z'}),
+  request({id:'null-invalid',createdAt:null}),
+  request({id:'string-invalid',createdAt:'not-a-date'}),
+  request({id:'valid-old',createdAt:'2026-12-20T10:00:00.000Z'})
+ ]
+ assert.deepEqual(dedupePostponementRequests(rows).map(row=>row.id),[
+  'valid-new','valid-old','numeric-invalid','null-invalid','string-invalid'
+ ])
+})
+
+test('request-ID and pending identity namespaces cannot collide',()=>{
+ const rows=[
+  request({id:'pending:["session-1","student-1"]',sessionId:'session-other',studentId:'student-other'}),
+  request({id:'different-id',sessionId:'session-1',studentId:'student-1'})
+ ]
+ assert.deepEqual(dedupePostponementRequests(rows).map(row=>row.id),[
+  'pending:["session-1","student-1"]','different-id'
+ ])
+})
