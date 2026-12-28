@@ -503,7 +503,9 @@ test('unlisted branches receive no LIVE_DEMO credentials and cannot reach authen
 
   const workflowOnlySelector = lines.find(line => line.includes('workflow_only_batch=true')) || '';
   assert.ok(workflowOnlySelector.includes(branch), 'this security-only PR is explicitly routed to the minimal read-only workflow lane');
-  assert.ok(workflow.includes("'" + branch + "'].includes(process.env.PR_HEAD_REF)"),
+  const outcomeEvaluatorLine = lines.find(line => line.includes('includes(process.env.PR_HEAD_REF)') && line.includes('workflowOnlyBatch')) || '';
+  const workflowOnlyArrayLine = lines.find(line => line.includes('].includes(process.env.PR_HEAD_REF)') && line.includes(branch)) || '';
+  assert.ok(outcomeEvaluatorLine && workflowOnlyArrayLine.includes(branch),
     'the outcome evaluator uses the same exact workflow-only branch classification');
   for (const key of ['VITE_ACADEMY_DEMO_MODE:', 'VITE_ACADEMY_DEMO_ACCESS:', 'VITE_ACADEMY_QUICK_ACCESS:']) {
     const fixtureLine = lines.find(line => line.includes(key) && line.includes('github.event.pull_request.head.ref')) || '';
