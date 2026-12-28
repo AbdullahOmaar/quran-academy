@@ -9,8 +9,9 @@ Branch: docs/pr-414-442-final-audit-2026-12-28
 Extend the existing final audit record from #414–#437 through #442, record the two owner-action issues #438/#439 separately, and append exact post-#440/#442/#441 deployment/live evidence. Preserve the canonical 29-item map at 20 PROVEN / 7 PARTIAL / 2 BLOCKED and Nusuk parity not_signed_off.
 
 ## Files
-1. docs/evidence/pr-414-437-final-audit-2026-12-28.md — append the #438–#442 audit and current post-#441 release verdict; keep the existing #414–#437 itemized ledger intact.
-2. docs/plans/2026-12-28-pr-414-442-audit-and-next-batch-plan.md — this plan and the next-map-batch decision.
+1. docs/evidence/pr-414-437-final-audit-2026-12-28.md — retain the existing #414–#437 itemized ledger and its previously recorded follow-up.
+2. docs/evidence/pr-414-442-final-audit-2026-12-28.md — canonical #414–#442 audit addendum, exact post-#441 live proof, failure classifications, and 20/7/2 evidence boundary.
+3. docs/plans/2026-12-28-pr-414-442-audit-and-next-batch-plan.md — this plan and the next-map-batch decision.
 
 ## Inspection / evidence
 - #440 merged head 77931df8d88eb2671e68473d23732849c705c42d -> merge/main 807178a2c606ac6a403fa40513e65d53b7a2bef5; 14 changed paths; exact PR checks all SUCCESS; deploy 52191545858 SUCCESS; live public readiness 52191566149 SUCCESS, exact SHA and bundle, home/login 390/1440.
@@ -28,3 +29,12 @@ The existing student insight modules (today's Wird/streak, 30-juz map, recurring
 - Preserve #200 and all map classifications.
 - One branch/one draft PR only. Required validate, build×2, GitGuardian, live-production-qa must be SUCCESS on the exact final head; SKIPPED is not pass.
 - After merge, verify auto-deploy, exact version.json/bundle SHA, home/login 390/1440, then delete the merged branch and verify 404.
+
+
+## Duplicate audit branch resolution
+
+PR #443 is the sole primary audit reference. Unique material from duplicate PR #444 has been transferred into `docs/evidence/pr-414-442-final-audit-2026-12-28.md` and the fail-closed auth-gate/workflow contract changes on the #443 branch. PR #444 is to be closed after transfer verification; no unique audit evidence is discarded.
+
+## QA safety hardening
+
+Authenticated read-only QA is disabled by default on every PR. It requires an exact branch in `WIRD_AUTH_READS_APPROVED_BRANCH`, a non-empty `WIRD_AUTH_READS_APPROVAL_REFERENCE`, and the owner-controlled `WIRD_AUTH_READS_APPROVAL_TOKEN=true` secret. Otherwise every `LIVE_DEMO_*` credential resolves to an empty string, visual proof stays on the candidate preview, and the authenticated Nusuk theme comparison is skipped as not applicable—not counted as PASS.
