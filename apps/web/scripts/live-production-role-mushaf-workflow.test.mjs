@@ -56,7 +56,7 @@ test('candidate preview proves public Home/Login, three role buttons and stale-p
     'candidate-public-readiness-390-1440',
     'candidate-public-price-freshness-390-1440'
   ]) assert.ok(candidate.includes(marker), 'candidate preview must include ' + marker);
-  assert.doesNotMatch(candidate, /LIVE_DEMO_|demo-access|\\.click\\(/, 'candidate public evidence must not authenticate or activate demo access');
+  assert.ok(!candidate.includes('LIVE_DEMO_') && !candidate.includes('demo-access') && !candidate.includes('.click('), 'candidate public evidence must not authenticate or activate demo access');
   assert.ok(workflow.includes("VITE_ACADEMY_DEMO_ACCESS: 'false'"), 'candidate preview build must keep demo access disabled');
 });
 
