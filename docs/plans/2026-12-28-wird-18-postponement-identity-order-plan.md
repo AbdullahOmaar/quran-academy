@@ -70,6 +70,6 @@ Status: inspection and plan committed before implementation.
 
 ## Single-source implementation adjustment
 
-- The canonical `dedupePostponementRequests` implementation now lives directly in `session-utils.ts`, the shipped API used by App. Focused tests compile and execute that exact module implementation; the separate `.mjs` helper and declaration were removed so no second implementation or forwarding layer remains.
+- The canonical `dedupePostponementRequests` implementation lives in `postponement-dedupe.mjs`; `session-utils.ts` re-exports that exact function as the shipped API used by App. Focused tests import and execute the same helper directly, while contract tests verify the re-export path. The duplicate inline implementation is removed.
 - The implementation uses one `Set` with disjoint identity keys: backend request IDs are UUIDs (no NUL), while complete pending session/student pairs include a NUL separator. It sorts valid timestamps newest-first, places malformed timestamps after valid ones, and preserves stable order among malformed ties. It never mutates the input and only deduplicates pending rows when both session and student identity are present. The allowlist contract tests now assert exact-match fail-closed authorization rather than the retired branch denylist.
 - No production write, demo credential, schema change, roadmap promotion, or #200 action is in scope.

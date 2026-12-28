@@ -1,20 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import ts from 'typescript'
 import { filterAndPrioritizePostponements } from '../src/lib/teacher-postponement-triage.mjs'
 
 const workspaceSync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8')
-const sessionSource=readFileSync(new URL('../src/lib/session-utils.ts',import.meta.url),'utf8')
-let executable=sessionSource
-for(const [from,to] of [
- ["import { readLanguage } from '../i18n'","const readLanguage=()=>'en'"],
- ["import { formatTime } from './formatters'","const formatTime=value=>value"],
- ["import { academyLocalDateTimeToUtc } from './timezone'","const academyLocalDateTimeToUtc=value=>new Date(value+':00Z').toISOString()"]
-]){assert.ok(executable.includes(from),'Expected session-utils runtime stub: '+from);executable=executable.replace(from,to)}
-const sessionJs=ts.transpile(executable,{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext})
-const sessionUtils=await import('data:text/javascript;base64,'+Buffer.from(sessionJs).toString('base64'))
-const dedupePostponementRequests=sessionUtils.dedupePostponementRequests
+const dedupePostponementRequests = (await import('../src/lib/postponement-dedupe.mjs')).dedupePostponementRequests
 
 const request=(overrides={})=>({
  id:'r1',sessionId:'s1',student:'أحمد محمد',sessionTitle:'حفظ سورة البقرة',
