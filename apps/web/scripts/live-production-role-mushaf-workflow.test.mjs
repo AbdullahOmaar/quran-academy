@@ -629,7 +629,7 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
   const concurrency = workflow.split(String.fromCharCode(10)).find(line => line.trimStart().startsWith('group:')) || '';
   assert.ok(concurrency.includes("github.event.pull_request.head.ref == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'") &&
     concurrency.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") &&
-    concurrency.includes("format('wird-live-production-qa-readonly-regression-{0}'") &&
+    concurrency.includes("'wird-live-production-qa-readonly-regression'") &&
     concurrency.includes("'wird-live-production-qa-shared-accounts'"),
     'the two approved read-only regression PRs use an isolated QA concurrency group, without changing shared-account serialization for other branches');
   assert.ok(workflow.includes('WORKFLOW_ONLY_BATCH: ${{ steps.batch_mode.outputs.workflow_only_batch }}') &&
