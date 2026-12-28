@@ -4,7 +4,7 @@ import fs from 'node:fs';
 
 const source=fs.readFileSync(new URL('./role-bottom-sheet-matrix.mjs',import.meta.url),'utf8');
 
-test('admin plan editor Bottom Sheet audit preserves the authenticated SPA session at both viewport widths',()=>{
+test('admin plan editor full-page audit preserves the authenticated SPA session across all viewport widths',()=>{
  assert.match(source,/window\.history\.pushState\(\{\},'',nextPath\)/);
  assert.match(source,/window\.dispatchEvent\(new PopStateEvent\('popstate'/);
  assert.doesNotMatch(source,/page\.goto\(new URL\('\/admin\?tab=plans'/);
@@ -19,9 +19,11 @@ test('admin plan route failure captures route and DOM diagnostics instead of hid
  assert.match(source,/planRouteDiagnostic\.cardCount<1/);
 });
 
-test('admin plan editor audit opens the form without submitting or saving it',()=>{
+test('admin plan editor audit opens the full-page form without submitting or saving it',()=>{
  assert.match(source,/getByRole\('button',\{name:\/تعديل الباقة\|Edit plan\/i\}\)/);
- assert.match(source,/admin-plan-editor-sheet-/);
+ assert.match(source,/admin-plan-editor-page-/);
+ assert.match(source,/name:'mobile-375',width:375,height:812/);
+ assert.match(source,/name:'mobile-390',width:390,height:844/);
  assert.doesNotMatch(source,/planSheet\.locator\([^\n]*حفظ الباقة[^\n]*\)\.click\(/);
 });
 

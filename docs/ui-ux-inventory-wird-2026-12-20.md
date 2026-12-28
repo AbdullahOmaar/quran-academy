@@ -162,3 +162,12 @@ Existing contract sources:
 ## 7. Visual approval gate
 
 The original Nusuk screenshots were supplied in this conversation. Compare the sample at 390px and 1440px in Arabic/English and light/dark, then request owner approval before extending this design system to any other internal screen. This sample is **not yet approved for rollout**.
+
+
+## Responsive and form-presentation follow-up — 2026-12-28
+
+- Preserve Nusuk as the ready UI/UX reference; this inventory does not authorize a new visual language or a public landing-page redesign.
+- Responsive acceptance includes 375×812, 390×844 and 1440px for the accessibility and role Bottom Sheet matrices. The focused Bottom Sheet visual runs at both 375×812 and 390×844.
+- OS-223 classification is content-based: short forms remain Bottom Sheets with contained internal scrolling and persistent, hit-testable navigation; dense group creation, class creation and plan editing use the full-page presentation, which may replace the mobile bottom navigation while open.
+- Dynamic plan values continue to come only from admin-managed records. No hardcoded price fallback is introduced.
+- This is a source/CI scope update; visual parity is not signed off. `parityStatus=not_signed_off` remains.

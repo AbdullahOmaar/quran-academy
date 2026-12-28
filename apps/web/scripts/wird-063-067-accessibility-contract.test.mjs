@@ -72,9 +72,9 @@ test('WIRD-067 keeps typography component-owned and wires the automated axe gate
   assert.ok(nusukTheme.includes("#root .app-shell .daily-wird-empty{display:flex!important;align-items:center!important;gap:12px!important}"),'the daily Wird empty mascot is laid out without replacing its existing readable typography rule');
   assert.ok(releaseHealth.includes("color:'var(--card-text,#263b34)'"),'admin release badge uses the contrast-safe theme foreground in both light and dark modes');
   assert.ok(axeScript.includes("return Boolean(link&&link.media==='all'&&link.sheet)"),'the axe audit waits for the route-only Nusuk stylesheet to load on every role');
-  assert.ok(axeScript.includes("{key:'390',width:390,height:844},{key:'1440',width:1440,height:900}"),'the axe audit must execute both 390px and 1440px viewports');
+  assert.ok(axeScript.includes("{key:'375',width:375,height:812},{key:'390',width:390,height:844},{key:'1440',width:1440,height:900}"),'the axe audit must execute 375px, 390px and 1440px viewports');
   assert.ok(axeScript.includes("impact=" ) && axeScript.includes('violationDetails.length'),'every axe violation impact must fail the acceptance gate with a named role and viewport');
-  assert.ok(workflow.includes('Run axe-core WCAG 2.1 A/AA and 12px text audit for all roles at 390px and 1440px'),'CI must visibly run the WCAG audit at both required viewport widths');
+  assert.ok(workflow.includes('Run axe-core WCAG 2.1 A/AA and 12px text audit for all roles at 375px, 390px and 1440px'),'CI must visibly run the WCAG audit at both required viewport widths');
   assert.ok(workflow.includes('apps/web/artifacts/accessibility-axe-matrix/'),'CI must retain the combined per-role/per-viewport WCAG evidence artifact');
   assert.ok(axeScript.includes('document.getAnimations({subtree:true})') && axeScript.includes('animation.finished.catch(()=>undefined)') && axeScript.includes('await waitForVisualAnimations(page)'), 'the axe audit waits for finite route/drawer/sheet animations so transient opacity does not distort WCAG contrast');
   assert.doesNotMatch(axeScript,/compact-focus|captionColor|linear-gradient/,'accessibility must not depend on a role-specific dashboard card or fixed theme color');

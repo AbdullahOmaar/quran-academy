@@ -63,3 +63,12 @@ This document is the canonical design contract for future UI work in the Quran A
 ## Owner correction — 20 Dec 2026: internal visual parity batch
 
 For the current internal-screen parity batch, use the **measured Nusuk palette and visual identity as the primary visual reference**, including the owner-specified light and dark surface colors and measured component geometry. The previous “keep existing Wird semantic colors” note is superseded for this batch where it conflicts with the measured Nusuk palette. Keep Wird's product language, Quran content, route/data behavior, and logo/assets; do not copy Nusuk logos or proprietary artwork. No palette or geometry may be guessed: compare the current official store screenshots and record computed values before applying the measured tokens.
+
+
+## Responsive acceptance and form-density correction — 28 Dec 2026
+
+Nusuk remains the ready, primary UI/UX reference. Reuse its applicable hierarchy, density, card, navigation, and interaction patterns in the existing Wird identity; do not restart the design from zero or copy Nusuk brand assets. The internal parity status remains `not_signed_off` until the required original 390px comparison, Boss review, and owner approval are complete.
+
+Responsive regression coverage includes 375×812, 390×844, and 1440px. Compact forms continue to open as Bottom Sheets from below the persistent bottom navigation; the bar remains visible and hit-testable, and form content scrolls inside the sheet. Dense editors (group creation, class creation, and admin plan editing) use the dedicated full-page presentation rather than forcing a crowded sheet. These are layout acceptance rules, not permission to alter the public landing page.
+
+Admin plan data and public prices remain dynamic and sourced from admin-managed records. Do not add hardcoded package or price fallbacks.

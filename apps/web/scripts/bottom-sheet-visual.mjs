@@ -2,10 +2,13 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const out=path.resolve('artifacts/bottom-sheets');
+const viewportWidth=Number(process.env.BOTTOM_SHEET_VIEWPORT_WIDTH||390);
+const viewportHeight=Number(process.env.BOTTOM_SHEET_VIEWPORT_HEIGHT||(viewportWidth===375?812:844));
+if(![375,390].includes(viewportWidth)||!Number.isInteger(viewportHeight)||viewportHeight<700)throw new Error('Unsupported Bottom Sheet visual viewport: '+viewportWidth+'x'+viewportHeight);
+const out=path.resolve('artifacts/bottom-sheets-'+viewportWidth);
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
-const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});
+const context=await browser.newContext({viewport:{width:viewportWidth,height:viewportHeight},deviceScaleFactor:1});
 const page=await context.newPage();
 page.setDefaultTimeout(12000);
 const errors=[];
@@ -38,8 +41,8 @@ const assertSheetAboveNav=async(sheet,label,header=null)=>{
     const computed=await sheet.evaluate(el=>({position:getComputedStyle(el).position,bottom:getComputedStyle(el).bottom,maxHeight:getComputedStyle(el).maxHeight,transform:getComputedStyle(el).transform}));
     throw new Error(label+': sheet overlaps the persistent bottom navigation '+JSON.stringify({sheetBox,headerBox,navBox,computed}));
   }
-  if(navBox.y+navBox.height>844+1)throw new Error(label+': bottom navigation is outside the viewport');
-  if(sheetBottom-sheetTop>844*.8+2)throw new Error(label+': sheet exceeds the 80dvh maximum');
+  if(navBox.y+navBox.height>viewportHeight+1)throw new Error(label+': bottom navigation is outside the viewport');
+  if(sheetBottom-sheetTop>viewportHeight*.8+2)throw new Error(label+': sheet exceeds the 80dvh maximum');
   if(await nav.evaluate(el=>getComputedStyle(el).display)==='none')throw new Error(label+': bottom navigation was hidden');
   return {sheet:{x:sheetBox.x,y:sheetTop,width:sheetBox.width,height:sheetBottom-sheetTop},bottomNav:{x:navBox.x,y:navBox.y,width:navBox.width,height:navBox.height}};
 };
@@ -60,7 +63,7 @@ try{
     return Boolean(sheet&&nav&&sheet.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top-1);
   },{},{timeout:6000});
   const profileGeometry=await assertSheetAboveNav(profile,'Profile editor');
-  await page.screenshot({path:path.join(out,'profile-sheet-390.png'),fullPage:false});
+  await page.screenshot({path:path.join(out,'profile-sheet-'+viewportWidth+'.png'),fullPage:false});
   await page.getByRole('button',{name:/إغلاق/}).last().click().catch(async()=>{await page.keyboard.press('Escape')});
   await page.locator('.fb-profile').waitFor({state:'visible'});
   await page.locator('.fb-tabs button').filter({hasText:'السوشيال'}).click();
@@ -79,7 +82,7 @@ try{
   const formGeometry=await assertSheetAboveNav(form,'Shared form sheet',disclosure.locator(':scope > summary'));
   const overflow=await form.evaluate(el=>({overflowY:getComputedStyle(el).overflowY,maxHeight:getComputedStyle(el).maxHeight,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight}));
   if(!['auto','scroll'].includes(overflow.overflowY))throw new Error('Shared form sheet content is not internally scrollable: '+JSON.stringify(overflow));
-  await page.screenshot({path:path.join(out,'form-sheet-390.png'),fullPage:false});
+  await page.screenshot({path:path.join(out,'form-sheet-'+viewportWidth+'.png'),fullPage:false});
   await page.goto('http://127.0.0.1:4173/teacher?tab=calendar',{waitUntil:'domcontentloaded'});
   const canonicalLessonLink=page.locator('.class-row .session-control-btn').first();
   await canonicalLessonLink.waitFor({state:'visible',timeout:10000});
@@ -97,7 +100,7 @@ try{
     return Boolean(body&&nav&&body.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top-1);
   },{},{timeout:6000});
   const lessonGeometry=await assertSheetAboveNav(lessonBody,'Lesson quick action',lesson.locator(':scope > summary'));
-  await page.screenshot({path:path.join(out,'lesson-sheet-390.png'),fullPage:false});
+  await page.screenshot({path:path.join(out,'lesson-sheet-'+viewportWidth+'.png'),fullPage:false});
   await page.goto('http://127.0.0.1:4173/login',{waitUntil:'domcontentloaded'});
   const admin=page.locator('.demo-access button').filter({hasText:'الأدمن'}).first();
   await admin.waitFor({state:'visible'});
@@ -112,8 +115,8 @@ try{
     const bell=document.querySelector('.notification-wrap .top-icon').getBoundingClientRect();
     const expectedWidth=Math.min(290,innerWidth-24);const expectedLeft=Math.min(Math.max(12,bell.left+bell.width/2-expectedWidth/2),innerWidth-expectedWidth-12);return {position:getComputedStyle(el).position,top:getComputedStyle(el).top,bottom:getComputedStyle(el).bottom,maxHeight:getComputedStyle(el).maxHeight,overflowY:getComputedStyle(el).overflowY,width:rect.width,height:rect.height,left:rect.left,right:rect.right,panelTop:rect.top,panelBottom:rect.bottom,bellBottom:bell.bottom,expectedLeft};
   });
-  if(notificationMetrics.position!=='fixed'||notificationMetrics.width>290.5||Math.abs(notificationMetrics.left-notificationMetrics.expectedLeft)>1||notificationMetrics.height>844*.70||notificationMetrics.panelTop<notificationMetrics.bellBottom-1||notificationMetrics.panelTop>notificationMetrics.bellBottom+20||notificationMetrics.panelBottom>=notificationGeometry.bottomNav.y||!['auto','scroll'].includes(notificationMetrics.overflowY))throw new Error('Admin notifications must be a compact bell-anchored popover above the persistent nav, not a Bottom Sheet: '+JSON.stringify({notificationMetrics,notificationGeometry}));
-  await page.screenshot({path:path.join(out,'admin-notifications-390.png'),fullPage:false});
+  if(notificationMetrics.position!=='fixed'||notificationMetrics.width>290.5||Math.abs(notificationMetrics.left-notificationMetrics.expectedLeft)>1||notificationMetrics.height>viewportHeight*.70||notificationMetrics.panelTop<notificationMetrics.bellBottom-1||notificationMetrics.panelTop>notificationMetrics.bellBottom+20||notificationMetrics.panelBottom>=notificationGeometry.bottomNav.y||!['auto','scroll'].includes(notificationMetrics.overflowY))throw new Error('Admin notifications must be a compact bell-anchored popover above the persistent nav, not a Bottom Sheet: '+JSON.stringify({notificationMetrics,notificationGeometry}));
+  await page.screenshot({path:path.join(out,'admin-notifications-'+viewportWidth+'.png'),fullPage:false});
   await page.goto('http://127.0.0.1:4173/admin?tab=notifications',{waitUntil:'domcontentloaded'});
   await page.locator('.app-topbar .top-actions').waitFor({state:'visible'});
   const adminFormSheet=page.locator('details.form-disclosure').filter({has:page.locator('form.admin-form')}).first();
@@ -139,7 +142,7 @@ try{
     const navPoint=document.elementFromPoint(navRect.left+navRect.width/2,navRect.top+navRect.height/2); return {position:getComputedStyle(el).position,formBottom:formRect.bottom,bottomNavTop:navRect.top,clearance:navRect.top-formRect.bottom,overflowY:style.overflowY,maxHeight:style.maxHeight,scrollHeight:form.scrollHeight,clientHeight:form.clientHeight,routeTransform:route?getComputedStyle(route).transform:'missing',navVisible:getComputedStyle(nav).display!=='none'&&getComputedStyle(nav).visibility!=='hidden',navReceivesHit:Boolean(navPoint&&(navPoint===nav||nav.contains(navPoint)))};
   });
   if(adminFormMetrics.position!=='fixed'||adminFormMetrics.clearance<2||adminFormMetrics.overflowY!=='auto'||adminFormMetrics.routeTransform!=='none'||!adminFormMetrics.navVisible||!adminFormMetrics.navReceivesHit)throw new Error('Admin notification form is not viewport-anchored above the persistent navigation: '+JSON.stringify(adminFormMetrics));
-  await page.screenshot({path:path.join(out,'admin-notification-form-sheet-390.png'),fullPage:false});
+  await page.screenshot({path:path.join(out,'admin-notification-form-sheet-'+viewportWidth+'.png'),fullPage:false});
   await page.goto('http://127.0.0.1:4173/admin?tab=plans',{waitUntil:'domcontentloaded'});
   await page.locator('.app-topbar .top-actions').waitFor({state:'visible'});
   const comingSoonState=page.locator('.plans-admin .plan-coming-soon');
@@ -152,10 +155,10 @@ try{
     return {cards:cards.length,comingSoon,comingSoonVisible:Boolean(comingSoon),createActionVisible:Boolean(create),bottomNavDisplay:nav?getComputedStyle(nav).display:'missing'};
   });
   if(planPageMetrics.cards!==0||!planPageMetrics.comingSoonVisible||!/(قريبًا|Coming soon)/i.test(planPageMetrics.comingSoon)||planPageMetrics.createActionVisible||planPageMetrics.bottomNavDisplay==='none')throw new Error('Demo package state must be a designed Coming soon state with no placeholder prices or create/publish action: '+JSON.stringify(planPageMetrics));
-  await page.screenshot({path:path.join(out,'admin-plan-coming-soon-390.png'),fullPage:false});
+  await page.screenshot({path:path.join(out,'admin-plan-coming-soon-'+viewportWidth+'.png'),fullPage:false});
 
   if(errors.length)throw new Error('Bottom Sheet runtime errors: '+JSON.stringify(errors));
-  const evidence={viewport:{width:390,height:844},profileGeometry,formGeometry,lessonGeometry,notificationGeometry,notificationMetrics,adminFormGeometry,adminFormMetrics,planPageMetrics,formScroll:overflow,bottomNavigationVisible:true,errors};
-  fs.writeFileSync(path.join(out,'bottom-sheets-390.json'),JSON.stringify(evidence,null,2));
-  console.log('BOTTOM SHEETS 390 PASS',evidence);
+  const evidence={viewport:{width:viewportWidth,height:viewportHeight},profileGeometry,formGeometry,lessonGeometry,notificationGeometry,notificationMetrics,adminFormGeometry,adminFormMetrics,planPageMetrics,formScroll:overflow,bottomNavigationVisible:true,errors};
+  fs.writeFileSync(path.join(out,'bottom-sheets-'+viewportWidth+'.json'),JSON.stringify(evidence,null,2));
+  console.log('BOTTOM SHEETS '+viewportWidth+' PASS',evidence);
 }finally{await browser.close();}

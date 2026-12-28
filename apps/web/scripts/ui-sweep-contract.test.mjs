@@ -12,7 +12,7 @@ assert.equal(bottomSheets, 12, 'all compact form disclosures remain covered; onl
 assert.ok(app.includes("tab==='availability'") && app.includes('teacher-availability-page'), 'weekly availability is intentionally a dedicated page rather than a thirteenth form disclosure');
 assert.ok(app.includes('assessment-sheet-form" data-os223-force-sheet="true"')&&!app.includes('assessment-editor-page'), 'teacher student assessment is a Bottom Sheet, not a full-page form');
 const plansAdmin=readFileSync('src/PlansAdmin.tsx','utf8');
-assert.ok(plansAdmin.includes('data-os223-presentation="sheet"')&&plansAdmin.includes('data-os223-force-sheet="true"')&&!plansAdmin.includes('plan-editor-page'), 'admin plan editor is a Bottom Sheet, not a full-page form');
+assert.ok(plansAdmin.includes('className="form-disclosure plan-editor-page"')&&!plansAdmin.includes('data-os223-force-sheet="true"'), 'admin plan editor is a dedicated full page, not a forced Bottom Sheet');
 assert.ok(app.includes("const top=layers[layers.length-1]") && app.includes("if(top.matches('.notification-popover')){setNotificationsOpen(false);return}") && app.includes("if(top.matches('details.form-disclosure[open]')){(top as HTMLDetailsElement).open=false;return}"), 'Escape closes only the highest active overlay');
 assert.ok(!app.includes('محادثة تجريبية') && !app.includes('Demo conversation'), 'chat has no demo-facing label');
 assert.ok(!app.includes('بيانات الديمو المشتركة') && !app.includes('shared demo data'), 'records have no demo-facing copy');
