@@ -252,14 +252,13 @@ test('live production proof runs authenticated evidence against the deployed bas
   const productionReadiness=liveProofWorkflow.slice(productionReadinessStart,productionReadinessEnd);
   assert.doesNotMatch(productionReadiness,/LIVE_VISUAL_BASE_URL: \$\{\{/);
   assert.doesNotMatch(productionReadiness,/steps\.pr_preview\.outcome/,'the production baseline gate must not depend on the later PR preview');
-  assert.ok(liveProofWorkflow.includes("cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28' || github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28') }}") &&
-    liveProofWorkflow.includes("'wird-live-production-qa-readonly-regression'") &&
-    liveProofWorkflow.includes("'wird-live-production-qa-shared-accounts'"),
-    'shared-account workflows never cancel one another; only the two read-only regression PRs supersede stale QA runs in their isolated serialized group');
+  assert.ok(liveProofWorkflow.includes('group: wird-live-production-qa-shared-accounts') &&
+    liveProofWorkflow.includes('cancel-in-progress: false'),
+    'all shared-account live QA workflows serialize and are never cancelled mid-journey');
   assert.ok(liveProofWorkflow.includes('VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co'));
   assert.match(liveProofWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY:/);
   const visualDemoLine=productionReadiness.split('\n').find(line=>line.includes('VISUAL_DEMO_ONLY:'));
-  assert.ok(visualDemoLine?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && visualDemoLine.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && visualDemoLine.includes("&& 'true' || 'false'"),'both read-only PR batches must use explicit UI/UX-only visual mode');
+  assert.ok(visualDemoLine?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && visualDemoLine.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && visualDemoLine.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && visualDemoLine.includes("&& 'true' || 'false'"),'all credential-free candidate PRs use explicit UI/UX-only visual mode');
   assert.doesNotMatch(productionReadiness,/LIVE_DEMO_ALLOW_PRODUCTION_WRITES:/,'the public readiness step must not opt into production writes');
  assert.doesNotMatch(productionReadiness,/deferred_until_deploy|BLOCKED-OWNER/);
  for(const id of ['public_plans','roles_390','roles_1440','role_screen_matrix','nusuk_theme_matrix','role_bottom_sheet_matrix','live_real_class','live_class_retry','live_lesson_assessment','mushaf_sync'])assert.match(liveProofWorkflow,new RegExp('id: '+id));

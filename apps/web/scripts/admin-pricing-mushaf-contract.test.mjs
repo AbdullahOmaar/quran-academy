@@ -160,7 +160,7 @@ test('production role screenshots use authenticated demo accounts and never clai
   assert.doesNotMatch(productionLiveWorkflow, /Capture student, teacher and admin demo-mode visuals/)
   assert.doesNotMatch(productionLiveWorkflow, /MUSHAF_OUTCOME:/)
   const previewModeLine = productionLiveWorkflow.split('\n').find(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes('github.event.pull_request.head.ref'));
-  assert.ok(previewModeLine?.includes("head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && previewModeLine.includes("head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && previewModeLine.includes("&& 'true' || 'false'"), 'both read-only batches use explicit UI/UX-only preview mode rather than production demo sessions');
+  assert.ok(previewModeLine?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && previewModeLine.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && previewModeLine.includes("&& 'true' || 'false'"), 'both read-only batches use explicit UI/UX-only preview mode rather than production demo sessions');
   for (const role of ['STUDENT', 'TEACHER', 'ADMIN']) {
     const credentialLine = productionLiveWorkflow.split('\n').find(line => line.includes(`LIVE_DEMO_${role}_EMAIL:`) && line.includes(`secrets.LIVE_DEMO_${role}_EMAIL`));
     assert.ok(credentialLine?.includes("head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && credentialLine.includes("head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && credentialLine.endsWith("|| '' }}"), `${role.toLowerCase()} production credentials remain blank for both read-only PRs`);
@@ -197,7 +197,7 @@ test('public catalogue aborts hung RPC requests and retries transient failures a
 test('live production QA authenticates every role audit and allows this follow-up PR',()=>{
   const roleSheets=productionLiveWorkflow.match(/id: role_bottom_sheet_matrix([\s\S]*?)\n\s+- name: Schedule or reuse one authenticated class/)?.[1]||'';
   const rolePreviewMode = roleSheets.split('\n').find(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes('github.event.pull_request.head.ref'));
-  assert.ok(rolePreviewMode?.includes("head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && rolePreviewMode.includes("head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && rolePreviewMode.includes("&& 'true' || 'false'"), 'both read-only candidate previews use explicit demo-only visuals while production remains non-demo');
+  assert.ok(rolePreviewMode?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && rolePreviewMode.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && rolePreviewMode.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && rolePreviewMode.includes("&& 'true' || 'false'"), 'both read-only candidate previews use explicit demo-only visuals while production remains non-demo');
   for (const name of ['VITE_ACADEMY_DEMO_MODE', 'VITE_ACADEMY_DEMO_ACCESS', 'VITE_ACADEMY_QUICK_ACCESS']) {
     const previewFlag = productionLiveWorkflow.split(String.fromCharCode(10)).find(line => line.trimStart().startsWith(name + ':')) || '';
     for (const candidate of [
@@ -219,7 +219,7 @@ test('live production QA authenticates every role audit and allows this follow-u
     'the live QA job trigger is generic for main-targeting PRs, not a legacy branch allowlist');
   assert.doesNotMatch(roleSheets,/VISUAL_DEMO_ONLY: \$\{\{ secrets\./);
   const liveStudentCredential = productionLiveWorkflow.split('\n').find(line => line.includes('LIVE_DEMO_STUDENT_EMAIL:') && line.includes('secrets.LIVE_DEMO_STUDENT_EMAIL'));
-  assert.ok(liveStudentCredential?.includes("head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && liveStudentCredential.includes("head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && liveStudentCredential.endsWith("|| '' }}"), 'live production QA credentials remain unavailable to both read-only PRs');
+  assert.ok(liveStudentCredential?.includes("head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && liveStudentCredential.includes("head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && liveStudentCredential.includes("head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && liveStudentCredential.endsWith("|| '' }}"), 'live production QA credentials remain unavailable to both read-only PRs');
 });
 
 test('production QA proves admin-managed packages on exact live production at mobile and desktop',()=>{
@@ -391,10 +391,9 @@ test('live production role and package checks run independently of the optional 
   assert.doesNotMatch(productionLiveWorkflow,/^  push:/m,'the bootstrap workflow runs only in the pull_request context with the exact deployed base SHA');
   assert.ok(productionLiveWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || steps.main_sha.outputs.sha || github.event.workflow_run.head_sha }}"),
     'the production readiness gate pins the deployed base SHA for a main-targeting PR, with the main SHA fallback for non-PR events');
-  assert.ok(productionLiveWorkflow.includes("'wird-live-production-qa-shared-accounts'") &&
-    productionLiveWorkflow.includes("'wird-live-production-qa-readonly-regression'") &&
-    productionLiveWorkflow.includes("cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28' || github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28') }}"),
-    'only the two explicit read-only regression PRs supersede stale QA runs; all other PRs retain shared-account serialization');
+  assert.ok(productionLiveWorkflow.includes("group: wird-live-production-qa-shared-accounts") &&
+    productionLiveWorkflow.includes("cancel-in-progress: false"),
+    'all live QA runs serialize globally and never cancel an in-flight shared-account journey');
   assert.match(productionLiveWorkflow,/id: public_plans_cache\n        if: always\(\) && steps\.wait_live\.outcome == 'success'/);
   assert.match(productionLiveWorkflow,/outcomes\.public_plans === 'success' && outcomes\.public_plans_cache === 'success'/);
   for (const id of ['roles_390','roles_1440','role_screen_matrix','role_bottom_sheet_matrix','nusuk_reference_assets','nusuk_theme_matrix','live_real_class']) {
