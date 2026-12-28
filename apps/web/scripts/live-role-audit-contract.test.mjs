@@ -187,7 +187,7 @@ test('live postponement proof is owner-gated and idempotent across workflow retr
     'real authenticated production evidence must remain unauthenticated');
   assert.ok(filledDemoWorkflow.includes("authenticatedRoleMatrix: 'BLOCKED-OWNER'"),
     'real authenticated role evidence must remain owner-blocked, not simulated');
-  assert.ok(filledDemoWorkflow.includes("roleRouteScreenshots: 'BLOCKED-OWNER'"),
+  assert.ok(filledDemoWorkflow.includes("roleRouteScreenshots: 'BLOCKED-OWNER — activation is prohibited"),
     'role route screenshots cannot be claimed without approved non-production identities');
 });
 
@@ -338,7 +338,7 @@ test('post-deploy public verification is role-button visibility-only and never a
   assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"));
   assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"));
   assert.ok(filledDemoWorkflow.includes("quickAccessButtonClicks: 0"));
-  assert.ok(filledDemoWorkflow.includes("roleRouteScreenshots: 'BLOCKED-OWNER'"));
+  assert.ok(filledDemoWorkflow.includes("roleRouteScreenshots: 'BLOCKED-OWNER — activation is prohibited"));
   assert.ok(filledDemoWorkflow.includes("realProductionAuthentication: 'none'"));
   assert.doesNotMatch(filledDemoWorkflow, /(?:^|\n)\s+LIVE_DEMO_[A-Z0-9_]+\s*:/,
     'the post-deploy public workflow receives no LIVE_DEMO credential or session variables');
