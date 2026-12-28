@@ -22,7 +22,7 @@ test('post-deploy login verifies the three role buttons at both viewports withou
   assert.ok(workflow.includes("VERIFY_LIVE_PUBLIC_PLAN_PRICES: 'true'"))
   assert.doesNotMatch(workflow,/LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/)
   assert.ok(workflow.includes("quickAccessButtonClicks: 0"))
-  assert.ok(workflow.includes("roleRouteScreenshots: 'BLOCKED-OWNER'"))
+  assert.ok(workflow.includes("roleRouteScreenshots: 'BLOCKED-OWNER — activation is prohibited"))
   assert.ok(workflow.includes("realProductionAuthentication: 'none'"))
 })
 
