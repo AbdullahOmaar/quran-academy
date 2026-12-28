@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { PROFILE_MEDIA_ACCEPT, PROFILE_MEDIA_MAX_BYTES, validateProfileMediaFile } from '../src/lib/profile-media-validation.mjs';
 
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const app=read('../src/App.tsx');
 const sync=read('../src/lib/sync.tsx');
 const liveRoleAudit=read('./live-role-screen-matrix.mjs');
+const mediaValidation=read('../src/lib/profile-media-validation.mjs');
 
 const avatarEffectStart=app.indexOf('// Clear the previous account\'s private image immediately');
 const avatarEffectEnd=app.indexOf('},[user.authUserId,user.email])',avatarEffectStart);
@@ -71,9 +73,10 @@ test('WIRD-112 profile avatar refresh and upload events stay tied to the same ac
 });
 
 test('WIRD-111 account media uploads retain private path, MIME allowlist and 3 MiB bound',()=>{
- assert.match(sync,/const mimeToExtension: Record<string, string>/);
- for(const mime of ['image/jpeg','image/png','image/webp','image/avif']) assert.ok(sync.includes(mime));
- assert.match(sync,/file\.size <= 0 \|\| file\.size > 3 \* 1024 \* 1024/);
+ assert.match(sync,/validateProfileMediaFile\(file\)/);
+ assert.match(mediaValidation,/const MIME_TO_EXTENSION = Object\.freeze/);
+ for(const mime of ['image/jpeg','image/png','image/webp','image/avif']) assert.ok(mediaValidation.includes(mime));
+ assert.match(mediaValidation,/PROFILE_MEDIA_MAX_BYTES = 3 \* 1024 \* 1024/);
  assert.match(sync,/const path = `\$\{user\.id\}\/\$\{kind\}\.\$\{extension\}`/);
  assert.match(sync,/\.from\('profile-media'\)/);
  assert.match(sync,/\.update\(\{ \[column\]: path, updated_at: new Date\(\)\.toISOString\(\) \}\)/);
@@ -105,21 +108,20 @@ test('WIRD-11 cancellation and invalid files never invoke the upload helper',()=
  assert.ok(start>=0&&end>start);
  const clear=handler.indexOf("event.currentTarget.value=''");
  const cancel=handler.indexOf('if(!file)return');
- const mimeGuard=handler.indexOf("!supportedTypes.includes(file.type)");
- const sizeGuard=handler.indexOf('file.size<=0||file.size>3*1024*1024');
+ const validation=handler.indexOf('validateProfileMediaFile(file)');
+ const invalidGuard=handler.indexOf('if(!validation.valid)',validation);
  const upload=handler.indexOf("uploadAccountMedia('avatar',file)");
- assert.ok(clear>=0&&cancel>clear&&mimeGuard>cancel&&sizeGuard>mimeGuard&&upload>sizeGuard);
- assert.match(handler,/if\(!supportedTypes\.includes\(file\.type\)\)[\s\S]*?return/);
- assert.match(handler,/if\(file\.size<=0\|\|file\.size>3\*1024\*1024\)[\s\S]*?return/);
+ assert.ok(clear>=0&&cancel>clear&&validation>cancel&&invalidGuard>validation&&upload>invalidGuard);
+ assert.match(handler,/validation\.reason==='unsupported_type'/);
+ assert.match(handler,/if\(!validation\.valid\)[\s\S]*?return/);
 });
 
 test('WIRD-11 UI and storage helper enforce the same four image MIME types and 3 MiB ceiling',()=>{
- for(const mime of ['image/jpeg','image/png','image/webp','image/avif']){
-  assert.ok(app.includes(mime),`Picker handler must accept ${mime}`);
-  assert.ok(sync.includes(mime),`Storage helper must accept ${mime}`);
- }
- assert.match(app,/file\.size<=0\|\|file\.size>3\*1024\*1024/);
- assert.match(sync,/file\.size <= 0 \|\| file\.size > 3 \* 1024 \* 1024/);
+ assert.ok(app.includes('validateProfileMediaFile(file)'));
+ assert.ok(sync.includes('validateProfileMediaFile(file)'));
+ assert.ok(mediaValidation.includes('PROFILE_MEDIA_ACCEPT'));
+ assert.equal(PROFILE_MEDIA_ACCEPT,'image/jpeg,image/png,image/webp,image/avif');
+ assert.equal(PROFILE_MEDIA_MAX_BYTES,3*1024*1024);
 });
 
 test('WIRD-11 authenticated live route audit matches the supported picker MIME allowlist',()=>{
@@ -127,4 +129,20 @@ test('WIRD-11 authenticated live route audit matches the supported picker MIME a
  assert.ok(liveRoleAudit.includes(`const expectedAccept = '${expected}'`));
  assert.ok(liveRoleAudit.includes('if (accept !== expectedAccept)'));
  assert.ok(!liveRoleAudit.includes("accept !== 'image/*'"));
+});
+
+
+test('WIRD-11 shared validator accepts exactly the supported image formats and valid byte range',()=>{
+ for(const [type,extension] of [['image/jpeg','jpg'],['image/png','png'],['image/webp','webp'],['image/avif','avif']]){
+  assert.deepEqual(validateProfileMediaFile({type,size:1}),{valid:true,extension});
+  assert.deepEqual(validateProfileMediaFile({type,size:PROFILE_MEDIA_MAX_BYTES}),{valid:true,extension});
+ }
+});
+
+test('WIRD-11 shared validator rejects unsupported MIME, empty files and sizes above 3 MiB',()=>{
+ assert.deepEqual(validateProfileMediaFile({type:'image/gif',size:100}),{valid:false,reason:'unsupported_type'});
+ assert.deepEqual(validateProfileMediaFile({type:'application/pdf',size:100}),{valid:false,reason:'unsupported_type'});
+ assert.deepEqual(validateProfileMediaFile({type:'image/jpeg',size:0}),{valid:false,reason:'invalid_size'});
+ assert.deepEqual(validateProfileMediaFile({type:'image/jpeg',size:PROFILE_MEDIA_MAX_BYTES+1}),{valid:false,reason:'invalid_size'});
+ assert.deepEqual(validateProfileMediaFile({type:'image/jpeg',size:Number.NaN}),{valid:false,reason:'invalid_size'});
 });
