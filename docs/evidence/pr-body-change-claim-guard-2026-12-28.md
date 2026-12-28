@@ -1,18 +1,20 @@
 # PR body change-claim guard — post-#459 follow-up
 
-## Startup failure investigation
-Runs 52352194217, 52355442998, 52355683769, and 52356676902 all ended `startup_failure` before any job was created. The jobs endpoint returned `total_count: 0`; the logs endpoint returned 404 because no job log exists. The workflow metadata is `active`, and run 52356676902 is explicitly associated with PR #460 targeting main. This rules out the earlier bootstrap-only explanation: registration on main was necessary but not sufficient.
+## Startup failure investigation and verified resolution
+Runs 52352194217, 52355442998, 52355683769, and 52356676902 all used `pull_request_target` and ended `startup_failure` before any job was created. The jobs endpoint returned `total_count: 0`; the logs endpoint returned 404 because no job log exists. The workflow was active on main and run 52356676902 was explicitly associated with PR #460 targeting main, so workflow registration/bootstrap alone did not explain the failures. GitHub exposed no runner/platform diagnostic for those no-job failures; no underlying internal service cause is claimed.
 
-The available GitHub evidence does not expose a runner/service diagnostic for these no-job startup failures, so an internal GitHub Actions cause cannot honestly be named from the logs (there are no logs). To remove the special `pull_request_target` execution path rather than guess at hidden permissions, the guard now uses ordinary `pull_request` with only `contents: read` and `pull-requests: read`. It checks out only the trusted base SHA, never checks out or executes PR code, and does not receive write permissions or deployment secrets. The same-repository PR event is sufficient to read the event body and changed-file list. The next run on this PR is the required empirical confirmation; if it still has no jobs, record a GitHub Actions platform/runner startup blocker for the repository owner rather than claiming a code fix.
+The workflow trigger was changed from `pull_request_target` to ordinary `pull_request`, retaining only `contents: read` and `pull-requests: read`. It checks out only the trusted base SHA, never checks out or executes PR code in the guard job, and has no write permissions or deployment secrets. This is not a permission expansion.
 
-## Regression coverage
-- The validator process rejects a body with no change marker (exit 1).
-- A false `comments-docs-only` claim against executable workflow diff fails (exit 1).
-- A truthful docs-only claim passes (exit 0).
-- Duplicate markers, unsafe paths, missing files, and class mismatches remain fail-closed.
-- The actual shell preview namespace case statement is tested: the nine exact lower-case prefixes pass; lookalike prefixes, case variants, and incomplete roots fail.
-- Production-write tests deny every preview prefix and uppercase variants even when exact allowlist, approval reference, and opt-in are supplied.
-- The contract tests run in the TypeScript build and in the PR body guard.
+**Empirical confirmation:** on PR #460 head `c89f2368bdf09cb92d4729765f00da646365a177`, run `52356843733` (event `pull_request`) completed SUCCESS. Job `161938407409` created and completed; its log confirms the token had only Contents: read and PullRequests: read, checkout used base SHA `db36a9c7585026a1902e4cdb3bca77656a867ebf`, the guard tests in the trusted base passed, and the actual PR body/diff comparison printed `PR body change-claim guard: PASS claim=executable actual=executable reason=claim_matches_diff`. Thus the event-path change restores actual execution and the live guard can evaluate and reject mismatches. The added head-side regression tests are separately wired into TypeScript build validation and must pass there too.
+
+## Regression coverage added
+- Validator process rejects a body with no change marker (exit 1).
+- False `comments-docs-only` claim against executable workflow diff fails (exit 1).
+- Truthful docs-only marker passes (exit 0).
+- Duplicate markers, unsafe paths, missing files, and claim/diff mismatches remain fail-closed.
+- Tests exercise the actual shell preview namespace case statement: the nine exact lower-case prefixes pass; lookalike prefixes, case variants, and incomplete roots fail.
+- Production-write tests deny every preview prefix and uppercase/case variants even when exact allowlist, approval reference, and opt-in are supplied.
+- All three contract suites are wired into TypeScript build validation and the guard workflow for future PRs.
 
 ## Evidence boundaries
 No production write/delete and no `LIVE_DEMO_*`. No landing-page or #200 changes. Evidence map remains **20 proven / 7 partial / 2 blocked**; Nusuk remains `not_signed_off`. Owner-gated `SKIPPED` checks remain skipped, not passed. This change does not claim authenticated roles, Mushaf, Bottom Sheet, or Nusuk parity proof.
