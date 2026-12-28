@@ -389,10 +389,12 @@ test('live production role and package checks run independently of the optional 
     previewStep.includes("github.event_name == 'pull_request'"),
     'the optional preview is limited to main-targeting PRs after the deployed production baseline passes');
   assert.doesNotMatch(productionLiveWorkflow,/^  push:/m,'the bootstrap workflow runs only in the pull_request context with the exact deployed base SHA');
-  assert.ok(productionLiveWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}"),
-    'the production readiness gate pins the deployed base SHA for a main-targeting PR');
-  assert.ok(productionLiveWorkflow.includes('group: wird-live-production-qa-shared-accounts') && productionLiveWorkflow.includes('cancel-in-progress: false'),
-    'the workflow preserves the shared-account concurrency guard');
+  assert.ok(productionLiveWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || steps.main_sha.outputs.sha || github.event.workflow_run.head_sha }}"),
+    'the production readiness gate pins the deployed base SHA for a main-targeting PR, with the main SHA fallback for non-PR events');
+  assert.ok(productionLiveWorkflow.includes("'wird-live-production-qa-shared-accounts'") &&
+    productionLiveWorkflow.includes("'wird-live-production-qa-readonly-regression'") &&
+    productionLiveWorkflow.includes("cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28' || github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28') }}"),
+    'only the two explicit read-only regression PRs supersede stale QA runs; all other PRs retain shared-account serialization');
   assert.match(productionLiveWorkflow,/id: public_plans_cache\n        if: always\(\) && steps\.wait_live\.outcome == 'success'/);
   assert.match(productionLiveWorkflow,/outcomes\.public_plans === 'success' && outcomes\.public_plans_cache === 'success'/);
   for (const id of ['roles_390','roles_1440','role_screen_matrix','role_bottom_sheet_matrix','nusuk_reference_assets','nusuk_theme_matrix','live_real_class']) {
