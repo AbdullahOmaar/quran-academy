@@ -727,7 +727,7 @@ test('candidate preview uses the shared same-repository prefix gate and keeps de
   assert.ok(demoAccess.includes("VITE_ACADEMY_DEMO_ACCESS: 'false'"), 'demo-access is explicitly false for every local preview')
   assert.doesNotMatch(preview, /LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/)
   const writeEnv = workflow.split(String.fromCharCode(10)).filter(line => /PRODUCTION_WRITE_(?:ALLOWED_BRANCHES|APPROVAL_REFERENCE|OPT_IN_SECRET):/.test(line)).join(String.fromCharCode(10))
-  assert.doesNotMatch(writeEnv, /qa\\/wird-preview-prefix-guard/, 'this preview branch is not added to the production write allowlist')
+  assert.equal(writeEnv.includes('qa/wird-preview-prefix-guard'), false, 'this preview branch is not added to the production write allowlist')
 })
 
 test('preview eligibility executes fail-closed before the credential-bearing live QA job', () => {
@@ -736,7 +736,7 @@ test('preview eligibility executes fail-closed before the credential-bearing liv
   assert.ok(start >= 0 && end > start, 'preflight is declared before live-production-qa')
   const job = workflow.slice(start, end)
   assert.ok(job.includes('permissions: {}'), 'preflight has no token permissions')
-  assert.doesNotMatch(job, /uses:|secrets\\.|GH_TOKEN|actions\\/checkout/, 'preflight does not checkout or access credentials')
+  assert.equal(/uses:|secrets\.|GH_TOKEN|actions\/checkout/.test(job), false, 'preflight does not checkout or access credentials')
   assert.ok(workflow.includes('needs: preview-eligibility'), 'live QA cannot start unless preflight succeeds')
   const lines = job.split(String.fromCharCode(10))
   const runAt = lines.findIndex(line => line.trim() === 'run: |')
