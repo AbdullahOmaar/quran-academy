@@ -34,7 +34,7 @@ test('G9: drawer identity card opens profile and dashboard values are data-backe
 test('G9: non-login forms remain disclosure-closed by default', () => {
   assert.ok(app.includes('<details className="form-disclosure"><summary>'), 'Named form disclosures must be used')
   const mountedOpenSheets = [...app.matchAll(/<details[^>]*\sopen(?:\s|>)/g)]
-  assert.ok(mountedOpenSheets.length === 1 && app.includes('assessment-sheet-form" data-os223-force-sheet="true"') && !app.includes('assessment-editor-page') && plansAdmin.includes('className="form-disclosure plan-editor-page"') && !plansAdmin.includes('data-os223-force-sheet="true"), 'Teacher assessment remains a Bottom Sheet while dense admin plan editing uses a full page; other form disclosures remain closed by default')
+  assert.ok(mountedOpenSheets.length === 1 && app.includes('assessment-sheet-form" data-os223-force-sheet="true"') && !app.includes('assessment-editor-page') && plansAdmin.includes('className="form-disclosure plan-editor-page"') && !plansAdmin.includes('data-os223-force-sheet="true"'), 'Teacher assessment remains a Bottom Sheet while dense admin plan editing uses a full page; other form disclosures remain closed by default')
   assert.ok(app.includes('<form className="login-card"') || app.includes('className="login-card"'), 'Login remains the explicit always-visible form')
   assert.ok(app.includes('student-chat-input') || app.includes('chat-composer') || app.includes('textarea'), 'Chat text entry remains available outside closed form disclosures')
 })
