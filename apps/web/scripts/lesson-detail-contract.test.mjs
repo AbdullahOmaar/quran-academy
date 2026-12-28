@@ -268,7 +268,7 @@ test('live production proof runs authenticated evidence against the deployed bas
   assert.match(liveProofWorkflow,/id: live_lesson_assessment[\s\S]*?if:.*steps\.batch_mode\.outputs\.ui_ux_only != 'true'/,'read-only batches never run authenticated lesson writes');
   assert.match(liveProofWorkflow,/id: mushaf_sync[\s\S]*?if:.*steps\.batch_mode\.outputs\.ui_ux_only != 'true'/,'read-only batches never run production Mushaf sync');
   assert.ok(liveProofWorkflow.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'"),'the regression PR is explicitly excluded from write-capable credentials');
-  assert.ok(liveProofWorkflow.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28' && 'true' || 'false'"),'the regression PR cannot opt into production writes');
+  assert.ok(liveProofWorkflow.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28' && github.event.pull_request.head.ref != 'chore/live-production-qa-any-main-pr-readonly-2026-12-28' && 'true' || 'false'"),'both read-only regression PRs are explicitly excluded from production-write opt-in');
   assert.ok(liveProofWorkflow.includes("LIVE_REAL_CLASS_OUTCOME: ${{ steps.live_class_retry.outcome }}"));
   assert.match(liveProofWorkflow,/id: live_session_id[\s\S]*?if:.*steps\.live_real_class\.outcome == 'success'/);
   assert.match(liveProofWorkflow,/id: live_lesson_assessment[\s\S]*?if:.*steps\.live_session_id\.outcome == 'success'/);
