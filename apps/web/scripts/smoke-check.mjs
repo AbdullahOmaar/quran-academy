@@ -18,7 +18,8 @@ const app=readFileSync('src/App.tsx','utf8')+'\n'+readFileSync('src/components/L
 const liveReadiness=readFileSync('scripts/live-production-readiness.mjs','utf8')
 const syncAuth=readFileSync('src/lib/sync.tsx','utf8')
 assert.ok(app.includes('async function enterQuickAccess') && app.includes('await clearAcademySessionForLocalDemo()') && syncAuth.includes('supabase.auth.signOut()') && syncAuth.includes('supabase.auth.getSession()') && app.includes("endsWith('@ward.demo'"),'Quick access must clear any real academy session and open only isolated local fixture identities.')
-assert.ok(app.includes("import.meta.env.VITE_ACADEMY_QUICK_ACCESS?.trim()==='true'") && liveReadiness.includes("process.env.VERIFY_LIVE_QUICK_ACCESS === 'true'") && liveReadiness.includes("endsWith('@ward.demo')") && liveReadiness.includes('demoDataRequests.length'),'Post-deploy quick access verification must require isolated fixture roles and guard against real academy data reads.')
+assert.ok(app.includes("import.meta.env.VITE_ACADEMY_QUICK_ACCESS?.trim()==='true'") && liveReadiness.includes("process.env.VERIFY_LIVE_QUICK_ACCESS_VISIBILITY === 'true'") && liveReadiness.includes('visibility-only-no-auth-no-clicks') && liveReadiness.includes('observedButtons !== 3'),'Post-deploy public verification must inspect the three quick-access role buttons without activating demo access or creating an authenticated session.');
+assert.doesNotMatch(liveReadiness, /demo-access|identity\\.authUserId|demoDataRequests|\\.click\\(/, 'Public live readiness must never activate or depend on demo-access fixtures.');
 const persistedState=readFileSync('src/lib/persisted-state.ts','utf8')
 const appAndSession=app+'\n'+readFileSync('src/lib/session-utils.ts','utf8')
 const learning=readFileSync('src/LearningModulesPage.tsx','utf8')
