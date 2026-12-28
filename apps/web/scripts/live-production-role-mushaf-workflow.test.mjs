@@ -714,6 +714,23 @@ test('unapproved branches fail closed before any LIVE_DEMO or authenticated Nusu
 });
 
 
+test('OS-223 PR candidate preview exposes isolated local display-only roles without production credentials',()=>{
+ const branch='fix/os223-learning-loop-default-sheet-2026-12-28';
+ const start=workflow.indexOf('name: Build PR preview for candidate live role proofs');
+ const end=workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview',start);
+ const preview=workflow.slice(start,end);
+ for(const key of ['VITE_ACADEMY_DEMO_MODE:','VITE_ACADEMY_QUICK_ACCESS:']){
+  const line=preview.split(String.fromCharCode(10)).find(value=>value.trimStart().startsWith(key));
+  assert.ok(line?.includes(branch),key+' is enabled only for this exact local candidate preview branch');
+  assert.ok(line.includes("github.event_name == 'pull_request'"));
+ }
+ const demoAccess=preview.split(String.fromCharCode(10)).find(value=>value.trimStart().startsWith('VITE_ACADEMY_DEMO_ACCESS:'))||'';
+ assert.ok(!demoAccess.includes(branch),'the separate demo-access flag remains disabled; local preview uses only the existing demo-mode and quick-access fixture flags');
+ assert.doesNotMatch(preview,/LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/);
+ const writeEnv=workflow.split(String.fromCharCode(10)).filter(line=>/PRODUCTION_WRITE_(?:ALLOWED_BRANCHES|APPROVAL_REFERENCE|OPT_IN_SECRET):/.test(line)).join(String.fromCharCode(10));
+ assert.ok(!writeEnv.includes(branch),'the preview branch is not pre-authorized for production writes');
+});
+ 
 test('WIRD-11 PR candidate preview exposes local display-only role access without live demo credentials',()=>{
  const start=workflow.indexOf('name: Build PR preview for candidate live role proofs');
  const end=workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview',start);
