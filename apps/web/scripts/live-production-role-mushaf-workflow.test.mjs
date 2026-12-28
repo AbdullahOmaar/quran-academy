@@ -717,7 +717,6 @@ test('unapproved branches fail closed before any LIVE_DEMO or authenticated Nusu
 
 
 test('WIRD-11 PR candidate preview exposes local display-only role access without live demo credentials',()=>{
- const workflow=read('../../../.github/workflows/live-production-role-mushaf.yml');
  const start=workflow.indexOf('name: Build PR preview for candidate live role proofs');
  const end=workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview',start);
  const preview=workflow.slice(start,end);
