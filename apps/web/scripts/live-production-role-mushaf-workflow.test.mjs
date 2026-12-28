@@ -727,3 +727,34 @@ test('WIRD-11 PR candidate preview exposes local display-only role access withou
  }
  assert.doesNotMatch(preview,/LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/);
 });
+
+
+test('WIRD-18 PR #452 remains read-only and cannot opt into production writes',()=>{
+ const branch='fix/wird-18-postponement-identity-order-2026-12-28';
+ const lines=workflow.split(String.fromCharCode(10));
+ const writeEnvs=lines.filter(line=>line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:'));
+ const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
+ const scheduleIndex=lines.findIndex(line=>line.includes('Schedule or reuse one authenticated class and prove teacher/student attendance'));
+ const scheduleGate=scheduleIndex>=0?lines[scheduleIndex+2]:'';
+ assert.ok(writeEnvs.length>=3&&writeEnvs.every(line=>line.includes("github.event.pull_request.head.ref != '"+branch+"'")),'all production-write environment paths must explicitly exclude #452');
+ assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'the runtime production-write guard must exclude #452');
+ assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'#452 must be classified as UI/UX-only');
+ assert.ok(lines.some(line=>line.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]')&&line.includes('wird17_18_readonly=true')),'#452 must use only the read-only WIRD-17/18 readiness probe');
+ assert.ok(scheduleGate.includes("steps.batch_mode.outputs.ui_ux_only != 'true'"),'the real-class lifecycle writer must remain gated off for #452');
+ const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='));
+ const mergedCase=lines.findIndex(line=>line.includes('case "$merged_pr_head_ref" in'));
+ const mergedReadOnly=lines.find(line=>line.includes('[ "$merged_pr_head_ref" = "'+branch+'" ]')&&line.includes('wird17_18_readonly=true'));
+ assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'),'the merged-PR resolver must retain the UI/UX-only boundary');
+ assert.ok(mergedCase>=0&&lines.slice(mergedCase,mergedCase+4).join('\\n').includes('"'+branch+'"')&&lines.slice(mergedCase,mergedCase+4).join('\\n').includes('ui_ux_only=true'),'post-deploy classification must stay UI/UX-only');
+ assert.ok(mergedReadOnly?.includes('[ "$merged_pr_head_ref" = "'+branch+'" ]'),'post-deploy WIRD-17/18 proof must remain read-only');
+ const previewStart=workflow.indexOf('name: Build PR preview for candidate live role proofs');
+ const previewEnd=workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview',previewStart);
+ const preview=workflow.slice(previewStart,previewEnd);
+ for(const key of ['VITE_ACADEMY_DEMO_MODE:','VITE_ACADEMY_QUICK_ACCESS:']){
+  const line=preview.split(String.fromCharCode(10)).find(value=>value.trimStart().startsWith(key));
+  assert.ok(line?.includes(branch),key+' must enable only the local candidate preview for #452');
+ }
+ assert.doesNotMatch(preview,/LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/,'local preview access must not receive live credentials');
+ assert.ok(workflow.includes('UI/UX review PR only: live screenshots and read-only role checks; no live class/session writes.'));
+});

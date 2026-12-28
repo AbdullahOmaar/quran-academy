@@ -5,9 +5,16 @@ const normalizeSearchText = (value) => String(value ?? '')
   .replace(/ى/g, 'ي')
   .toLocaleLowerCase()
 
+const timestampOf = value => {
+  if (typeof value !== 'string' || !value.trim()) return null
+  const timestamp = Date.parse(value)
+  return Number.isFinite(timestamp) ? timestamp : null
+}
+
 /**
  * Filter a teacher's postponement inbox and prioritize requests needing attention.
- * Pending requests come first, oldest pending first; reviewed requests follow newest first.
+ * Pending requests come first, oldest valid pending first; reviewed requests follow
+ * newest valid first. Malformed timestamps sort last within their status group.
  * The input collection and request records are never mutated.
  * @param {readonly import('./academy-model').PostponementRequest[]} requests
  * @param {'all'|'pending'|'approved'|'rejected'} status
@@ -30,12 +37,16 @@ export function filterAndPrioritizePostponements(requests, status = 'all', query
       const leftPending = left.request.status === 'pending'
       const rightPending = right.request.status === 'pending'
       if (leftPending !== rightPending) return leftPending ? -1 : 1
-      const leftTime = Date.parse(left.request.createdAt)
-      const rightTime = Date.parse(right.request.createdAt)
-      const safeLeft = Number.isFinite(leftTime) ? leftTime : (leftPending ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY)
-      const safeRight = Number.isFinite(rightTime) ? rightTime : (rightPending ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY)
-      const chronological = leftPending ? safeLeft - safeRight : safeRight - safeLeft
+      const leftTime = timestampOf(left.request.createdAt)
+      const rightTime = timestampOf(right.request.createdAt)
+      if (leftTime === null || rightTime === null) {
+        if (leftTime === null && rightTime !== null) return 1
+        if (leftTime !== null && rightTime === null) return -1
+        return left.index - right.index
+      }
+      const chronological = leftPending ? leftTime - rightTime : rightTime - leftTime
       return chronological || left.index - right.index
     })
     .map(({ request }) => request)
 }
+

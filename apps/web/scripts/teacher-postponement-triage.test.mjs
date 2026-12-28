@@ -1,6 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { filterAndPrioritizePostponements } from '../src/lib/teacher-postponement-triage.mjs'
+import { dedupePostponementRequests } from '../src/lib/postponement-dedupe.mjs'
+
+const workspaceSync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8')
 
 const request=(overrides={})=>({
  id:'r1',sessionId:'s1',student:'أحمد محمد',sessionTitle:'حفظ سورة البقرة',
@@ -45,4 +49,54 @@ test('status and search filters compose without mutating the source list',()=>{
 test('unknown or blank search preserves the status-filtered list',()=>{
  const rows=[request({id:'pending'}),request({id:'approved',status:'approved'})]
  assert.deepEqual(filterAndPrioritizePostponements(rows,'approved','   ').map(row=>row.id),['approved'])
+})
+
+
+test('malformed postponement timestamps sort last without reversing stable ties',()=>{
+ const rows=[
+  request({id:'invalid-pending-first',createdAt:'not-a-date'}),
+  request({id:'new-pending',createdAt:'2026-12-26T10:00:00.000Z'}),
+  request({id:'old-pending',createdAt:'2026-12-22T10:00:00.000Z'}),
+  request({id:'invalid-reviewed-first',status:'approved',createdAt:null}),
+  request({id:'reviewed-new',status:'approved',createdAt:'2026-12-27T10:00:00.000Z'}),
+  request({id:'reviewed-old',status:'approved',createdAt:'2026-12-24T10:00:00.000Z'}),
+  request({id:'invalid-reviewed-second',status:'rejected',createdAt:42})
+ ]
+ assert.deepEqual(filterAndPrioritizePostponements(rows).map(row=>row.id),[
+  'old-pending','new-pending','invalid-pending-first',
+  'reviewed-new','reviewed-old','invalid-reviewed-first','invalid-reviewed-second'
+ ])
+})
+
+test('pending deduplication requires a known session and student identity',()=>{
+ const rows=[
+  request({id:'same-person-old',sessionId:'session-1',studentId:'student-1',createdAt:'2026-12-20T10:00:00.000Z'}),
+  request({id:'same-person-new',sessionId:'session-1',studentId:'student-1',createdAt:'2026-12-21T10:00:00.000Z'}),
+  request({id:'blank-student-a',sessionId:'session-2',student:'',studentId:'',createdAt:'2026-12-21T09:00:00.000Z'}),
+  request({id:'blank-student-b',sessionId:'session-2',student:'   ',studentId:'',createdAt:'2026-12-20T09:00:00.000Z'}),
+  request({id:'missing-session-a',sessionId:'',studentId:'student-2'}),
+  request({id:'missing-session-b',sessionId:'',studentId:'student-2'}),
+  request({id:'name-older',sessionId:'session-3',student:'مريم علي',studentId:'',createdAt:'2026-12-20T08:00:00.000Z'}),
+  request({id:'name-newer',sessionId:'session-3',student:' مريم علي ',studentId:'',createdAt:'2026-12-21T08:00:00.000Z'}),
+  request({id:'other-session',sessionId:'session-4',studentId:'student-1'})
+ ]
+ const before=JSON.stringify(rows)
+ assert.deepEqual(dedupePostponementRequests(rows).map(row=>row.id),[
+  'same-person-new','blank-student-a','name-newer','missing-session-a','missing-session-b','other-session','blank-student-b'
+ ])
+ assert.equal(JSON.stringify(rows),before)
+})
+
+test('deduplication drops repeated non-empty request IDs but keeps independent incomplete rows',()=>{
+ const rows=[
+  request({id:'same-id',sessionId:'session-a',studentId:'student-a',createdAt:'2026-12-20T10:00:00.000Z'}),
+  request({id:'same-id',sessionId:'session-b',studentId:'student-b',createdAt:'2026-12-21T10:00:00.000Z'}),
+  request({id:'',sessionId:'session-c',student:'',studentId:'',createdAt:'invalid'}),
+  request({id:' ',sessionId:'session-c',student:'',studentId:'',createdAt:'invalid'})
+ ]
+ assert.deepEqual(dedupePostponementRequests(rows).map(row=>row.id),['same-id','',' '])
+})
+
+test('workspace snapshot orders postponements newest-first before display deduplication',()=>{
+ assert.ok(workspaceSync.includes("const postponements=await q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at').order('created_at',{ascending:false});"))
 })
