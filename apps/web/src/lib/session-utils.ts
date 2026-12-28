@@ -35,7 +35,7 @@ export function academyTodayKey(timezone?:string){
 export function dedupePostponementRequests<T extends {id:string;sessionId:string;student:string;studentId?:string;status:string;createdAt:string}>(rows:T[]):T[]{
  const ids=new Set<string>(),pairs=new Set<string>()
  return rows.slice().sort((a,b)=>{const x=Date.parse(a.createdAt),y=Date.parse(b.createdAt);return +isNaN(x)-+isNaN(y)||y-x}).filter(r=>{
-  const id=r.id.trim(),s=r.sessionId.trim(),u=r.studentId?.trim()||r.student.trim().toLowerCase(),k=r.status==='pending'&&s&&u?s+':'+u:''
+  const id=r.id.trim(),s=r.sessionId.trim(),u=r.studentId?.trim()||r.student.toLowerCase(),k=r.status==='pending'&&s&&u?s+':'+u:''
   if(id&&ids.has(id)||k&&pairs.has(k))return false
   if(id)ids.add(id);if(k)pairs.add(k)
   return true
