@@ -207,8 +207,9 @@ test('live production QA authenticates every role audit and allows this follow-u
     ]) assert.ok(previewFlag.includes(candidate), name + ' is restricted to the approved local candidate preview: ' + candidate);
     assert.ok(previewFlag.includes("github.event_name == 'pull_request'") && previewFlag.includes("'true' || 'false'"),
       name + ' is false outside an explicitly recognized candidate pull-request preview');
-    assert.ok(!previewFlag.includes('chore/live-production-qa-any-main-pr-readonly-2026-12-28'),
-      name + ' stays disabled for the workflow-only bootstrap PR');
+    assert.ok(previewFlag.includes("github.ref_name == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'") &&
+      !previewFlag.includes("(github.event.pull_request.head.ref || github.ref_name) == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'"),
+      name + ' remains disabled for workflow-only PRs even though the workflow file is available to the push-preview context');
   }
   assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
   assert.doesNotMatch(roleSheets,/VISUAL_DEMO_ONLY: \$\{\{ secrets\./);
@@ -221,7 +222,7 @@ test('production QA proves admin-managed packages on exact live production at mo
   assert.ok(productionLiveWorkflow.includes('Verify live admin-managed package cards and capture 390px/1440px'));
   assert.ok(productionLiveWorkflow.includes('id: public_plans'));
    assert.ok(productionLiveWorkflow.includes("if: always() && steps.wait_live.outcome == 'success'"));
-  assert.ok(productionLiveWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha }}"));
+  assert.ok(productionLiveWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || steps.main_sha.outputs.sha || github.event.workflow_run.head_sha }}"));
   assert.doesNotMatch(productionLiveWorkflow,/Verify candidate preview admin-managed packages with repeated loads/);
   assert.doesNotMatch(productionLiveWorkflow,/PR_PUBLIC_PLANS_OUTCOME|pr_public_plans/);
   assert.ok(productionLiveWorkflow.includes("public_plans: process.env.PUBLIC_PLANS_OUTCOME || 'not_run'"));
@@ -371,7 +372,11 @@ test('public prices survive transient RPC failures using only a short-lived cach
 test('live production role and package checks run independently of the optional PR preview',()=>{
   assert.match(productionLiveWorkflow,/id: public_plans\n        if: always\(\) && steps\.wait_live\.outcome == 'success'/);
   assert.doesNotMatch(productionLiveWorkflow,/LIVE_DEMO_MUSHAF_SESSION_ID:/,'downstream steps consume only the gated live_session_id output; UI-only PRs never receive a session-ID fallback');
-  assert.match(productionLiveWorkflow,/id: live_session_id\\n        if: always\\(\\) && steps\\.wait_live\\.outcome == 'success' && steps\\.batch_mode\\.outputs\\.ui_ux_only != 'true'/,'a Mushaf session ID is created only after the non-UI real-class lifecycle passes');
+  const sessionPinStart = productionLiveWorkflow.indexOf('id: live_session_id');
+  const sessionPinEnd = productionLiveWorkflow.indexOf('run: |', sessionPinStart);
+  const sessionPinStep = productionLiveWorkflow.slice(sessionPinStart, sessionPinEnd);
+  assert.ok(sessionPinStep.includes("if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.live_real_class.outcome == 'success'"),
+    'a Mushaf session ID is created only after the deployed baseline and non-UI real-class lifecycle pass');
   const previewStep = productionLiveWorkflow.match(/id: pr_preview\\n([\\s\\S]*?)(?=\\n      - name:)/)?.[1] || '';
   assert.ok(previewStep.includes("if: always() && steps.wait_live.outcome == 'success'") &&
     previewStep.includes("github.event_name == 'pull_request'"),
