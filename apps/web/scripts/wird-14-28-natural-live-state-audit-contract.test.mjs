@@ -128,3 +128,11 @@ test('natural backend HTTP failures and transport failures remain separate evide
  assert.doesNotMatch(script,/responses\.some\(item=>item\.status>=400\)\|\|requestFailures\.some\(item=>item\.path\.startsWith\('\/rest\/v1\/'\)\)/)
  for(const marker of ['method === \'GET\'','method === \'HEAD\'','method === \'POST\' && approvedRpcPaths.has','transportFailures'])assert.ok(evidenceHelper.includes(marker))
 })
+
+
+test('the provenance audit branch is explicitly excluded from every production-write opt-in path',()=>{
+ const branch='fix/wird-14-28-natural-error-provenance-2026-12-28'
+ const writeGateLines=workflow.split(String.fromCharCode(10)).filter(line=>line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:')||line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'))
+ assert.equal(writeGateLines.length,4,'all production-write entry points remain explicit and auditable')
+ assert.ok(writeGateLines.every(line=>line.includes(branch)),'this audit branch must never receive production-write approval')
+})
