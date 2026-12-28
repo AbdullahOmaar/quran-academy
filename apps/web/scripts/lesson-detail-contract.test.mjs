@@ -252,7 +252,8 @@ test('live production proof runs authenticated evidence against the deployed bas
   const productionReadiness=liveProofWorkflow.slice(productionReadinessStart,productionReadinessEnd);
   assert.doesNotMatch(productionReadiness,/LIVE_VISUAL_BASE_URL: \$\{\{/);
   assert.doesNotMatch(productionReadiness,/steps\.pr_preview\.outcome/,'the production baseline gate must not depend on the later PR preview');
-  assert.ok(liveProofWorkflow.includes('cancel-in-progress: false'));
+  const cancelLine = liveProofWorkflow.split('\n').find(line => line.trimStart().startsWith('cancel-in-progress:')) || '';
+  assert.ok(cancelLine.includes("github.event_name == 'pull_request'") && cancelLine.includes("github.event.pull_request.head.ref == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'") && cancelLine.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'"), 'only the explicit read-only QA candidates use the isolated cancellable concurrency group');
   assert.ok(liveProofWorkflow.includes('VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co'));
   assert.match(liveProofWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY:/);
   const visualDemoLine=productionReadiness.split('\n').find(line=>line.includes('VISUAL_DEMO_ONLY:'));

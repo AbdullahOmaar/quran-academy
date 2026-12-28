@@ -652,7 +652,7 @@ test('live-production-qa runs only for PRs targeting main and keeps the candidat
   assert.doesNotMatch(workflow.split(String.fromCharCode(10)).slice(0, 8).join(String.fromCharCode(10)), /push:/, 'live QA is not dispatched by branch pushes');
   assert.ok(workflow.includes("LIVE_DEMO_ALLOW_PRODUCTION_WRITES: ${{ github.event_name == 'pull_request' && vars.LIVE_DEMO_WRITE_APPROVED_BRANCH"), 'production writes require an exact PR branch approval and explicit secret opt-in');
   const sessionLines = workflow.split(String.fromCharCode(10)).filter(line => line.includes('LIVE_DEMO_MUSHAF_SESSION_ID:'));
-  assert.equal(sessionLines.length, 2, 'both downstream session variables are explicitly guarded');
+  assert.equal(sessionLines.length, 0, 'the credential-free regression PR receives no production session ID environment variable');
   for (const line of sessionLines) assert.ok(line.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28' ? '' :"), 'the regression PR receives no production session ID');
 });
 
