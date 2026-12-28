@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 
 const script=readFileSync(new URL('./wird-14-28-natural-live-state-audit.mjs',import.meta.url),'utf8')
 const workflow=readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml',import.meta.url),'utf8')
+const evidenceHelper=readFileSync(new URL('../src/lib/natural-live-error-evidence.mjs',import.meta.url),'utf8')
 
 test('natural live audit pins the exact deployed commit and bundle',()=>{
  for(const marker of ['LIVE_EXPECTED_COMMIT','LIVE_EXPECTED_BUNDLE','version.json','bundleSha256','deployedSha','bundleHttpStatus'])assert.ok(script.includes(marker))
@@ -119,4 +120,11 @@ test('natural WIRD-14/28 observation is not interchangeable with controlled WIRD
  const naturalStep=workflow.split('      - name: Capture natural authenticated WIRD-14/WIRD-28 states on the pinned live release')[1]?.split('      - name:')[0]||''
  assert.ok(naturalStep.includes("steps.batch_mode.outputs.live_auth_approved == 'true'"))
  assert.ok(naturalStep.includes("steps.batch_mode.outputs.workflow_only_batch != 'true'"))
+})
+
+
+test('natural backend HTTP failures and transport failures remain separate evidence classes',()=>{
+ for(const marker of ['classifyNaturalBackendErrorEvidence','naturalErrorEvidence.hasBackendFailure','naturalBackendErrorResponses:naturalErrorEvidence.backendErrorResponses','naturalTransportFailures:naturalErrorEvidence.transportFailures'])assert.ok(script.includes(marker))
+ assert.doesNotMatch(script,/responses\.some\(item=>item\.status>=400\)\|\|requestFailures\.some\(item=>item\.path\.startsWith\('\/rest\/v1\/'\)\)/)
+ for(const marker of ['method === \'GET\'','method === \'HEAD\'','method === \'POST\' && approvedRpcPaths.has','transportFailures'])assert.ok(evidenceHelper.includes(marker))
 })
