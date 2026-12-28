@@ -386,7 +386,8 @@ test('post-deploy public verification never logs in or injects a demo session', 
   const publicPlansStep = workflow.slice(workflow.indexOf('id: public_plans'), workflow.indexOf('      - name:', workflow.indexOf('id: public_plans')));
   assert.ok(publicPlansStep.includes('LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev'),
     'the deployed public-plan proof must not target the candidate preview before its server starts');
-  assert.ok(workflow.includes(`github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'`) && workflow.includes('nusuk_theme_matrix'),
+  const nusukComparisonScope = workflow.split('\n').find(line => line.includes('const nusukComparisonNotRequired ='));
+  assert.ok(nusukComparisonScope?.includes("'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && nusukComparisonScope.includes('process.env.PR_HEAD_REF') && workflow.includes('nusuk_theme_matrix'),
     'Nusuk authenticated theme comparison is excluded for this no-demo-session batch');
   assert.ok(workflow.includes('const previewAuthProofValid = previewOnlyBatch'), 'owner-blocked auth must be replaced by explicit preview visual evidence, not treated as a skipped pass');
   assert.ok(workflow.includes('(authProofValid || previewAuthProofValid)'), 'the strict authenticated proof remains intact; the UI-only path requires a separate full visual proof');
