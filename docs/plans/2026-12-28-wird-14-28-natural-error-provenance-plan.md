@@ -26,8 +26,9 @@ Separate backend HTTP failure evidence from browser transport failures so only a
 2. Add `apps/web/src/lib/natural-live-error-evidence.d.mts` if needed by TypeScript/JS declaration checks.
 3. Update `apps/web/scripts/wird-14-28-natural-live-state-audit.mjs` to use the helper and archive both evidence classes separately.
 4. Add `apps/web/scripts/natural-live-error-evidence.test.mjs` covering HTTP 4xx/5xx, successful responses, network failures, exact approved RPC POSTs, and disallowed write methods.
-5. Extend `apps/web/scripts/wird-14-28-natural-live-state-audit-contract.test.mjs` to require the separated fields and forbid the old transport-as-backend shortcut.
-6. Keep the canonical 29-item ledger unchanged at 20 PROVEN / 7 PARTIAL / 2 BLOCKED; do not record natural backend error as observed.
+5. Explicitly exclude this branch from every production-write opt-in path in `.github/workflows/live-production-role-mushaf.yml`; add a contract assertion for all write-gate entry points.
+6. Extend `apps/web/scripts/wird-14-28-natural-live-state-audit-contract.test.mjs` to require the separated fields and forbid the old transport-as-backend shortcut.
+7. Keep the canonical 29-item ledger unchanged at 20 PROVEN / 7 PARTIAL / 2 BLOCKED; do not record natural backend error as observed.
 
 ## Validation and acceptance
 
