@@ -33,12 +33,12 @@ export function academyTodayKey(timezone?:string){
  try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=(type:string)=>parts.find(item=>item.type===type)?.value||'';const value=part('year')+'-'+part('month')+'-'+part('day');return /^\d{4}-\d{2}-\d{2}$/.test(value)?value:''}catch{return ''}
 }
 export function dedupePostponementRequests<T extends {id:string;sessionId:string;student:string;studentId?:string;status:string;createdAt:string}>(rows:T[]):T[]{
- const ids=new Set<string>(),pending=new Set<string>()
- return rows.slice().sort((a,b)=>{const x=Date.parse(typeof a.createdAt==='string'?a.createdAt:''),y=Date.parse(typeof b.createdAt==='string'?b.createdAt:'');return (Number.isFinite(y)?y:-Infinity)-(Number.isFinite(x)?x:-Infinity)}).filter(r=>{
+ const seen=new Set<string>()
+ return rows.slice().sort((a,b)=>{const x=Date.parse(a.createdAt||''),y=Date.parse(b.createdAt||'');return (isNaN(y)?-Infinity:y)-(isNaN(x)?-Infinity:x)}).filter(r=>{
   const id=r.id?.trim(),s=r.sessionId?.trim(),u=r.studentId?.trim()||r.student?.trim().toLowerCase()
-  if(id&&ids.has(id))return false
-  if(id)ids.add(id)
-  if(r.status==='pending'&&s&&u){const k=s+':'+u;if(pending.has(k))return false;pending.add(k)}
+  if(id&&seen.has('i'+id))return false
+  if(id)seen.add('i'+id)
+  if(r.status==='pending'&&s&&u){const k='p'+s+':'+u;if(seen.has(k))return false;seen.add(k)}
   return true
  })
 }
