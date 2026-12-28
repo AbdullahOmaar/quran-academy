@@ -159,7 +159,7 @@ test('production demo lifecycle writes require explicit owner opt-in and reject 
   assert.ok(batchMode.indexOf('ui_ux_only=true') < batchMode.indexOf('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'),
     'live QA must default to read-only before considering owner opt-in');
   assert.ok(batchMode.includes('ui_ux_only=false'), 'only explicit owner opt-in may enable live production writes');
-  assert.ok(workflow.includes("github.event.pull_request.head.ref == 'fix/wird-production-demo-session-write-guard-2026-12-23'"), 'the safety-only PR must run in read-only UI/UX scope');
+  assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "fix/wird-production-demo-session-write-guard-2026-12-23" ]'), 'the safety-only PR must remain read-only in batch-mode classification under the generic main-PR trigger');
   assert.ok(workflow.includes('.head.ref == "fix/wird-production-demo-session-write-guard-2026-12-23"'), 'post-deploy proof must preserve read-only classification after merge');
 });
 
