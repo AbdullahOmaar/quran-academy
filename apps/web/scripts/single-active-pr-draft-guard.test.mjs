@@ -7,18 +7,22 @@ const guard = read('../../../.github/workflows/single-active-pr-draft-guard.yml'
 const build = read('../../../.github/workflows/typescript-build.yml')
 const clearance = '<!-- WIRD-EVIDENCE-DEBT-CLEARED: audit=#443; hardening=#445; live=5f534fea6c49d01716521bce03418b2d692140a9 -->'
 
-test('Draft guard runs for main PR lifecycle events and leaves deferred #200 untouched', () => {
-  assert.match(guard, /pull_request_target:/)
-  assert.match(guard, /types:\s*\[opened, reopened, ready_for_review, synchronize, edited\]/)
+test('Draft guard runs from the trusted TypeScript workflow lifecycle and leaves deferred #200 untouched', () => {
+  assert.match(guard, /workflow_run:/)
+  assert.match(guard, /workflows:\s*\["TypeScript build"\]/)
+  assert.match(guard, /types:\s*\[requested, completed\]/)
+  assert.doesNotMatch(guard, /pull_request_target:/)
   assert.match(guard, /pull-requests:\s*write/)
-  assert.match(guard, /issues:\s*read/)
-  assert.match(guard, /base\.ref == 'main'/)
-  assert.match(guard, /number != 200/)
+  assert.doesNotMatch(guard, /issues:\s*write|contents:\s*write|secrets:\s*write|deployments:\s*write/)
+  assert.match(guard, /workflow_run\.event == 'pull_request'/)
+  assert.match(guard, /pull_requests\[0\]\.base\.ref == 'main'/)
+  assert.match(guard, /pull_requests\[0\]\.number != 200/)
+  assert.match(guard, /cancel-in-progress: false/)
   assert.doesNotMatch(guard, /actions\/checkout|npm |node scripts\//)
-  assert.doesNotMatch(guard, /contents:\s*write|secrets:\s*write|deployments:\s*write/)
 })
 
 test('a lone non-draft PR remains default-deny without the exact owner clearance marker', () => {
+  assert.match(guard, /PR_NUMBER: \$\{\{ github\.event\.workflow_run\.pull_requests\[0\]\.number \}\}/)
   assert.match(guard, /pr_api="repos\/\$REPOSITORY\/pulls\/\$PR_NUMBER"/)
   assert.match(guard, /pr_author=.*\.user\.login/)
   assert.match(guard, /pr_association=.*\.author_association/)
