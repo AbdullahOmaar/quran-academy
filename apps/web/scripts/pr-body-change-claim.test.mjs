@@ -100,7 +100,8 @@ test('the executable guard script rejects a missing marker and false claim, and 
 })
 
 test('the live CI guard reads only the base commit and has read-only GitHub permissions', () => {
-  assert.match(workflow, /\n  pull_request:/)\n  assert.doesNotMatch(workflow, /pull_request_target:/)
+  assert.match(workflow, /\n  pull_request:/)
+  assert.doesNotMatch(workflow, /pull_request_target:/)
   assert.match(workflow, /branches:\s*\[main\]/)
   assert.match(workflow, /contents:\s*read/)
   assert.match(workflow, /pull-requests:\s*read/)
