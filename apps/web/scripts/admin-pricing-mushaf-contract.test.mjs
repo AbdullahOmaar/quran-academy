@@ -204,12 +204,9 @@ test('live production QA authenticates every role audit and allows this follow-u
       'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27',
       'fix/wird-17-calendar-next-session-recovery-2026-12-27',
       'feat/wird-14-17-18-28-local-failure-regression-2026-12-28',
-      'chore/live-production-qa-any-main-pr-readonly-2026-12-28'
     ]) assert.ok(previewFlag.includes(candidate), name + ' is restricted to the approved local candidate preview: ' + candidate);
     assert.ok(previewFlag.includes("github.event_name == 'pull_request'") && previewFlag.includes("'true' || 'false'"),
       name + ' is false outside an explicitly recognized candidate pull-request preview');
-    assert.ok(previewFlag.includes("github.ref_name == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'"),
-      name + ' is enabled for the bootstrap push only through its exact branch context');
   }
   assert.match(productionLiveWorkflow,/fix\/live-plans-postdeploy-qa-2026-12-20/);
   assert.doesNotMatch(roleSheets,/VISUAL_DEMO_ONLY: \$\{\{ secrets\./);
@@ -375,9 +372,9 @@ test('live production role and package checks run independently of the optional 
   assert.match(productionLiveWorkflow,/id: live_session_id\\n        if: always\\(\\) && steps\\.wait_live\\.outcome == 'success' && steps\\.batch_mode\\.outputs\\.ui_ux_only != 'true'/,'a Mushaf session ID is created only after the non-UI real-class lifecycle passes');
   const previewStep = productionLiveWorkflow.match(/id: pr_preview\\n([\\s\\S]*?)(?=\\n      - name:)/)?.[1] || '';
   assert.ok(previewStep.includes("if: always() && steps.wait_live.outcome == 'success'") &&
-    previewStep.includes("github.event_name == 'pull_request'") && previewStep.includes("github.event_name == 'push'") &&
-    previewStep.includes("github.ref_name == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'"),
-    'the optional preview is limited to PRs or the exact #441 push run; deployed production checks remain independent');
+    previewStep.includes("github.event_name == 'pull_request'"),
+    'the optional preview is limited to the PR event after the deployed production baseline passes');
+  assert.doesNotMatch(productionLiveWorkflow,/^  push:/m,'the bootstrap workflow must not launch a duplicate push-mode production QA run');
   assert.match(productionLiveWorkflow,/id: public_plans_cache\n        if: always\(\) && steps\.wait_live\.outcome == 'success'/);
   assert.match(productionLiveWorkflow,/outcomes\.public_plans === 'success' && outcomes\.public_plans_cache === 'success'/);
   for (const id of ['roles_390','roles_1440','role_screen_matrix','role_bottom_sheet_matrix','nusuk_reference_assets','nusuk_theme_matrix','live_real_class']) {
