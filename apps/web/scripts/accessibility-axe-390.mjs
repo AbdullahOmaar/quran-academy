@@ -44,7 +44,7 @@ async function audit(page,role,state,viewport){
 }
 
 try{
-  for(const viewport of [{key:'390',width:390,height:844},{key:'1440',width:1440,height:900}]){
+  for(const viewport of [{key:'375',width:375,height:812},{key:'390',width:390,height:844},{key:'1440',width:1440,height:900}]){
     for(const role of roles){
     const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
     page.setDefaultTimeout(10000);
@@ -116,8 +116,8 @@ try{
     finally{await page.close()}
     }
   }
-  const summary={origin,viewports:[{width:390,height:844},{width:1440,height:900}],roles:results,failures};
+  const summary={origin,viewports:[{width:375,height:812},{width:390,height:844},{width:1440,height:900}],roles:results,failures};
   fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2));
   if(failures.length)throw new Error('WIRD-067 accessibility acceptance failed: '+failures.join(' | '));
-  console.log('PASS: axe WCAG 2.1 A/AA and 12px text floor across student, teacher and admin at 390px and 1440px.');
+  console.log('PASS: axe WCAG 2.1 A/AA and 12px text floor across student, teacher and admin at 375px, 390px and 1440px.');
 }finally{await browser.close()}
