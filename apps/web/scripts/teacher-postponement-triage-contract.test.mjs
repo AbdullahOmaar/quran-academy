@@ -29,8 +29,8 @@ const sessionUtils=readFileSync(new URL('../src/lib/session-utils.ts',import.met
 const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8')
 
 test('the shipped postponement path delegates to the same tested canonical dedupe implementation',()=>{
- assert.match(sessionUtils,/import \{ dedupePostponementRequests as dedupePostponementRequestsShared, type PostponementDedupeRow \} from '\.\/postponement-dedupe\.mjs'/)
- assert.match(sessionUtils,/export function dedupePostponementRequests<T extends PostponementDedupeRow>\(rows:T\[\]\):T\[\]\{\s*return dedupePostponementRequestsShared\(rows\)\s*\}/)
+ assert.match(sessionUtils,/export \{ dedupePostponementRequests \} from '\.\/postponement-dedupe\.mjs'/)
+ assert.doesNotMatch(sessionUtils,/export function dedupePostponementRequests/)
  assert.doesNotMatch(sessionUtils,/const ids=new Set\(\),pairs=new Set\(\)/)
  assert.match(app,/dedupePostponementRequests\(postponements\.filter\(r=>personReferenceMatches/)
  assert.match(app,/import \{[^}]*dedupePostponementRequests[^}]*\} from '\.\/lib\/session-utils'/s)
