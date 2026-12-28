@@ -376,8 +376,8 @@ test('post-deploy public verification never logs in or injects a demo session', 
     'the owner write opt-in cannot switch this branch out of read-only UI/UX mode');
   assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "fix/wird-14-independent-sources-safe-live-readiness-2026-12-27" ]'),
     'the candidate preview is explicitly classified as UI/UX-only');
-  const credentialLines = lines.filter(line => /^\\s+LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/.test(line));
-  assert.ok(credentialLines.length >= 6 && credentialLines.every(line => line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") && /secrets\\.LIVE_DEMO_/.test(line)),
+  const credentialLines = lines.filter(line => /^\s+LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/.test(line));
+  assert.ok(credentialLines.length >= 6 && credentialLines.every(line => line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") && /secrets\.LIVE_DEMO_/.test(line)),
     'every PR demo credential is withheld unless the exact owner-approved auth gate is true');
   assert.ok(workflow.includes('WIRD_AUTH_READS_APPROVED_BRANCH') && workflow.includes('WIRD_AUTH_READS_APPROVAL_REFERENCE') && workflow.includes('WIRD_AUTH_READS_APPROVAL_TOKEN'),
     'authenticated QA requires the exact branch, a documented approval reference and owner-controlled approval secret');
