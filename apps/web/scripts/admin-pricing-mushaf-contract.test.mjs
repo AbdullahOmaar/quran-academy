@@ -138,6 +138,12 @@ test('public plans stay dynamic and the dense admin editor uses a dedicated full
  assert.match(plans,/checked=\{draft\.isActive\} onChange=/);
  assert.match(plans,/draft\.price<=0/);
  assert.match(publicSync,/const publicPlans=plans.filter\(plan=>plan\.price>0/);
+ assert.ok(publicSync.includes('if(!Array.isArray(result.data)||result.data.length===0)'), 'a missing or empty public catalogue must fail closed');
+ assert.ok(publicSync.includes('if(publicPlans.length===0)'), 'a catalogue with no valid active prices must fail closed');
+ const activeLoader=publicSync.slice(publicSync.indexOf('export async function loadAcademyPlans'),publicSync.indexOf('export async function loadAcademyPlans')+2200);
+ assert.doesNotMatch(activeLoader,/localStorage|wird:public-plans|savedAt|cachedPlans/,'public monetary data must never use browser storage');
+ assert.ok(publicSite.includes('setPlans([]);setUnavailable(true)'), 'failed or empty RPC results must clear prices and select the designed unavailable state');
+ assert.ok(publicSite.includes("unavailable?uiText('الباقات قيد التحديث'"), 'the unavailable state must use the designed update copy');
 });
 
 
