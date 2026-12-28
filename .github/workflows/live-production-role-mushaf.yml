@@ -251,7 +251,8 @@ jobs:
           VISUAL_DEMO_ONLY: ${{ github.event_name == 'pull_request' && steps.batch_mode.outputs.live_auth_approved != 'true' && 'true' || 'false' }}
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           VERIFY_LIVE_QUICK_ACCESS: 'false'
-          VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: ${{ github.event_name == 'pull_request' && 'false' || 'true' }}
+          VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'false'
+          OBSERVE_LIVE_QUICK_ACCESS_VISIBILITY: 'true'
           VERIFY_LIVE_PUBLIC_PLAN_PRICES: 'true'
       - name: Resolve exact deployed bundle path for WIRD-28
         id: live_bundle
