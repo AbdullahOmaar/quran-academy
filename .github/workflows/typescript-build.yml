@@ -61,9 +61,9 @@ jobs:
         run: npm run build
         working-directory: apps/web
         env:
-          # This second build is a local-only seeded demo fixture; keep Auth unconfigured so ward.demo quick access remains local.
+          # This second build uses local-only seeded quick-access fixtures; Auth stays unconfigured and demo-access remains disabled.
           VITE_ACADEMY_DEMO_MODE: 'true'
-          VITE_ACADEMY_DEMO_ACCESS: 'true'
+          VITE_ACADEMY_DEMO_ACCESS: 'false'
           VITE_ACADEMY_QUICK_ACCESS: 'true'
       - name: Install Playwright for local visual verification
         run: npm install --no-save playwright
