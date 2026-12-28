@@ -376,31 +376,34 @@ test('post-deploy public verification never logs in or injects a demo session', 
     'the owner write opt-in cannot switch this branch out of read-only UI/UX mode');
   assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "fix/wird-14-independent-sources-safe-live-readiness-2026-12-27" ]'),
     'the candidate preview is explicitly classified as UI/UX-only');
-  const studentCredentialLines = lines.filter(line => line.includes('LIVE_DEMO_STUDENT_EMAIL:') && line.includes('secrets.LIVE_DEMO_STUDENT_EMAIL'));
-  assert.ok(studentCredentialLines.length > 0 && studentCredentialLines.every(line => line.includes("github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && line.includes("github.event.pull_request.head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && line.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'")),
-    'both read-only batches receive no demo credentials or session variables');
-  const writeApprovalLine = lines.find(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:') && line.includes('secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
-  assert.ok(writeApprovalLine?.includes("github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && writeApprovalLine.includes("github.event.pull_request.head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && writeApprovalLine.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'"),
-    'neither read-only batch can opt into production writes');
-  const visualModeLine = lines.find(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes("github.event_name == 'pull_request'"));
-  assert.ok(visualModeLine?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && visualModeLine.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && visualModeLine.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && visualModeLine.includes("&& 'true' || 'false'"),
-    'read-only batches use local candidate-preview demo fixtures only');
+  const credentialLines = lines.filter(line => /^\\s+LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/.test(line));
+  assert.ok(credentialLines.length >= 6 && credentialLines.every(line => line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") && /secrets\\.LIVE_DEMO_/.test(line)),
+    'every PR demo credential is withheld unless the exact owner-approved auth gate is true');
+  assert.ok(workflow.includes('WIRD_AUTH_READS_APPROVED_BRANCH') && workflow.includes('WIRD_AUTH_READS_APPROVAL_REFERENCE') && workflow.includes('WIRD_AUTH_READS_APPROVAL_TOKEN'),
+    'authenticated QA requires the exact branch, a documented approval reference and owner-controlled approval secret');
+  assert.ok(workflow.includes('live_auth_approved=false') && workflow.includes('[ "$PR_HEAD_REF" = "$WIRD_AUTH_READS_APPROVED_BRANCH" ]'),
+    'unlisted branches fail closed to no authenticated production credentials');
+  const visualModeLines = lines.filter(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes("steps.batch_mode.outputs.live_auth_approved != 'true'"));
+  assert.ok(visualModeLines.length >= 3, 'unauthorized PRs are forced into candidate-preview-only visual mode');
   for (const key of ['VITE_ACADEMY_DEMO_MODE:', 'VITE_ACADEMY_DEMO_ACCESS:']) {
     const fixtureLine = lines.find(line => line.includes(key) && line.includes('github.event.pull_request.head.ref'));
-    assert.ok(fixtureLine?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && fixtureLine.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && fixtureLine.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && fixtureLine.includes("&& 'true' || 'false'"),
+    assert.ok(fixtureLine?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && fixtureLine.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && fixtureLine.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && fixtureLine.includes("github.event.pull_request.head.ref == 'docs/wird-414-442-audit-and-map-readback-2026-12-28'") && fixtureLine.includes("&& 'true' || 'false'"),
       `${key} is enabled only in isolated candidate previews and never in production`);
   }
   const quickAccessLine = lines.find(line => line.includes('VITE_ACADEMY_QUICK_ACCESS:') && line.includes('github.event.pull_request.head.ref'));
-  assert.ok(quickAccessLine?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && quickAccessLine.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && quickAccessLine.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && quickAccessLine.includes("&& 'true' || 'false'"),
+  assert.ok(quickAccessLine?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && quickAccessLine.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && quickAccessLine.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && quickAccessLine.includes("github.event.pull_request.head.ref == 'docs/wird-414-442-audit-and-map-readback-2026-12-28'") && quickAccessLine.includes("&& 'true' || 'false'"),
     'quick access fixtures are enabled only in isolated candidate previews and never on production');
   assert.equal((workflow.match(/LIVE_VISUAL_BASE_URL: https:\/\/wirdacademy\.pages\.dev/g) || []).length, 3,
     'only public readiness, deployed public plans and its read-only cache proof may use production; authenticated browser journeys stay on preview');
   const publicPlansStep = workflow.slice(workflow.indexOf('id: public_plans'), workflow.indexOf('      - name:', workflow.indexOf('id: public_plans')));
   assert.ok(publicPlansStep.includes('LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev'),
     'the deployed public-plan proof must not target the candidate preview before its server starts');
-  const nusukComparisonScope = workflow.split('\n').find(line => line.includes('const nusukComparisonNotRequired ='));
-  assert.ok(nusukComparisonScope?.includes("'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && nusukComparisonScope.includes('process.env.PR_HEAD_REF') && workflow.includes('nusuk_theme_matrix'),
-    'Nusuk authenticated theme comparison is excluded for this no-demo-session batch');
+  assert.ok(workflow.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") && workflow.includes('const nusukComparisonNotRequired = uiUxOnly') && workflow.includes("process.env.LIVE_AUTH_APPROVED !== 'true'"),
+    'Nusuk authenticated theme comparison is N/A for UI-only PRs without explicit owner auth approval');
+  assert.ok(workflow.includes("docs/wird-414-442-audit-and-map-readback-2026-12-28") && workflow.includes('const previewOnlyBatch = uiUxOnly'),
+    'the audit/evidence PR is classified as preview-only in the final outcome evaluator');
+  assert.ok(workflow.includes("github.event.pull_request.head.ref != 'docs/wird-414-442-audit-and-map-readback-2026-12-28'"),
+    'the audit/evidence PR must skip the authenticated Nusuk theme matrix');
   assert.ok(workflow.includes('const previewAuthProofValid = previewOnlyBatch'), 'owner-blocked auth must be replaced by explicit preview visual evidence, not treated as a skipped pass');
   assert.ok(workflow.includes('(authProofValid || previewAuthProofValid)'), 'the strict authenticated proof remains intact; the UI-only path requires a separate full visual proof');
   assert.ok(workflow.includes('candidate_preview_ui_proof: previewAuthProofValid'), 'the final evidence summary distinguishes preview proof from authenticated sessions');
