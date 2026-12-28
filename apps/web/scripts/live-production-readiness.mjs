@@ -46,6 +46,7 @@ const browser = await chromium.launch({ headless: true });
 const errors = [];
 const screenshots = [];
 const quickAccess = [];
+const publicChecks = [];
 try {
   for (const viewport of [{ width: 390, height: 844, label: '390' }, { width: 1440, height: 1000, label: '1440' }]) {
     const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 });
@@ -85,6 +86,13 @@ try {
           return !text.includes('جار تحميل الباقات') && !text.includes('جارٍ تحميل الباقات') && !text.includes('Loading plans');
         }, null, { timeout: 60000 });
       }
+      const publicText = await page.locator('body').innerText();
+      const rawErrorMatch = publicText.match(/\b(?:PGRST\d{3}|PostgrestError|AuthApiError|SQLSTATE|TypeError:|ReferenceError:|SyntaxError:|Failed to fetch|ECONN(?:REFUSED|RESET)|Internal Server Error)\b/i);
+      if (rawErrorMatch) throw new Error(route + ' exposed a raw backend/runtime error at ' + viewport.label + 'px: ' + rawErrorMatch[0]);
+      const mascotCount = route === '/' ? await page.locator('[data-wird-mascot]').count() : null;
+      if (route === '/' && mascotCount !== 0) throw new Error('Public homepage must not render the internal Wird mascot: ' + mascotCount);
+      publicChecks.push({ route, viewport: viewport.width, rawBackendError: false, publicMascotCount: mascotCount });
+
       const planEvidence = route === '/' ? await page.locator('.public-plans-section').evaluate(section => {
         const cards = Array.from(section.querySelectorAll('.public-plan-card'));
         return {
@@ -100,6 +108,15 @@ try {
       }) : null;
       if (planEvidence?.count && planEvidence.plans.some(plan => !plan.name || !plan.price || !plan.details)) {
         throw new Error('Public plan card is missing its live admin-managed price or details: ' + JSON.stringify(planEvidence));
+      }      if (route === '/' && process.env.VERIFY_LIVE_PUBLIC_PLAN_PRICES === 'true') {
+        const toDigits = value => String(value || '').replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
+        const amount = value => Number((toDigits(value).match(/\d+(?:[.,]\d+)?/) || [])[0]?.replace(',', '.') || NaN);
+        const sessions = value => Number((toDigits(value).match(/\d+/) || [])[0] || NaN);
+        const observed = planEvidence.plans.map(plan => ({ sessions: sessions(plan.details), price: amount(plan.price) })).sort((a, b) => a.sessions - b.sessions);
+        const expected = [{ sessions: 8, price: 40 }, { sessions: 12, price: 55 }, { sessions: 16, price: 70 }];
+        if (planEvidence.count !== 3 || JSON.stringify(observed) !== JSON.stringify(expected)) {
+          throw new Error('Public plans must reflect the current admin-managed 8/12/16-session prices 40/55/70: ' + JSON.stringify({ planEvidence, observed, expected }));
+        }
       }
       const metrics = await page.evaluate(() => ({
         viewport: innerWidth,
@@ -117,12 +134,32 @@ try {
       screenshots.push({ route, viewport: viewport.width, file, metrics, planEvidence });
       if (route === '/login') {
         const verifyQuickAccess = process.env.VERIFY_LIVE_QUICK_ACCESS === 'true';
-        const observedButtons = await page.locator('.demo-access button').count();
+        const verifyQuickAccessVisibility = process.env.VERIFY_LIVE_QUICK_ACCESS_VISIBILITY === 'true';
+        const quickButtons = page.locator('.demo-access button');
+        const observedButtons = await quickButtons.count();
+        const quickLabels = (await quickButtons.allTextContents()).map(value => value.trim()).filter(Boolean);
+        if (verifyQuickAccessVisibility) {
+          await page.locator('.demo-access').waitFor({ state: 'visible', timeout: 15000 });
+          const hasAdmin = quickLabels.some(value => /admin|الأدمن/i.test(value));
+          const hasTeacher = quickLabels.some(value => /teacher|المعلم/i.test(value));
+          const hasStudent = quickLabels.some(value => /student|الطالب/i.test(value));
+          if (observedButtons !== 3 || !hasAdmin || !hasTeacher || !hasStudent) {
+            throw new Error('Public /login quick-access visibility must show exactly admin, teacher and student buttons without activating any: ' + JSON.stringify({ observedButtons, quickLabels }));
+          }
+          const authStorage = await page.evaluate(() => ({
+            local: Object.keys(localStorage).filter(key => /supabase|auth-token|^sb-|ward-user/i.test(key)),
+            session: Object.keys(sessionStorage).filter(key => /supabase|auth-token|^sb-|ward-user/i.test(key))
+          }));
+          if (authStorage.local.length || authStorage.session.length) {
+            throw new Error('Public /login inspection unexpectedly found an authenticated browser session: ' + JSON.stringify(authStorage));
+          }
+        }
         quickAccess.push({
           viewport: viewport.width,
           visible: observedButtons === 3,
           roleButtons: observedButtons,
-          mode: verifyQuickAccess ? 'required-isolated-local-fixtures' : 'observed-baseline'
+          roleLabels: quickLabels,
+          mode: verifyQuickAccess ? 'required-isolated-local-fixtures' : verifyQuickAccessVisibility ? 'visibility-only-no-auth-no-clicks' : 'observed-baseline'
         });
         if (viewport.width === 390 && verifyQuickAccess) {
           const roles = [
@@ -171,6 +208,10 @@ try {
     bundleHttpStatus: deployed.assetStatus,
     screenshots,
     quickAccess,
+    publicChecks,
+    authentication: 'none',
+    productionWrites: 0,
+    productionDeletes: 0,
     runtimeErrors: errors
   };
   fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
