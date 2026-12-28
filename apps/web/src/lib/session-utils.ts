@@ -5,8 +5,6 @@ import { academyLocalDateTimeToUtc } from './timezone'
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}
 type PostponementRequest = {id:string;sessionId:string;student:string;studentId?:string;sessionTitle:string;originalDate:string;originalTime:string;proposedDate:string;proposedTime:string;reason:string;status:'pending'|'approved'|'rejected';reviewNote:string;createdAt:string}
 const uiText=(ar:string,en:string)=>readLanguage()==='en'?en:ar
-function isValidDateOnly(value:string){try{return new Date(value+'T12:00:00Z').toISOString().startsWith(value)}catch{return false}}
-
 function sessionDateLabel(date:string){return new Date(date+'T12:00:00Z').toLocaleDateString(readLanguage()==='en'?'en-US':'ar-EG',{day:'numeric',month:'long',timeZone:'UTC'})}
 
 export const weekDays=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -88,7 +86,7 @@ export function safeSessionText(value:unknown,fallback:string){
  return english[text]||text;
 }
 export function safeSessionTime(time:unknown,duration:unknown,missingTime:string,missingDuration:string,minuteLabel:string){const safeTime=typeof time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time)?formatTime(time):missingTime;const safeDuration=typeof duration==='number'&&Number.isFinite(duration)&&duration>0?duration+' '+minuteLabel:missingDuration;return safeTime+' · '+safeDuration}
-export function safeSessionDay(date:unknown,fallback:string){return typeof date==='string'&&isValidDateOnly(date)?sessionDateLabel(date):fallback}
+export function safeSessionDay(date:unknown,fallback:string){if(typeof date!=='string'||date.length!==10)return fallback;try{const parsed=new Date(date+'T12:00:00Z');return parsed.toISOString().slice(0,10)===date?sessionDateLabel(date):fallback}catch{return fallback}}
 
 
 export function canStartSession(session:SessionRecord,now=Date.now()){if(session.status!=='planned')return false;const start=sessionStartEpoch(session);return Number.isFinite(start)&&now>=start-15*60*1000&&now<=sessionEndEpoch(session)}
