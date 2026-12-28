@@ -779,3 +779,23 @@ test('next dedupe/write-allowlist batch runs workflow-only, unauthenticated and 
   assert.ok(!fixtureLine.includes(branch),key+' must not enable local role login for this public-only verification PR');
  }
 });
+
+
+test('post-#453 retrospective audit stays in the public read-only workflow lane with no live role or write opt-in',()=>{
+ const branch='docs/post453-retro-audit-hero-2026-12-28';
+ const lines=workflow.split(String.fromCharCode(10));
+ const uiUxClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {')&&line.includes(branch))||'';
+ const workflowOnlySelector=lines.find(line=>line.includes('workflow_only_batch=true')&&line.includes(branch))||'';
+ const outcomeArray=lines.find(line=>line.includes("].includes(process.env.PR_HEAD_REF)")&&line.includes(branch))||'';
+ const authGate=lines.find(line=>line.includes('WIRD_AUTH_READS_APPROVAL_TOKEN')&&line.includes('if [ "$EVENT_NAME" = "pull_request" ]'))||'';
+ const writeEnv=lines.filter(line=>/PRODUCTION_WRITE_(?:ALLOWED_BRANCHES|APPROVAL_REFERENCE|OPT_IN_SECRET):/.test(line)).join(String.fromCharCode(10));
+ assert.ok(uiUxClassifier.includes(branch),'audit PR must be classified as UI/UX-only');
+ assert.ok(workflowOnlySelector.includes(branch),'audit PR must use workflow-only read-only QA');
+ assert.ok(outcomeArray.includes(branch),'summary evaluator must recognize workflow-only audit');
+ assert.ok(authGate.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'audit PR must be excluded from authenticated LIVE_DEMO credentials');
+ assert.ok(!writeEnv.includes(branch),'audit PR must not be pre-authorized for production writes');
+ for(const key of ['VITE_ACADEMY_DEMO_MODE:','VITE_ACADEMY_DEMO_ACCESS:','VITE_ACADEMY_QUICK_ACCESS:']){
+  const fixtureLine=lines.find(line=>line.includes(key)&&line.includes('github.event.pull_request.head.ref'))||'';
+  assert.ok(!fixtureLine.includes(branch),key+' must not enable local demo or quick access for the public-only audit PR');
+ }
+});
