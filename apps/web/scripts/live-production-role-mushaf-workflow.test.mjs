@@ -786,6 +786,9 @@ test('the #454 retrospective evidence PR uses the workflow-only lane without rol
   const workflowOnlyLine = workflow.split(String.fromCharCode(10)).find(line => line.includes('workflow_only_batch=true')) || '';
   assert.ok(workflowOnlyLine.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'),
     'the documentation-only retrospective must not run candidate role journeys that require local demo access');
+  assert.ok(workflow.includes("'docs/wird-446-452-hero-retrospective-2026-12-28'.includes(process.env.PR_HEAD_REF)") ||
+    workflow.includes("'docs/wird-446-452-hero-retrospective-2026-12-28'].includes(process.env.PR_HEAD_REF)"),
+    'the JavaScript evidence evaluator must classify the same exact branch as workflow-only as the shell gate');
   assert.ok(workflow.includes("steps.batch_mode.outputs.workflow_only_batch != 'true'"),
     'workflow-only classification must gate unrelated candidate/authenticated role audits');
   assert.ok(workflow.includes('const workflowOnlyRequiredPass = workflowOnlyBatch') &&

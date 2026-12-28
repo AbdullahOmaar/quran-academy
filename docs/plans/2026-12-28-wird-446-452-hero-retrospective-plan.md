@@ -55,3 +55,18 @@ The first #454 live-production-qa run reached the candidate-only WIRD-14 route a
 4. Re-run all five required checks from the new exact head. Diagnose any subsequent failure from its own logs; do not weaken any assertion, required gate, bundle cap, or safety rule.
 
 Files planned for the correction: `.github/workflows/live-production-role-mushaf.yml` and `apps/web/scripts/live-production-role-mushaf-workflow.test.mjs`. No application or landing code is in scope.
+
+
+## Corrective finding — workflow-only evaluator parity
+
+The first corrective commit added this exact PR branch to the shell batch-mode resolver and its workflow contract test. The next live QA run proved that was incomplete: shell output correctly reported `WORKFLOW_ONLY_BATCH=true`, but the independent JavaScript evidence evaluator maintained a second explicit branch list and omitted this branch. The evaluator therefore selected the full owner-UI/UX outcome matrix and failed on role/Mushaf evidence that this documentation-only PR is not authorized to create.
+
+Root cause: duplicated allowlist state across shell classification and JavaScript evidence evaluation.
+
+Correction:
+1. Add the exact documentation branch to the JavaScript evaluator's `workflowOnlyBatch` branch list, matching the shell list.
+2. Extend the contract test to assert the branch appears in both lists, in addition to verifying no LIVE_DEMO credentials and no local demo-role flags.
+3. Keep all generic live readiness, candidate build, public plans, zero-write, zero-delete, zero-runtime-error requirements mandatory. Do not skip the `live-production-qa` check or mark role-specific proof as PASS.
+4. Re-run all five required checks on the new exact head. If a later failure appears, inspect its own logs and correct the source; no assertion weakening, bundle-cap change, production write, or LIVE_DEMO_* use.
+
+This is a workflow consistency correction only; it does not change app code, the public landing page, the map, or Nusuk sign-off.
