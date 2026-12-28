@@ -648,7 +648,7 @@ test('an unnamed PR branch triggers live QA and production writes fail closed by
 test('protected branch push fallback emits live-production-qa without production writes or demo sessions', () => {
   const branch = 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28';
   const trigger = workflow.split(String.fromCharCode(10)).find(line => line.startsWith('    if:'));
-  assert.ok(workflow.includes('  push:\\n    branches: [' + branch + ']'), 'push fallback is restricted to the active PR branch');
+  assert.ok(workflow.includes('  push:' + String.fromCharCode(10) + '    branches: [' + branch + ']'), 'push fallback is restricted to the active PR branch');
   assert.ok(trigger?.includes("github.event_name == 'push'") && trigger.includes("github.ref_name == '" + branch + "'"), 'the active PR branch push emits the live-production-qa job');
   assert.ok(workflow.includes("EVENT_NAME: ${{ github.event_name == 'push' && 'pull_request' || github.event_name }}"), 'push fallback is evaluated in read-only PR mode');
   assert.ok(workflow.includes("PR_HEAD_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref_name }}"), 'push fallback retains exact PR branch identity');
