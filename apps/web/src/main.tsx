@@ -184,7 +184,7 @@ function PwaRuntime(){
     const onRejection=()=>capture('unhandled_rejection');
     window.addEventListener('error',onError);
     window.addEventListener('unhandledrejection',onRejection);
-    if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).catch(()=>{});
     const id='wird-offline-status';
     const update=()=>{
       let banner=document.getElementById(id);

@@ -138,8 +138,24 @@ test('public plans stay dynamic and the dense admin editor uses a dedicated full
  assert.match(plans,/checked=\{draft\.isActive\} onChange=/);
  assert.match(plans,/draft\.price<=0/);
  assert.match(publicSync,/const publicPlans=plans.filter\(plan=>plan\.price>0/);
+ assert.ok(publicSync.includes('if(!Array.isArray(result.data)||result.data.length===0)'), 'a missing or empty public catalogue must fail closed');
+ assert.ok(publicSync.includes('if(publicPlans.length===0)'), 'a catalogue with no valid active prices must fail closed');
+ const activeLoader=publicSync.slice(publicSync.indexOf('export async function loadAcademyPlans'),publicSync.indexOf('export async function loadAcademyPlans')+2200);
+ assert.doesNotMatch(activeLoader,/localStorage|wird:public-plans|savedAt|cachedPlans/,'public monetary data must never use browser storage');
+ assert.ok(publicSite.includes('setPlans([]);setUnavailable(true)'), 'failed or empty RPC results must clear prices and select the designed unavailable state');
+ assert.ok(publicSite.includes("unavailable?uiText('الباقات قيد التحديث'"), 'the unavailable state must use the designed update copy');
 });
 
+
+test('live public Home proof repeats the same admin catalogue and rejects contaminated local price seeds at all required widths',()=>{
+ const proof=readFileSync(new URL('live-public-plans-390-1440.mjs',import.meta.url),'utf8');
+ assert.match(proof,/for\(let sample=1;sample<=3;sample\+\+\)/);
+ for(const width of ['375,812','390,844','1440,900'])assert.ok(proof.includes('capture('+width),'the live proof must exercise viewport '+width);
+ assert.ok(proof.includes("wird:public-plans:v1:")&&proof.includes('staleCachedPrices')&&proof.includes('staleCachedSarPrices'),'the proof contaminates browser-local USD and SAR snapshots');
+ assert.ok(proof.includes("heroText!=='رحلتك مع القرآن تبدأ بوِرد'"),'every repeated load and unavailable state pins the approved hero');
+ assert.ok(proof.includes("kind==='empty_catalogue'")&&proof.includes("kind==='rpc_failure'"),'both empty catalogue and failed RPC states are exercised');
+ assert.ok(proof.includes('new Set(planFingerprints).size!==1'),'the catalogue must remain identical across widths');
+});
 
 test('anonymous visitors can execute only the public active-plans RPC, not read the plans table',()=>{
  const migration=readFileSync(new URL('../../../supabase/migrations/20261218013804_public_academy_plans_anon_schema_access.sql',import.meta.url),'utf8');
@@ -414,7 +430,8 @@ test('public plans cache proof seeds the browser with the actual live Supabase R
   assert.ok(proof.includes("route.fulfill({status:liveSeed.status"));
   assert.ok(proof.includes('rpcTransport.seeded!==1'));
   assert.doesNotMatch(proof,/fetchLiveManagedPlans|const supabaseUrl=process\\.env/);
-  assert.ok(proof.includes('rpcTransport.blocked<5'));
+  assert.ok(proof.includes('rpcTransport.blocked<9'),'the live proof must exercise RPC outage at all three required widths');
+  assert.ok(proof.includes('for(let sample=1;sample<=3;sample++)'),'the live proof must repeat successful loads before outage tests');
 });
 
 

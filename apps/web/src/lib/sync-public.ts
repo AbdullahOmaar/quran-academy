@@ -35,7 +35,8 @@ export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
   // On RPC failure, fail closed so an old browser snapshot can never show a stale price.
   const result=await plansRpc(client);
   if(result.error)throw new Error(result.error.message);
-  data=result.data||[];
+  if(!Array.isArray(result.data)||result.data.length===0)throw new Error('The public admin-managed plan catalogue is unavailable.');
+  data=result.data;
  }else{
   await waitForAcademyAuthSession();
   const {data:authData,error:authError}=await client.auth.getUser();
@@ -48,6 +49,7 @@ export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
  // A zero price is the unconfigured admin draft default, never a public promise of free service.
  if(activeOnly){
   const publicPlans=plans.filter(plan=>plan.price>0&&/^[A-Z]{3}$/.test(plan.currency));
+  if(publicPlans.length===0)throw new Error('The public admin-managed plan catalogue has no valid active rows.');
   return publicPlans;
  }
  return plans;

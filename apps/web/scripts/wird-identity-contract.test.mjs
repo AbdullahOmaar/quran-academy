@@ -13,6 +13,7 @@ const sheet = readFileSync('src/bottom-sheet-standard.css', 'utf8');
 const plans = readFileSync('src/PlansAdmin.tsx', 'utf8');
 const publicSections = readFileSync('src/PublicSiteSections.tsx', 'utf8');
 const publicSync = readFileSync('src/lib/sync-public.ts', 'utf8');
+const i18n = readFileSync('src/i18n.ts', 'utf8');
 const desktopJourney = readFileSync('scripts/live-g3-desktop-english.mjs', 'utf8');
 const lessonJourney = readFileSync('scripts/live-lesson-assessment-e2e.mjs', 'utf8');
 const liveRoleMatrix = readFileSync('scripts/live-role-screen-matrix.mjs', 'utf8');
@@ -49,7 +50,9 @@ assert.ok(app.includes("lazy(()=>import('./components/ProfileAcademicPanel'))") 
 assert.ok(profileAcademicComponent.includes("import '../styles/profile-records.css'") && profileRecordsCss.includes('.fb-profile.is-read-only') && profileRecordsCss.includes('.fb-profile-records') && profileAcademicComponent.includes('fb-achievement-celebration') && profileRecordsCss.includes('.fb-achievement-celebration'), 'member profile-only styles are loaded on demand, preserving the homepage initial CSS budget');
 assert.ok(liveRoleMatrix.includes('teacher-member-profile-') && liveRoleMatrix.includes('admin-member-profile-') && liveRoleMatrix.includes('student-card-to-real-profile') && liveRoleMatrix.includes('member-card-to-real-profile'), 'post-deploy live screenshots verify direct teacher and admin profile navigation at both viewport sizes');
 assert.ok(publicSections.includes('loadAcademyPlans(true)'), 'the public homepage reads active plans from the dynamic public catalogue, not a hard-coded price list');
-assert.ok(app.includes('رحلتك مع القرآن<br/><em>تبدأ بوِرد</em>'), 'the public Arabic hero must keep the owner-approved deterministic headline');
+assert.ok(app.includes("language==='ar'?<>رحلتك مع القرآن<br/><em>تبدأ بوِرد</em></>"), 'the public Arabic H1 must remain the exact owner-approved deterministic headline');
+assert.ok(i18n.includes("'public.footer':'وِردٌ يتجدد، وأثرٌ يبقى.'")&&!app.includes('وِردٌ يتجدد، وأثرٌ يبقى.'), 'the footer translation must never be treated as a hero title');
+assert.doesNotMatch(app,/Math\.random|heroVariants|heroCopyVariants|setInterval\([^)]*hero/i,'public hero content must not rotate from random or timer-driven variants');
 assert.doesNotMatch(app, /حفظٌ متقن|أكاديمية قرآنية تليق بوقتك وروحك/, 'unapproved alternate hero copy must not return to the public homepage source');
 assert.ok(publicSync.includes("rpc('public_academy_plans'") && publicSync.includes('plan.price>0') && publicSync.includes('/^[A-Z]{3}$/'), 'public plans use the academy RPC and reject unpriced or invalid-currency draft rows');
 assert.ok(plans.includes('price:0') && plans.includes('setPlans([])') && plans.includes('feature-coming-soon') && !plans.includes('presentationPlans') && plans.includes('لا يمكن نشر باقة بسعر صفر'), 'zero-price drafts remain unpublished, demo uses a designed Coming soon state, and no placeholder plans masquerade as free plans');

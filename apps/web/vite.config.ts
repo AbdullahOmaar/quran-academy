@@ -1,5 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
@@ -19,6 +21,13 @@ export default defineConfig(({ mode }) => {
         name: 'wird-source-commit-fingerprint',
         transformIndexHtml() {
           return [{ tag: 'meta', attrs: { name: 'wird-build-commit', content: sourceCommit }, injectTo: 'head' }];
+        },
+        writeBundle(outputOptions) {
+          const workerPath = resolve(outputOptions.dir || 'dist', 'sw.js');
+          const worker = readFileSync(workerPath, 'utf8');
+          const placeholder = "const BUILD_RELEASE='__WIRD_RELEASE__';";
+          if (!worker.includes(placeholder)) throw new Error('The public service worker release placeholder is missing.');
+          writeFileSync(workerPath, worker.replace(placeholder, "const BUILD_RELEASE=" + JSON.stringify(sourceCommit) + ";"));
         },
       },
     ],
