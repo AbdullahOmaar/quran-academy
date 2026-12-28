@@ -39,6 +39,15 @@ test('post-deploy classification resolves the exact merged PR from the deployed 
   assert.doesNotMatch(workflow, /Merge pull request #\(\[0-9\]\+\) from/)
 })
 
+test('pull-request production baseline does not require candidate-only quick-access controls before preview build', () => {
+  const liveBaseline = workflow.slice(workflow.indexOf('id: wait_live'), workflow.indexOf('name: Resolve exact deployed bundle path for WIRD-28'));
+  assert.ok(liveBaseline.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: ${{ github.event_name == 'pull_request' && 'false' || 'true' }}"), 'the existing production baseline remains read-only and does not demand controls that only exist in the candidate preview build');
+  const previewStart = workflow.indexOf('id: pr_preview');
+  const candidateStart = workflow.indexOf('id: candidate_public_readiness', previewStart);
+  const candidate = workflow.slice(candidateStart, workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview', candidateStart));
+  assert.ok(candidate.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"), 'the actual candidate bundle must still prove all three buttons at both widths');
+});
+
 test('candidate preview proves public Home/Login, three role buttons and stale-price fail-closed at both widths without demo access', () => {
   const previewStart = workflow.indexOf('id: pr_preview');
   const candidateStart = workflow.indexOf('id: candidate_public_readiness', previewStart);
