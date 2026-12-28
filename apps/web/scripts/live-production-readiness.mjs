@@ -47,14 +47,14 @@ const errors = [];
 const screenshots = [];
 const quickAccess = [];
 const publicChecks = [];
+const productionMutations = [];
+const readOnlyPublicPlansRpcCalls = [];
 try {
   for (const viewport of [{ width: 390, height: 844, label: '390' }, { width: 1440, height: 1000, label: '1440' }]) {
     const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 });
     const page = await context.newPage();
     let trackDemoIsolation = false;
     const demoDataRequests = [];
-    const productionMutations = [];
-    const readOnlyPublicPlansRpcCalls = [];
     page.on('request', request => {
       const url = new URL(request.url());
       const readOnlyPlansRpc = url.hostname === 'xcgyepborwglivrmyyto.supabase.co' &&
