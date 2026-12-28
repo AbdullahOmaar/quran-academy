@@ -359,12 +359,12 @@ test('post-deploy public verification never logs in or injects a demo session', 
   assert.ok(writeApprovalLine?.includes("github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && writeApprovalLine.includes("github.event.pull_request.head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && writeApprovalLine.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'"),
     'neither read-only batch can opt into production writes');
   const visualModeLine = lines.find(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes("github.event_name == 'pull_request'"));
-  assert.ok(visualModeLine?.includes("head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && visualModeLine.includes("head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && visualModeLine.includes("&& 'true' || 'false'"),
-    'both read-only batches use local candidate-preview demo fixtures only');
+  assert.ok(visualModeLine?.includes("(github.event.pull_request.head.ref || github.ref_name) == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && visualModeLine.includes("(github.event.pull_request.head.ref || github.ref_name) == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && visualModeLine.includes("(github.event.pull_request.head.ref || github.ref_name) == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && visualModeLine.includes("&& 'true' || 'false'"),
+    'read-only batches use local candidate-preview demo fixtures only');
   for (const key of ['VITE_ACADEMY_DEMO_MODE:', 'VITE_ACADEMY_DEMO_ACCESS:']) {
     const fixtureLine = lines.find(line => line.includes(key) && line.includes('github.event.pull_request.head.ref'));
-    assert.ok(fixtureLine?.includes("head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && fixtureLine.includes("head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && fixtureLine.includes("&& 'true' || 'false'"),
-      `${key} is enabled only in the isolated candidate previews and never in production`);
+    assert.ok(fixtureLine?.includes("(github.event.pull_request.head.ref || github.ref_name) == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && fixtureLine.includes("(github.event.pull_request.head.ref || github.ref_name) == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && fixtureLine.includes("(github.event.pull_request.head.ref || github.ref_name) == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && fixtureLine.includes("&& 'true' || 'false'"),
+      `${key} is enabled only in isolated candidate previews and never in production`);
   }
   const quickAccessLine = lines.find(line => line.includes('VITE_ACADEMY_QUICK_ACCESS:') && line.includes('github.event.pull_request.head.ref'));
   assert.ok(quickAccessLine?.includes("head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && quickAccessLine.includes("head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && quickAccessLine.includes("&& 'true' || 'false'"),
