@@ -11,22 +11,19 @@ test('post-deploy public verification pins the exact release and checks Home/Log
   }
 })
 
-test('post-deploy quick access captures all three unauthenticated local fixtures at both viewports', () => {
-  assert.ok(script.includes('VERIFY_LIVE_QUICK_ACCESS'))
-  assert.ok(script.includes('identity.authUserId'))
-  assert.ok(script.includes("endsWith('@ward.demo')"))
-  assert.ok(script.includes('demoDataRequests.length'))
-  assert.ok(script.includes('no-supabase-data-requests'))
-  assert.ok(script.includes("if (verifyQuickAccess)"))
-  assert.ok(script.includes("'quick-access-' + role.key + '-' + viewport.label + '.png'"))
-  assert.ok(script.includes('authStorage.local.length || authStorage.session.length'))
+test('post-deploy login verifies the three role buttons at both viewports without activating any role', () => {
+  assert.ok(script.includes('VERIFY_LIVE_QUICK_ACCESS_VISIBILITY'))
+  assert.ok(script.includes('visibility-only-no-auth-no-clicks'))
   assert.ok(script.includes('observedButtons !== 3'))
-  assert.ok(workflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'true'"))
+  assert.ok(script.includes('quickLabels'))
+  assert.doesNotMatch(script, /\\.demo-access|if \\(verifyQuickAccess\\)|sessionStorage\\.setItem|\.click\\(/)
+  assert.ok(workflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"))
   assert.ok(workflow.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"))
   assert.ok(workflow.includes("VERIFY_LIVE_PUBLIC_PLAN_PRICES: 'true'"))
   assert.doesNotMatch(workflow,/LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/)
-  assert.ok(workflow.includes('localFixtureSupabaseDataRequests: 0'))
-  assert.ok(workflow.includes('realProductionAuthentication: \'none\''))
+  assert.ok(workflow.includes("quickAccessButtonClicks: 0"))
+  assert.ok(workflow.includes("roleRouteScreenshots: 'BLOCKED-OWNER'"))
+  assert.ok(workflow.includes("realProductionAuthentication: 'none'"))
 })
 
 test('public Home has no internal mascot or raw backend/runtime error and dynamic prices match the approved 8/12/16 packages', () => {
@@ -52,7 +49,7 @@ test('the public readiness artifact explicitly records no authentication and zer
   assert.ok(script.includes('supabaseMutations: productionMutations'))
   assert.ok(script.includes("url.pathname === '/rest/v1/rpc/public_academy_plans' && request.method() === 'POST'"), 'only the known STABLE public plans RPC may use POST for a read-only response')
   assert.ok(script.includes('readOnlyPublicPlansRpcCalls'), 'read-only public plans RPC calls are reported separately from mutations')
-  assert.ok(workflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'true'"), 'public quick-access proof uses isolated local fixtures, not real authentication')
+  assert.ok(workflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"), 'public verification never activates a quick-access or demo session')
 })
 
 
