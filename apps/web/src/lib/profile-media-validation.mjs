@@ -6,7 +6,6 @@ const MIME_TO_EXTENSION = Object.freeze({
 })
 
 export const PROFILE_MEDIA_ACCEPT = Object.keys(MIME_TO_EXTENSION).join(',')
-export const PROFILE_MEDIA_MAX_BYTES = 3 * 1024 * 1024
 
 /**
  * Validate a selected image without touching browser, storage, or account state.
@@ -16,7 +15,7 @@ export const PROFILE_MEDIA_MAX_BYTES = 3 * 1024 * 1024
 export function validateProfileMediaFile(file) {
   const extension = MIME_TO_EXTENSION[file?.type]
   if (!extension) return { valid: false, reason: 'unsupported_type' }
-  if (!Number.isFinite(file?.size) || file.size <= 0 || file.size > PROFILE_MEDIA_MAX_BYTES) {
+  if (!(file?.size > 0 && file.size <= 3 * 1024 * 1024)) {
     return { valid: false, reason: 'invalid_size' }
   }
   return { valid: true, extension }
