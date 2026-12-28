@@ -5,22 +5,55 @@ import { readFileSync } from 'node:fs'
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const guard = read('../../../.github/workflows/single-active-pr-draft-guard.yml')
 const build = read('../../../.github/workflows/typescript-build.yml')
+const clearance = '<!-- WIRD-EVIDENCE-DEBT-CLEARED: audit=#443; hardening=#445; live=5f534fea6c49d01716521bce03418b2d692140a9 -->'
 
-test('single-active-PR guard handles fork PRs safely and keeps #437 Draft until ledger #439 is closed', () => {
-  assert.match(guard, /pull_request_target:/)
-  assert.match(guard, /types:\s*\[opened, reopened, ready_for_review, synchronize, edited\]/)
+test('Draft guard runs from the trusted TypeScript workflow lifecycle and leaves deferred #200 untouched', () => {
+  assert.match(guard, /workflow_run:/)
+  assert.match(guard, /workflows:\s*\["TypeScript build"\]/)
+  assert.match(guard, /types:\s*\[requested, completed\]/)
+  assert.doesNotMatch(guard, /pull_request_target:/)
   assert.match(guard, /pull-requests:\s*write/)
-  assert.match(guard, /issues:\s*read/)
+  assert.doesNotMatch(guard, /issues:\s*write|contents:\s*write|secrets:\s*write|deployments:\s*write/)
+  assert.match(guard, /workflow_run\.event == 'pull_request'/)
+  assert.match(guard, /pull_requests\[0\]\.base\.ref == 'main'/)
+  assert.match(guard, /pull_requests\[0\]\.number != 200/)
+  assert.match(guard, /cancel-in-progress: false/)
   assert.doesNotMatch(guard, /actions\/checkout|npm |node scripts\//)
-  assert.match(guard, /base\.ref == 'main'/)
-  assert.match(guard, /number != 200/)
-  assert.match(guard, /number != \$PR_NUMBER and \.number != 200/)
-  assert.match(guard, /issues\/439/)
-  assert.match(guard, /ledger_state/)
-  assert.match(guard, /\[ \"\$ledger_state\" != \"closed\" \]/)
+})
+
+test('a lone non-draft PR remains default-deny without the exact owner clearance marker', () => {
+  assert.match(guard, /PR_NUMBER: \$\{\{ github\.event\.workflow_run\.pull_requests\[0\]\.number \}\}/)
+  assert.match(guard, /pr_api="repos\/\$REPOSITORY\/pulls\/\$PR_NUMBER"/)
+  assert.match(guard, /pr_author=.*\.user\.login/)
+  assert.match(guard, /pr_association=.*\.author_association/)
+  assert.match(guard, /pr_body=.*\.body/)
+  assert.match(guard, /pr_draft=.*\.draft/)
+  assert.match(guard, /\[ "\$pr_author" = "\$REPOSITORY_OWNER" \]/)
+  assert.match(guard, /\[ "\$pr_association" = "OWNER" \]/)
+  assert.match(guard, /grep -Fq "\$CLEARANCE_MARKER"/)
+  assert.ok(guard.includes(clearance), 'clearance is tied to the completed audit, hardening PR and live SHA')
+  assert.match(guard, /if \[ "\$owner_clearance" != "true" \] \|\| \[ "\$other_open" -gt 0 \]/)
+  assert.match(guard, /if \[ "\$must_be_draft" = "true" \] && \[ "\$pr_draft" != "true" \]/)
   assert.match(guard, /convertPullRequestToDraft/)
-  assert.match(guard, /WIRD-414-436-LEDGER-SETTLED/)
-  assert.doesNotMatch(guard, /head\.repo\.full_name == github\.repository/)
+  assert.match(guard, /already Draft; no mutation needed/)
+  assert.doesNotMatch(guard, /other_open.*-gt 0.*unsettled_437/)
+  assert.doesNotMatch(guard, /issues\/439|WIRD-414-436-LEDGER-SETTLED/)
+})
+
+test('owner clearance cannot bypass the one-active-PR rule and only the owner-authored PR can carry it', () => {
+  assert.match(guard, /REPOSITORY_OWNER: \$\{\{ github\.repository_owner \}\}/)
+  assert.match(guard, /\.number != \$PR_NUMBER and \.number != 200/)
+  assert.match(guard, /Owner clearance verified for PR/)
+  assert.match(guard, /another active PR exists/)
+})
+
+test('the guard reads untrusted PR body through the API and never interpolates or executes PR code', () => {
+  assert.doesNotMatch(guard, /PR_BODY:|PR_AUTHOR_LOGIN:|PR_AUTHOR_ASSOCIATION:/)
+  assert.doesNotMatch(guard, /actions\/checkout|npm |pnpm |node scripts\//)
+  assert.doesNotMatch(guard, /LIVE_DEMO_|SUPABASE_|CLOUDFLARE_API_TOKEN|wrangler deploy/)
+  assert.match(guard, /GH_TOKEN: \$\{\{ github\.token \}\}/)
+  assert.match(guard, /gh api graphql/)
+  assert.match(guard, /gh api "\$pr_api" --jq '\.body \/\/ ""'/)
 })
 
 test('the public assessment Bottom Sheet check runs on PR, branch push and main without legacy admin fixture variables', () => {
@@ -33,4 +66,21 @@ test('the public assessment Bottom Sheet check runs on PR, branch push and main 
   assert.match(step, /http:\/\/127\.0\.0\.1:4173/)
   assert.match(step, /https:\/\/wirdacademy\.pages\.dev/)
   assert.doesNotMatch(step, /LIVE_VERIFY_ADMIN_SHEET|LIVE_SHEET_FIXTURE_ONLY/)
+})
+
+
+
+test('the #446 workflow-only PR gets local display-only role access only in its candidate preview build', () => {
+  const liveQa = read('../../../.github/workflows/live-production-role-mushaf.yml')
+  const previewStart = liveQa.indexOf('name: Build PR preview for candidate live role proofs')
+  assert.ok(previewStart >= 0, 'candidate preview build step must exist')
+  const previewEnd = liveQa.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview', previewStart)
+  const preview = liveQa.slice(previewStart, previewEnd)
+  const demoMode = preview.split('\n').find(line => line.trimStart().startsWith('VITE_ACADEMY_DEMO_MODE:'))
+  const quickAccess = preview.split('\n').find(line => line.trimStart().startsWith('VITE_ACADEMY_QUICK_ACCESS:'))
+  assert.ok(demoMode?.includes('fix/wird-438-owner-draft-clearance-gate-2026-12-28'), 'only the #446 preview branch enables local display mode')
+  assert.ok(quickAccess?.includes('fix/wird-438-owner-draft-clearance-gate-2026-12-28'), 'only the #446 preview branch exposes quick access')
+  assert.ok(demoMode.includes("github.event_name == 'pull_request'"))
+  assert.ok(quickAccess.includes("github.event_name == 'pull_request'"))
+  assert.doesNotMatch(preview, /LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/)
 })
