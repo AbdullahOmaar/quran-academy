@@ -28,7 +28,7 @@ Scope: product reliability + post-deploy evidence on the existing public landing
 ### Exact live release evidence already available
 - Current `main` and deployed `/version.json`: `99af6e913214be2eb7806f6513ba1dd497698e6f`.
 - Cloudflare Deploy run `52361693021`: SUCCESS.
-- Exact-head PR live QA run `52367966415`: SUCCESS on candidate SHA `70e8ecdedf8c70db5553a15196fcd1269428081c`. It verified the deployed main release `99af6e913214be2eb7806f6513ba1dd497698e6f` and separately built/read the candidate preview at the exact PR SHA.
+- Exact-head PR live QA run `52369948758`: SUCCESS on candidate SHA `6e3b3c45c7460a7497160174b51d4c4fdd3bc5bf`. It verified the deployed main release `99af6e913214be2eb7806f6513ba1dd497698e6f` and separately built/read the candidate preview at the exact PR SHA.
 - Deployed main bundle: `/assets/index-Cku53TQb.js`, HTTP 200. Candidate preview bundle: `/assets/index-DQbzco76.js`, HTTP 200.
 - Deployed main Home/Login captures exist at 390 and 1440. The live main hero and prices are correct (40/55/70; only 12-session plan featured), with zero runtime errors, zero raw backend errors, zero public mascots, zero Supabase mutations, zero production writes and deletes. The exact production summary records all three quick-access role buttons (admin/teacher/student) visible at both widths (`mode=observed-baseline`); the screenshots independently show the three rows. Authentication remained `none`; no button was clicked and no session was created.
 - Candidate preview captures Home/Login at 390 and 1440 and independently proves the same three role buttons are visible at both widths with `VERIFY_LIVE_QUICK_ACCESS_VISIBILITY=true`, visibility-only/no-auth/no-clicks mode, and zero production writes.
