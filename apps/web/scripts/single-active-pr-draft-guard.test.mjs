@@ -19,16 +19,17 @@ test('Draft guard runs for main PR lifecycle events and leaves deferred #200 unt
 })
 
 test('a lone non-draft PR remains default-deny without the exact owner clearance marker', () => {
-  assert.match(guard, /PR_DRAFT:/)
-  assert.match(guard, /PR_BODY:/)
-  assert.match(guard, /PR_AUTHOR_LOGIN:/)
-  assert.match(guard, /PR_AUTHOR_ASSOCIATION:/)
-  assert.match(guard, /\[ "$PR_AUTHOR_LOGIN" = "$REPOSITORY_OWNER" \]/)
-  assert.match(guard, /\[ "$PR_AUTHOR_ASSOCIATION" = "OWNER" \]/)
+  assert.match(guard, /pr_api="repos\/\$REPOSITORY\/pulls\/\$PR_NUMBER"/)
+  assert.match(guard, /pr_author=.*\.user\.login/)
+  assert.match(guard, /pr_association=.*\.author_association/)
+  assert.match(guard, /pr_body=.*\.body/)
+  assert.match(guard, /pr_draft=.*\.draft/)
+  assert.match(guard, /\[ "$pr_author" = "$REPOSITORY_OWNER" \]/)
+  assert.match(guard, /\[ "$pr_association" = "OWNER" \]/)
   assert.match(guard, /grep -Fq "$CLEARANCE_MARKER"/)
   assert.ok(guard.includes(clearance), 'clearance is tied to the completed audit, hardening PR and live SHA')
   assert.match(guard, /if \[ "$owner_clearance" != "true" \] \|\| \[ "$other_open" -gt 0 \]/)
-  assert.match(guard, /if \[ "$must_be_draft" = "true" \] && \[ "$PR_DRAFT" != "true" \]/)
+  assert.match(guard, /if \[ "$must_be_draft" = "true" \] && \[ "$pr_draft" != "true" \]/)
   assert.match(guard, /convertPullRequestToDraft/)
   assert.match(guard, /already Draft; no mutation needed/)
   assert.doesNotMatch(guard, /other_open.*-gt 0.*unsettled_437/)
@@ -36,19 +37,19 @@ test('a lone non-draft PR remains default-deny without the exact owner clearance
 })
 
 test('owner clearance cannot bypass the one-active-PR rule and only the owner-authored PR can carry it', () => {
-  assert.match(guard, /PR_AUTHOR_LOGIN: \$\{\{ github\.event\.pull_request\.user\.login \}\}/)
-  assert.match(guard, /PR_AUTHOR_ASSOCIATION: \$\{\{ github\.event\.pull_request\.author_association \}\}/)
   assert.match(guard, /REPOSITORY_OWNER: \$\{\{ github\.repository_owner \}\}/)
   assert.match(guard, /\.number != \$PR_NUMBER and \.number != 200/)
   assert.match(guard, /Owner clearance verified for PR/)
   assert.match(guard, /another active PR exists/)
 })
 
-test('the guard does not execute PR code or use production/demo credentials', () => {
+test('the guard reads untrusted PR body through the API and never interpolates or executes PR code', () => {
+  assert.doesNotMatch(guard, /PR_BODY:|PR_AUTHOR_LOGIN:|PR_AUTHOR_ASSOCIATION:/)
   assert.doesNotMatch(guard, /actions\/checkout|npm |pnpm |node scripts\//)
   assert.doesNotMatch(guard, /LIVE_DEMO_|SUPABASE_|CLOUDFLARE_API_TOKEN|wrangler deploy/)
   assert.match(guard, /GH_TOKEN: \$\{\{ github\.token \}\}/)
   assert.match(guard, /gh api graphql/)
+  assert.match(guard, /gh api "\$pr_api" --jq '\.body \/\/ ""'/)
 })
 
 test('the public assessment Bottom Sheet check runs on PR, branch push and main without legacy admin fixture variables', () => {
