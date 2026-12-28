@@ -641,7 +641,8 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
   assert.ok(workflow.includes("EXPECTED_DEPLOYED_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha || github.sha }}"),
     'PR live-bundle verification must compare against the deployed base SHA, never an empty push/workflow_run fallback');
   assert.ok(workflow.includes("process.env.PRODUCTION_WRITE_OPT_IN === 'false'") &&
-    workflow.includes("process.env.PUBLIC_PLANS_CACHE_OUTCOME === 'not_run_by_owner_single_read_scope'"),
+    workflow.includes("process.env.PUBLIC_PLANS_CACHE_OUTCOME === 'skipped'") &&
+    workflow.includes("process.env.UI_UX_CACHE_REQUIRED === 'false'"),
     'workflow-only QA must prove production writes are locked and cache retry is explicitly out of scope');
   const credentialLines = workflow.split(String.fromCharCode(10)).filter(line =>
     /LIVE_DEMO_(STUDENT|TEACHER|ADMIN)_(EMAIL|PASSWORD):/.test(line) && line.includes('secrets.'));
