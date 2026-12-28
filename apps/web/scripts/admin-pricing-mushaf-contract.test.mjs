@@ -371,8 +371,8 @@ test('public prices survive transient RPC failures using only a short-lived cach
 
 test('live production role and package checks run independently of the optional PR preview',()=>{
   assert.match(productionLiveWorkflow,/id: public_plans\n        if: always\(\) && steps\.wait_live\.outcome == 'success'/);
-  const sessionGuard = productionLiveWorkflow.split(String.fromCharCode(10)).filter(line => line.includes('LIVE_DEMO_MUSHAF_SESSION_ID:')).join(String.fromCharCode(10));
-  assert.ok(sessionGuard.includes("github.event.pull_request.head.ref == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'") && sessionGuard.includes("github.ref_name == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'") && sessionGuard.includes("? '' :"), 'the workflow-only bootstrap branch never receives a Mushaf session ID');
+  assert.doesNotMatch(productionLiveWorkflow,/LIVE_DEMO_MUSHAF_SESSION_ID:/,'downstream steps consume only the gated live_session_id output; UI-only PRs never receive a session-ID fallback');
+  assert.match(productionLiveWorkflow,/id: live_session_id\\n        if: always\\(\\) && steps\\.wait_live\\.outcome == 'success' && steps\\.batch_mode\\.outputs\\.ui_ux_only != 'true'/,'a Mushaf session ID is created only after the non-UI real-class lifecycle passes');
   const previewStep = productionLiveWorkflow.match(/id: pr_preview\\n([\\s\\S]*?)(?=\\n      - name:)/)?.[1] || '';
   assert.ok(previewStep.includes("if: always() && steps.wait_live.outcome == 'success'") &&
     previewStep.includes("github.event_name == 'pull_request'") && previewStep.includes("github.event_name == 'push'") &&
