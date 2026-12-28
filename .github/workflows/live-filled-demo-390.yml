@@ -55,7 +55,7 @@ jobs:
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
-          VERIFY_LIVE_QUICK_ACCESS: 'true'
+          VERIFY_LIVE_QUICK_ACCESS: 'false'
           VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'true'
           VERIFY_LIVE_PUBLIC_PLAN_PRICES: 'true'
       - uses: actions/upload-artifact@v4
@@ -101,17 +101,18 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs'
           const readiness = JSON.parse(fs.readFileSync('apps/web/artifacts/live-production-readiness/summary.json', 'utf8'))
-          const localRoles = readiness.quickAccess.filter(item => item.status === 'passed' && item.identity === 'local-fixture')
-          const expected = new Set(['390:admin','390:teacher','390:student','1440:admin','1440:teacher','1440:student'])
-          const observed = new Set(localRoles.map(item => String(item.viewport) + ':' + item.role))
-          if (observed.size !== expected.size || [...expected].some(key => !observed.has(key))) {
-            throw new Error('Exact deployed release did not capture all six isolated local quick-access role/viewport combinations: ' + JSON.stringify(localRoles))
+          const expectedWidths = new Set([390, 1440])
+          const visible = readiness.quickAccess.filter(item => item.visible === true && item.roleButtons === 3)
+          const observedWidths = new Set(visible.map(item => Number(item.viewport)))
+          if (observedWidths.size !== expectedWidths.size || [...expectedWidths].some(width => !observedWidths.has(width))) {
+            throw new Error('Exact deployed release did not show all three quick-access role buttons at both 390 and 1440: ' + JSON.stringify(readiness.quickAccess))
           }
           const proof = {
-            status: 'local_quick_access_passed_real_auth_owner_blocked',
+            status: 'public_read_only_passed_real_role_routes_blocked_owner',
             origin: 'https://wirdacademy.pages.dev',
-            localQuickAccessRoles: 'PASS — admin/teacher/student @ 390/1440 using unauthenticated @ward.demo fixtures',
-            localFixtureSupabaseDataRequests: 0,
+            quickAccessButtons: 'PASS — admin/teacher/student buttons visible at 390/1440; none activated',
+            quickAccessButtonClicks: 0,
+            roleRouteScreenshots: 'BLOCKED-OWNER — activation is prohibited in this batch and no approved non-production authenticated identities are available',
             authenticatedRoleMatrix: 'BLOCKED-OWNER',
             adminBottomSheet: 'BLOCKED-OWNER',
             mushafTwoAccountSync: 'BLOCKED-OWNER',
@@ -120,12 +121,12 @@ jobs:
             productionDeletes: 0,
             realProductionAuthentication: 'none',
             demoSessionsCreated: 0,
-            note: 'Quick-access screenshots use only unauthenticated local @ward.demo fixture identities and the live script asserts no Supabase data requests. No LIVE_DEMO_* credentials, real production login, session injection, account mutation, or production write was used. The real authenticated role matrix remains owner-blocked.'
+            note: 'The public run only inspects Home/Login and verifies the three role buttons are visible at both widths. It does not activate any quick-access/demo flow, inject a session, use LIVE_DEMO_* credentials, authenticate, or write production data.'
           }
           for (const dir of ['live-filled-demo-390', 'live-mushaf-390', 'live-postponement-390', 'g3-live-desktop-english']) {
             fs.writeFileSync('apps/web/artifacts/' + dir + '/summary.json', JSON.stringify({ ...proof, artifact: dir }, null, 2) + '\n')
           }
-          console.log('Local quick-access fixtures verified; real authenticated production flows remain OWNER-BLOCKED.')
+          console.log('Public Home/Login and three role-button visibility verified; authenticated role routes remain OWNER-BLOCKED.')
           NODE
       - uses: actions/upload-artifact@v4
         if: always()
