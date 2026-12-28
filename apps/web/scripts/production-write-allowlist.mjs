@@ -6,11 +6,18 @@ function parseAllowlist(value) {
 }
 
 /**
- * Production writes are disabled unless the current PR head is explicitly
- * allowlisted by an owner-managed repository variable, has a documented
- * approval reference, and the dedicated opt-in secret is exactly "true".
- * This is a positive, exact-match allowlist; branch prefixes and wildcards
- * are never accepted.
+ * Local candidate-preview namespaces are permanently read-only. They may
+ * receive isolated local UI fixtures, but never production-write authority,
+ * even if an owner-managed exact allowlist is accidentally broadened.
+ */
+export const LOCAL_PREVIEW_BRANCH_PREFIXES = Object.freeze([
+  'qa/', 'fix/', 'feat/', 'feature/', 'test/', 'evidence/', 'review/', 'docs/', 'chore/'
+])
+
+/**
+ * Production writes outside preview namespaces require an exact owner-managed
+ * branch entry, a documented approval reference, and the dedicated opt-in
+ * secret. Wildcards and prefix matching are never accepted.
  */
 export function isProductionWriteAllowed({
   eventName,
@@ -21,6 +28,7 @@ export function isProductionWriteAllowed({
 } = {}) {
   const head = normalize(branch)
   if (eventName !== 'pull_request' || !head) return false
+  if (LOCAL_PREVIEW_BRANCH_PREFIXES.some(prefix => head.startsWith(prefix))) return false
   if (!parseAllowlist(allowlistedBranches).has(head)) return false
   if (!normalize(approvalReference)) return false
   return optInSecret === 'true'

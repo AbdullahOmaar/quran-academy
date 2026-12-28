@@ -113,7 +113,7 @@ test('the mascot branch is registered for pull-request and merged live productio
   const qaJobEnd = workflow.indexOf('\n    runs-on:', qaJobStart);
   const qaJobHeader = workflow.slice(qaJobStart, qaJobEnd);
   assert.ok(qaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'") && !qaJobHeader.includes('head.ref =='))
-  assert.ok(workflow.includes(`[ "$PR_HEAD_REF" = "${branch}" ]`))
+  assert.ok(workflow.includes('needs: preview-eligibility') && workflow.includes('if [ "$EVENT_NAME" = "pull_request" ] && [ "$LOCAL_PREVIEW_ALLOWED" = "true" ]; then'), 'all eligible same-repository preview branches are read-only by the shared preflight')
   assert.ok(workflow.includes(`.head.ref == "${branch}"`))
 })
 

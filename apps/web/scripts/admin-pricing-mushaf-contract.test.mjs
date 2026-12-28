@@ -198,19 +198,17 @@ test('live production QA authenticates every role audit and allows this follow-u
   const roleSheets=productionLiveWorkflow.match(/id: role_bottom_sheet_matrix([\s\S]*?)\n\s+- name: Schedule or reuse one authenticated class/)?.[1]||'';
   const rolePreviewMode = roleSheets.split('\n').find(line => line.includes('VISUAL_DEMO_ONLY:'));
    assert.ok(rolePreviewMode?.includes("steps.batch_mode.outputs.live_auth_approved != 'true'") && rolePreviewMode.includes("&& 'true' || 'false'"), 'unapproved candidate previews use demo-only visuals and never request live auth');
-  for (const name of ['VITE_ACADEMY_DEMO_MODE', 'VITE_ACADEMY_DEMO_ACCESS', 'VITE_ACADEMY_QUICK_ACCESS']) {
-    const previewFlag = productionLiveWorkflow.split(String.fromCharCode(10)).find(line => line.trimStart().startsWith(name + ':')) || '';
-    for (const candidate of [
-      'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27',
-      'fix/wird-17-calendar-next-session-recovery-2026-12-27',
-      'feat/wird-14-17-18-28-local-failure-regression-2026-12-28',
-    ]) assert.ok(previewFlag.includes(candidate), name + ' is restricted to the approved local candidate preview: ' + candidate);
-    assert.ok(previewFlag.includes("github.event_name == 'pull_request'") && previewFlag.includes("'true' || 'false'"),
-      name + ' is false outside an explicitly recognized candidate pull-request preview');
-    assert.ok(previewFlag.includes("github.ref_name == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'") &&
-      !previewFlag.includes("(github.event.pull_request.head.ref || github.ref_name) == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'"),
-      name + ' remains disabled for workflow-only PRs even though the workflow file is available to the push-preview context');
+  const previewStart = productionLiveWorkflow.indexOf('name: Build PR preview for candidate live role proofs');
+  const previewEnd = productionLiveWorkflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview', previewStart);
+  const preview = productionLiveWorkflow.slice(previewStart, previewEnd);
+  for (const name of ['VITE_ACADEMY_DEMO_MODE', 'VITE_ACADEMY_QUICK_ACCESS']) {
+    const line = preview.split(String.fromCharCode(10)).find(item => item.trimStart().startsWith(name + ':')) || '';
+    assert.ok(line.includes("needs.preview-eligibility.outputs.local_preview == 'true'"), name + ' is controlled by the same-repository prefix preflight');
   }
+  assert.ok(preview.includes("VITE_ACADEMY_DEMO_ACCESS: 'false'"), 'demo-access remains locked');
+  assert.doesNotMatch(preview, /LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/);
+  const preflight = productionLiveWorkflow.slice(productionLiveWorkflow.indexOf('  preview-eligibility:'), productionLiveWorkflow.indexOf('  live-production-qa:'));
+  assert.ok(preflight.includes('permissions: {}') && preflight.includes('HEAD_REPOSITORY') && preflight.includes('BASE_REPOSITORY'), 'forks fail closed before the credential-bearing job');
   const liveQaJobStart = productionLiveWorkflow.indexOf('live-production-qa:');
   const liveQaJobEnd = productionLiveWorkflow.indexOf('\n    runs-on:', liveQaJobStart);
   const liveQaJobHeader = productionLiveWorkflow.slice(liveQaJobStart, liveQaJobEnd);
@@ -386,8 +384,8 @@ test('live production role and package checks run independently of the optional 
   const previewStepEnd = productionLiveWorkflow.indexOf('\n      - name:', previewStepStart);
   const previewStep = productionLiveWorkflow.slice(previewStepStart, previewStepEnd);
   assert.ok(previewStep.includes("if: always() && steps.wait_live.outcome == 'success'") &&
-    previewStep.includes("github.event_name == 'pull_request'"),
-    'the optional preview is limited to main-targeting PRs after the deployed production baseline passes');
+    previewStep.includes("needs.preview-eligibility.outputs.local_preview == 'true'"),
+    'the optional preview requires a successful deployed baseline and the same-repository main-PR namespace preflight');
   assert.doesNotMatch(productionLiveWorkflow,/^  push:/m,'the bootstrap workflow runs only in the pull_request context with the exact deployed base SHA');
   assert.ok(productionLiveWorkflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || steps.main_sha.outputs.sha || github.event.workflow_run.head_sha }}"),
     'the production readiness gate pins the deployed base SHA for a main-targeting PR, with the main SHA fallback for non-PR events');
@@ -478,5 +476,5 @@ test('admin plan price preview is live, safe for invalid currency, and remains i
  assert.match(adminSync,/client\.from\('plans'\)\.update\(row\)/);
  assert.match(adminSync,/client\.from\('plans'\)\.insert\(row\)/);
  const liveRoleWorkflow=readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml',import.meta.url),'utf8');
- assert.equal(liveRoleWorkflow.split('feat/wird-admin-pricing-bottom-sheets-2026-12-22').length-1,2,'legacy UI-only preview branch remains in the two batch-classification allowlists; generic PR triggering no longer needs a branch allowlist');
+ assert.equal(liveRoleWorkflow.split('feat/wird-admin-pricing-bottom-sheets-2026-12-22').length-1,1,'the exact branch remains only in post-deploy resolution; pre-merge read-only eligibility is handled by the shared namespace preflight');
 });

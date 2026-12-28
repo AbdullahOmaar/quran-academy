@@ -42,17 +42,18 @@ test('workflow-only classification is owner-marked, positive, and path constrain
 })
 
 test('ui_ux_only remains a distinct read-only safety override', () => {
-  const start = workflow.indexOf('if [ "$EVENT_NAME" = "pull_request" ] && {')
+  const start = workflow.indexOf('if [ "$EVENT_NAME" = "pull_request" ] && [ "$LOCAL_PREVIEW_ALLOWED" = "true" ]; then')
   const end = workflow.indexOf('elif [ "$EVENT_NAME" = "workflow_run"', start)
-  assert.ok(start >= 0 && end > start, 'PR UI/UX safety selector must remain explicit')
+  assert.ok(start >= 0 && end > start, 'the shared preflight must gate PR read-only classification')
   const prSelector = workflow.slice(start, end)
-  assert.match(prSelector, /\[ "\$PR_HEAD_REF" = "[^"]+" \]/, 'branch comparisons must be exact')
-  assert.doesNotMatch(prSelector, /PR_HEAD_REF[^\n]*(startsWith|starts_with| =~ )/, 'no prefix or pattern branch matching')
+  assert.match(prSelector, /\[ "\$LOCAL_PREVIEW_ALLOWED" = "true" \]/, 'PR preview classification must depend on successful preflight')
+  assert.doesNotMatch(prSelector, /LOCAL_PREVIEW_ALLOWED[^\n]*(startsWith|starts_with| =~ )/, 'no runtime prefix bypass is allowed')
+  assert.ok(workflow.includes('needs: preview-eligibility'))
   assert.ok(workflow.includes('if [ "$production_write_opt_in" = "true" ]; then\n            ui_ux_only=false\n          fi'))
   assert.ok(workflow.includes('ui_ux_only=true'))
   assert.ok(workflow.includes('.merge_commit_sha == $deployed_sha'))
   assert.ok(workflow.includes('[ "$merged_pr_merge_sha" = "$DEPLOYED_HEAD_SHA" ]'))
-  assert.ok(workflow.includes('SAFETY MODE: this exact owner-reviewed branch set forces read-only UI/UX QA'))
+  assert.ok(workflow.includes('Every approved local-preview namespace is read-only.'))
 })
 
 test('proof selectors stay separate, exact-scope, and fail closed by default', () => {

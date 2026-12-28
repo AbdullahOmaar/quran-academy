@@ -68,7 +68,7 @@ test('WIRD-14 audit is required by the live QA evaluator and uploaded as evidenc
  const qaJobEnd=workflow.indexOf('\n    runs-on:',qaJobStart);
  const qaJobHeader=workflow.slice(qaJobStart,qaJobEnd);
  assert.ok(qaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'")&&!qaJobHeader.includes('head.ref =='),'all main-targeting PRs receive live QA through the generic trigger');
- assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR must remain UI/UX-only');
+ assert.ok(workflow.includes('needs: preview-eligibility')&&workflow.includes('if [ "$EVENT_NAME" = "pull_request" ] && [ "$LOCAL_PREVIEW_ALLOWED" = "true" ]; then'),'PR remains UI/UX-only through the shared same-repository preview preflight');
  assert.ok(workflow.includes('.head.ref == "'+branch+'"'),'post-merge run must remain UI/UX-only');
  assert.ok(workflow.includes('id: learning_route_audit'));
  assert.ok(workflow.includes('LEARNING_ROUTE_AUDIT_OUTCOME: ${{ steps.learning_route_audit.outcome }}'));
