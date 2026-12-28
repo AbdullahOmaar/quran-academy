@@ -56,7 +56,7 @@ The job's live readiness output explicitly reports:
 - The workflow's authenticated WIRD-22, WIRD-28, WIRD-17/18 and other role/session proofs were SKIPPED/owner-blocked; they are not promoted to PASS by the overall workflow success.
 - Candidate-preview role checks were explicitly VISUAL_DEMO_ONLY=true; the log labels their authentication as owner-blocked preview-fixture evidence, not authenticated production journeys.
 
-Critical pinning distinction: this live QA run started at 2026-12-28T05:25Z, before #446 merged at 05:37:04Z. Its exact live SHA was the pre-merge main baseline 5f534fea..., not merge SHA 826895b.... Therefore these records prove the production state observed during the #446 PR gate, but they do not prove that #446's merge commit itself was deployed or live-verified.
+Critical pinning distinction: the workflow run began at 2026-12-28T05:22:32Z; its live-readiness steps appear in the job log beginning around 05:25Z. Both precede #446's merge at 05:37:04Z. Its exact live SHA was the pre-merge main baseline 5f534fea..., not merge SHA 826895b.... Therefore these records prove the production state observed during the #446 PR gate, but they do not prove that #446's merge commit itself was deployed or live-verified.
 
 Artifacts uploaded by the #446 live QA run:
 - live-production-role-mushaf-0f5d403ae7cfdc534419c8a031eba14b3d6bd496 — artifact ID 18023973500.
