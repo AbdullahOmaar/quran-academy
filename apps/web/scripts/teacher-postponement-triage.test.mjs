@@ -73,12 +73,12 @@ test('pending deduplication requires a known session and student identity',()=>{
   request({id:'same-person-new',sessionId:'session-1',studentId:'student-1',createdAt:'2026-12-21T10:00:00.000Z'}),
   request({id:'same-person-old',sessionId:'session-1',studentId:'student-1',createdAt:'2026-12-20T10:00:00.000Z'}),
   request({id:'blank-student-a',sessionId:'session-2',student:'',studentId:'',createdAt:'2026-12-21T09:00:00.000Z'}),
-  request({id:'blank-student-b',sessionId:'session-2',student:'   ',studentId:'',createdAt:'2026-12-20T09:00:00.000Z'}),
-  request({id:'missing-session-a',sessionId:'',studentId:'student-2'}),
-  request({id:'missing-session-b',sessionId:'',studentId:'student-2'}),
   request({id:'name-newer',sessionId:'session-3',student:' مريم علي ',studentId:'',createdAt:'2026-12-21T08:00:00.000Z'}),
   request({id:'name-older',sessionId:'session-3',student:'مريم علي',studentId:'',createdAt:'2026-12-20T08:00:00.000Z'}),
-  request({id:'other-session',sessionId:'session-4',studentId:'student-1'})
+  request({id:'missing-session-a',sessionId:'',studentId:'student-2'}),
+  request({id:'missing-session-b',sessionId:'',studentId:'student-2'}),
+  request({id:'other-session',sessionId:'session-4',studentId:'student-1'}),
+  request({id:'blank-student-b',sessionId:'session-2',student:'   ',studentId:'',createdAt:'2026-12-20T09:00:00.000Z'})
  ]
  const before=JSON.stringify(rows)
  assert.deepEqual(dedupePostponementRequests(rows).map(row=>row.id),[
@@ -106,7 +106,7 @@ test('workspace snapshot orders postponements newest-first before display dedupl
  assert.ok(workspaceSync.includes("const postponements=await q('postponement_requests','id,session_id,requested_by,proposed_starts_at,reason,status,decision_note,created_at').order('created_at',{ascending:false});"))
 })
 
-test('dedupe sorts valid timestamps first and preserves malformed timestamp ties and input immutability',()=>{
+test('dedupe preserves query order and input immutability when timestamp metadata is malformed',()=>{
  const rows=[
   request({id:'numeric-invalid',sessionId:'invalid-a',createdAt:42}),
   request({id:'valid-new',sessionId:'valid-new',createdAt:'2026-12-27T10:00:00.000Z'}),
@@ -116,7 +116,7 @@ test('dedupe sorts valid timestamps first and preserves malformed timestamp ties
  ]
  const before=JSON.stringify(rows)
  assert.deepEqual(dedupePostponementRequests(rows).map(row=>row.id),[
-  'valid-new','valid-old','numeric-invalid','null-invalid','string-invalid'
+  'numeric-invalid','valid-new','null-invalid','string-invalid','valid-old'
  ])
  assert.equal(JSON.stringify(rows),before)
 })
