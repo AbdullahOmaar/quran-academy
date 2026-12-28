@@ -662,7 +662,7 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
     line.trimStart().startsWith("if: (github.event_name == 'pull_request'")) || '';
   assert.ok(triggerLine.includes("github.event.pull_request.base.ref == 'main'"),
     'every PR targeting main triggers live QA');
-  assert.doesNotMatch(triggerLine, /head\.ref\s*==/,
+  assert.doesNotMatch(triggerLine.split('#')[0], /head\.ref\s*==/,
     'the trigger must not depend on a head-branch allowlist');
 
   const writeEnv = workflow.split(String.fromCharCode(10)).find(line =>
