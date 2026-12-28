@@ -1,18 +1,10 @@
-const trim=value=>typeof value==='string'?value.trim():''
-const time=value=>typeof value==='string'&&value.trim()?Date.parse(value):NaN
+const clean=v=>typeof v==='string'?v.trim():''
+const time=v=>typeof v==='string'&&v.trim()?Date.parse(v):NaN
 
 export function dedupePostponementRequests(rows){
  const ids=new Set(),pairs=new Set()
- return rows.slice().sort((a,b)=>{
-  const x=time(a?.createdAt),y=time(b?.createdAt)
-  return Number.isNaN(x)?(Number.isNaN(y)?0:1):Number.isNaN(y)?-1:y-x
- }).filter(row=>{
-  const id=trim(row?.id),session=trim(row?.sessionId)
-  const student=trim(row?.studentId)||trim(row?.student).replace(/\s+/g,' ').toLowerCase()
-  const pair=row?.status==='pending'&&session&&student?session+'\0'+student:''
-  if(id&&ids.has(id)||pair&&pairs.has(pair))return false
-  if(id)ids.add(id)
-  if(pair)pairs.add(pair)
-  return true
+ return rows.slice().sort((a,b)=>{const x=time(a?.createdAt),y=time(b?.createdAt);return isNaN(x)-isNaN(y)||y-x}).filter(r=>{
+  const id=clean(r?.id),s=clean(r?.sessionId),u=clean(r?.studentId)||clean(r?.student).replace(/\s+/g,' ').toLowerCase(),k=r?.status==='pending'&&s&&u&&s+'\0'+u
+  return !(id&&ids.has(id)||k&&pairs.has(k))&&(!id||ids.add(id))&&(!k||pairs.add(k))
  })
 }
