@@ -115,7 +115,7 @@ test('live postponement proof remains owner-blocked without production session w
   assert.doesNotMatch(liveFilledWorkflow, /LIVE_DEMO_POSTPONEMENT_SESSION_ID|Verify live student-to-admin atomic postponement/, 'public post-deploy proof must not schedule or reuse a production demo session');
 })
 
-test('public plans stay dynamic and the admin editor uses an internally scrolling Bottom Sheet',()=>{
+test('public plans stay dynamic and the dense admin editor uses a dedicated full page',()=>{
  const publicSite=readFileSync(new URL('../src/PublicSiteSections.tsx',import.meta.url),'utf8');
  const publicSync=readFileSync(new URL('../src/lib/sync-public.ts',import.meta.url),'utf8');
  assert.match(publicSite,/loadAcademyPlans\(true\)/);
@@ -126,9 +126,9 @@ test('public plans stay dynamic and the admin editor uses an internally scrollin
  assert.match(publicSync,/public_academy_plans/);
  assert.match(plans,/loadAcademyPlans\(\)/);
  assert.match(plans,/saveAcademyPlan/);
- assert.match(plans,/className="form-disclosure"[^>]*data-os223-presentation="sheet"/);
- assert.match(plans,/data-os223-force-sheet="true"/);
- assert.doesNotMatch(plans,/plan-editor-page|plan-editor-disclosure/);
+ assert.match(plans,/className="form-disclosure plan-editor-page"/);
+ assert.doesNotMatch(plans,/data-os223-force-sheet="true"/);
+ assert.match(plans,/className="panel plan-editor"/);
  assert.match(plans,/رمز ISO/);
  assert.match(plans,/set\('currency',e\.target\.value\.trim\(\)\.toUpperCase\(\)\)/);
  assert.ok(plans.includes("formatPlanPrice(plan.price,plan.currency||'EGP')"));
@@ -471,8 +471,8 @@ test('admin plan price preview is live, safe for invalid currency, and remains i
  assert.match(plans,/aria-live="polite"/);
  assert.match(plans,/formatDraftPlanPrice\(draft\.price,draft\.currency\)/);
  assert.match(plans,/if\(!Number\.isFinite\(draft\.price\)\|\|draft\.price<0\)/);
- assert.match(plans,/data-os223-force-sheet="true"/);
- assert.match(plans,/className="form-disclosure"/);
+ assert.doesNotMatch(plans,/data-os223-force-sheet="true"/);
+ assert.match(plans,/className="form-disclosure plan-editor-page"/);
  assert.match(publicSite,/plan\.price\.toLocaleString\(languageLocale\(\)\)/);
  assert.match(adminSync,/client\.from\('plans'\)\.update\(row\)/);
  assert.match(adminSync,/client\.from\('plans'\)\.insert\(row\)/);
