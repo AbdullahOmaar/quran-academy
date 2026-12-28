@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { classifyNaturalBackendErrorEvidence } from './natural-live-error-evidence.mjs'
+import { classifyNaturalBackendErrorEvidence } from '../src/lib/natural-live-error-evidence.mjs'
 
 const rpc = '/rest/v1/rpc/halaqa_learning_progress'
 
