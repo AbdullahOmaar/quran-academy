@@ -78,7 +78,7 @@ test('this UI/UX review branch is registered for PR and post-merge live producti
   const qaJobEnd = qaWorkflow.indexOf('\n    runs-on:', qaJobStart);
   const qaJobHeader = qaWorkflow.slice(qaJobStart, qaJobEnd);
   assert.ok(qaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'") && !qaJobHeader.includes('head.ref =='), 'all main-targeting PRs receive live-production-qa through the generic trigger');
-  assert.ok(qaWorkflow.includes(`[ "$PR_HEAD_REF" = "${branch}" ]`), 'branch is classified as read-only UI/UX-only');
+  assert.ok(qaWorkflow.includes('needs: preview-eligibility') && qaWorkflow.includes('if [ "$EVENT_NAME" = "pull_request" ] && [ "$LOCAL_PREVIEW_ALLOWED" = "true" ]; then'), 'all eligible same-repository preview branches are classified read-only by the shared preflight');
   assert.ok(qaWorkflow.includes(`.head.ref == "${branch}"`), 'merged PR is recognized by post-deploy QA');
 });
 
