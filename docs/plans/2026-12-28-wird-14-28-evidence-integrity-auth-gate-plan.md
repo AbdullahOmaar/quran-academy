@@ -33,7 +33,7 @@ Scope: one read-only evidence/security batch. No production login, no `LIVE_DEMO
 
 - `docs/plans/2026-12-28-wird-14-28-evidence-integrity-auth-gate-plan.md` (this first commit).
 - `apps/web/scripts/live-role-audit-contract.test.mjs` (negative auth/Nusuk branch assertions).
-- `apps/web/scripts/wird-14-28-natural-live-state-audit-contract.test.mjs` (natural-versus-injected evidence provenance).\n- `.github/workflows/live-production-role-mushaf.yml` (route this exact security-only PR through the workflow-only lane; explicit auth and write gates remain unchanged).
+- `apps/web/scripts/wird-14-28-natural-live-state-audit-contract.test.mjs` (natural-versus-injected evidence provenance).\n- `apps/web/scripts/wird-14-28-learning-state-closeout.test.mjs` (independent source availability, no fabricated zeroes, assessment-only juz coverage, loading/empty/error and Bottom Sheet regression).\n- `apps/web/scripts/wird-17-calendar-next-session-recovery.test.mjs` (keep workflow-only lane regression aligned with the explicit security-only PR).\n- `.github/workflows/live-production-role-mushaf.yml` (route this exact security-only PR through the workflow-only lane; explicit auth and write gates remain unchanged).
 - `docs/evidence/post-443-wird-14-28-auth-gate-readback-2026-12-28.md` (after merge only).
 
 ## Preserved product and owner constraints
