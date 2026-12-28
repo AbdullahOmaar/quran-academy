@@ -198,7 +198,7 @@ jobs:
         working-directory: apps/web
       - name: Verify WIRD-22 teacher availability and account linkage without saving (post-deploy only)
         id: wird22_availability
-        if: false # Pull requests verify the candidate preview below; workflow_run verifies production after deploy. && steps.batch_mode.outputs.live_auth_approved == 'true'
+        if: false # Pull requests verify the candidate preview below; workflow_run verifies production after deploy.
         run: node scripts/teacher-availability-live-readonly.mjs
         working-directory: apps/web
         env:
