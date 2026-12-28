@@ -77,7 +77,7 @@ test('every unapproved PR is fail-closed before authenticated LIVE_DEMO QA', () 
     .filter(block => !block[0].includes('Detect the owner-approved UI/UX-only batch'))
   assert.ok(authSteps.length > 0 && authSteps.every(block => {
     const condition = block.find(line => line.trim().startsWith('if:')) || ''
-    return condition.includes("steps.batch_mode.outputs.live_auth_approved == 'true'")
+    return condition.startsWith('if: false') || condition.includes("steps.batch_mode.outputs.live_auth_approved == 'true'")
   }), 'no step carrying LIVE_DEMO_* environment can execute for an unapproved PR')
 
   const previewLearning = workflow.split('      - name: Audit student learning routes in candidate preview')[1]?.split('      - name:')[0] || ''
