@@ -53,18 +53,23 @@ test('workflow has no branch-denylist override after the positive production wri
   assert.doesNotMatch(workflow, /production_write_opt_in.*PR_HEAD_REF.*!=/)
 })
 
-
-
 test('workflow passes the actual GitHub event to the write gate without push-to-PR remapping', () => {
   assert.match(workflow, /PRODUCTION_WRITE_EVENT_NAME: \$\{\{ github\.event_name \}\}/)
   assert.match(workflow, /eventName: process\.env\.PRODUCTION_WRITE_EVENT_NAME/)
 })
-
 
 test('every local preview prefix is denied production writes despite exact owner approval', () => {
   for (const prefix of LOCAL_PREVIEW_BRANCH_PREFIXES) {
     const branch = prefix + 'owner-approved-preview'
     assert.equal(isProductionWriteAllowed({ ...approval, branch, allowlistedBranches: branch }), false,
       'preview branches remain read-only even with exact allowlist, approval reference and opt-in: ' + prefix)
+  }
+})
+
+test('case variants of every preview namespace remain read-only despite exact owner approval', () => {
+  for (const prefix of LOCAL_PREVIEW_BRANCH_PREFIXES) {
+    const branch = prefix.toUpperCase() + 'owner-approved-preview'
+    assert.equal(isProductionWriteAllowed({ ...approval, branch, allowlistedBranches: branch }), false,
+      'case-variant preview branch must remain read-only: ' + branch)
   }
 })

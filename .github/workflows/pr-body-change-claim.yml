@@ -1,7 +1,7 @@
 name: PR body change-claim guard
 
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, edited, synchronize, reopened, ready_for_review]
 
@@ -24,6 +24,10 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
+
+      - name: Run guard and policy contract tests
+        working-directory: apps/web
+        run: node --test scripts/pr-body-change-claim.test.mjs scripts/preview-eligibility-contract.test.mjs scripts/production-write-allowlist.test.mjs
 
       - name: Compare the declared change class with exact PR file patches
         env:

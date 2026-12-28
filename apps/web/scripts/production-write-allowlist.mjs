@@ -6,9 +6,8 @@ function parseAllowlist(value) {
 }
 
 /**
- * Local candidate-preview namespaces are permanently read-only. They may
- * receive isolated local UI fixtures, but never production-write authority,
- * even if an owner-managed exact allowlist is accidentally broadened.
+ * Local candidate-preview namespaces are permanently read-only. Matching is
+ * case-insensitive so a case-only namespace variant cannot escape the denylist.
  */
 export const LOCAL_PREVIEW_BRANCH_PREFIXES = Object.freeze([
   'qa/', 'fix/', 'feat/', 'feature/', 'test/', 'evidence/', 'review/', 'docs/', 'chore/'
@@ -28,7 +27,8 @@ export function isProductionWriteAllowed({
 } = {}) {
   const head = normalize(branch)
   if (eventName !== 'pull_request' || !head) return false
-  if (LOCAL_PREVIEW_BRANCH_PREFIXES.some(prefix => head.startsWith(prefix))) return false
+  const lowerHead = head.toLowerCase()
+  if (LOCAL_PREVIEW_BRANCH_PREFIXES.some(prefix => lowerHead.startsWith(prefix))) return false
   if (!parseAllowlist(allowlistedBranches).has(head)) return false
   if (!normalize(approvalReference)) return false
   return optInSecret === 'true'
