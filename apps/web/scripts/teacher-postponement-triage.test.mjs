@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { filterAndPrioritizePostponements } from '../src/lib/teacher-postponement-triage.mjs'
+import { dedupePostponementRequests, filterAndPrioritizePostponements } from '../src/lib/teacher-postponement-triage.mjs'
 
 const request=(overrides={})=>({
  id:'r1',sessionId:'s1',student:'أحمد محمد',sessionTitle:'حفظ سورة البقرة',
