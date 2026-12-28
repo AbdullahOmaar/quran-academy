@@ -16,20 +16,24 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           REPOSITORY_OWNER: ${{ github.repository_owner }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_AUTHOR_LOGIN: ${{ github.event.pull_request.user.login }}
-          PR_AUTHOR_ASSOCIATION: ${{ github.event.pull_request.author_association }}
-          PR_BODY: ${{ github.event.pull_request.body }}
-          PR_DRAFT: ${{ github.event.pull_request.draft }}
           CLEARANCE_MARKER: '<!-- WIRD-EVIDENCE-DEBT-CLEARED: audit=#443; hardening=#445; live=5f534fea6c49d01716521bce03418b2d692140a9 -->'
         run: |
           set -euo pipefail
 
-          # The PR author must be the repository owner, and the body must carry
-          # the exact owner clearance tied to the completed audit and live SHA.
+          # Read current PR metadata from GitHub; never interpolate untrusted PR
+          # body text into the workflow environment or execute PR-controlled code.
+          pr_api="repos/$REPOSITORY/pulls/$PR_NUMBER"
+          pr_author="$(gh api "$pr_api" --jq '.user.login // ""')"
+          pr_association="$(gh api "$pr_api" --jq '.author_association // ""')"
+          pr_body="$(gh api "$pr_api" --jq '.body // ""')"
+          pr_draft="$(gh api "$pr_api" --jq '.draft')"
+
+          # The exact evidence marker only clears the gate on a PR authored by
+          # the repository owner; collaborators cannot self-approve the debt.
           owner_clearance=false
-          if [ "$PR_AUTHOR_LOGIN" = "$REPOSITORY_OWNER" ] &&
-             [ "$PR_AUTHOR_ASSOCIATION" = "OWNER" ] &&
-             printf '%s' "$PR_BODY" | grep -Fq "$CLEARANCE_MARKER"; then
+          if [ "$pr_author" = "$REPOSITORY_OWNER" ] &&
+             [ "$pr_association" = "OWNER" ] &&
+             printf '%s' "$pr_body" | grep -Fq "$CLEARANCE_MARKER"; then
             owner_clearance=true
           fi
 
@@ -42,8 +46,8 @@ jobs:
             must_be_draft=true
           fi
 
-          if [ "$must_be_draft" = "true" ] && [ "$PR_DRAFT" != "true" ]; then
-            node_id="$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER" --jq '.node_id')"
+          if [ "$must_be_draft" = "true" ] && [ "$pr_draft" != "true" ]; then
+            node_id="$(gh api "$pr_api" --jq '.node_id')"
             gh api graphql               -f query='mutation($pullRequestId: ID!) { convertPullRequestToDraft(input: {pullRequestId: $pullRequestId}) { pullRequest { isDraft } } }'               -F pullRequestId="$node_id"
             echo "PR #$PR_NUMBER converted to Draft; owner clearance is absent or another active PR exists."
           elif [ "$must_be_draft" = "true" ]; then
