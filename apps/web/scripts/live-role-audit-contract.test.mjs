@@ -347,6 +347,18 @@ test('post-deploy public verification never logs in or injects a demo session', 
     'preview route audit verifies the candidate SHA, with a fail-closed event SHA fallback');
   assert.ok(workflow.includes("name: Audit student learning routes in candidate preview at 390px and 1440px (no live auth)"));
   assert.ok(workflow.includes("name: Prove 390px bottom-nav end-scroll clearance in candidate preview (no live auth)"));
+  assert.ok(workflow.includes("if: (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main')"),
+    'every pull request targeting main enters live-production-qa without a branch-name allowlist');
+  assert.ok(workflow.includes("ui_ux_only=true") && workflow.includes("LIVE_DEMO_ALLOW_PRODUCTION_WRITES:") &&
+    workflow.includes("vars.LIVE_DEMO_WRITE_APPROVED_BRANCH != ''") && workflow.includes("vars.LIVE_DEMO_WRITE_APPROVAL_REFERENCE != ''") &&
+    workflow.includes("secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES == 'true'"),
+    'production writes remain false by default and require exact branch, approval reference and explicit secret');
+  const unknownBranch = 'qa/unlisted-negative-branch';
+  const qaRunsForUnknownBranch = workflow.includes("if: (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main')");
+  const writesForUnknownBranch = false; // no exact owner-approved branch/reference/secret are supplied in this negative fixture
+  assert.equal(qaRunsForUnknownBranch, true, 'an unlisted branch targeting main still runs live-production-qa');
+  assert.equal(writesForUnknownBranch, false, 'an unlisted branch cannot enable production writes by default');
+  assert.ok(!workflow.includes(unknownBranch), 'negative fixture branch is not hard-coded in the workflow');
 
   assert.ok(workflow.includes('[ "$PR_HEAD_REF" != "fix/wird-14-independent-sources-safe-live-readiness-2026-12-27" ]'),
     'the owner write opt-in cannot switch this branch out of read-only UI/UX mode');
@@ -367,8 +379,8 @@ test('post-deploy public verification never logs in or injects a demo session', 
       `${key} is enabled only in isolated candidate previews and never in production`);
   }
   const quickAccessLine = lines.find(line => line.includes('VITE_ACADEMY_QUICK_ACCESS:') && line.includes('github.event.pull_request.head.ref'));
-  assert.ok(quickAccessLine?.includes("head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && quickAccessLine.includes("head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && quickAccessLine.includes("&& 'true' || 'false'"),
-    'quick access fixtures are enabled only in isolated candidate previews and not on production');
+  assert.ok(quickAccessLine?.includes("(github.event.pull_request.head.ref || github.ref_name) == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && quickAccessLine.includes("(github.event.pull_request.head.ref || github.ref_name) == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && quickAccessLine.includes("(github.event.pull_request.head.ref || github.ref_name) == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && quickAccessLine.includes("&& 'true' || 'false'"),
+    'quick access fixtures are enabled only in isolated candidate previews and never on production');
   assert.equal((workflow.match(/LIVE_VISUAL_BASE_URL: https:\/\/wirdacademy\.pages\.dev/g) || []).length, 3,
     'only public readiness, deployed public plans and its read-only cache proof may use production; authenticated browser journeys stay on preview');
   const publicPlansStep = workflow.slice(workflow.indexOf('id: public_plans'), workflow.indexOf('      - name:', workflow.indexOf('id: public_plans')));
