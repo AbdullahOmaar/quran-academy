@@ -109,7 +109,8 @@ test('daily Wird empty-state theme selectors use real CSS line breaks', () => {
 
 test('the mascot branch is registered for pull-request and merged live production QA', () => {
   const branch = 'fix/wird-mascot-pose-aspect-2026-12-22'
-  assert.ok(workflow.includes(`head.ref == '${branch}'`))
+  const trigger = workflow.split(String.fromCharCode(10)).find(line => line.startsWith('    if: (github.event_name'));
+  assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'") && !trigger.includes('head.ref'), 'every PR targeting main runs live QA without an explicit branch allowlist');
   assert.ok(workflow.includes(`[ "$PR_HEAD_REF" = "${branch}" ]`))
   assert.ok(workflow.includes(`.head.ref == "${branch}"`))
 })
