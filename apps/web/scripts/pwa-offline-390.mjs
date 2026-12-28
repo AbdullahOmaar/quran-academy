@@ -56,7 +56,7 @@ try{
   await new Promise((resolve,reject)=>{
    let timer;
    const cleanup=()=>{if(timer)clearTimeout(timer);registration.removeEventListener('updatefound',watch);navigator.serviceWorker.removeEventListener('controllerchange',check)};
-   const check=()=>{if(registration.active?.scriptURL.endsWith(path)&&navigator.serviceWorker.controller?.scriptURL.endsWith(path)){cleanup();resolve()}};
+   const check=()=>{if(registration.active?.state==='activated'&&registration.active?.scriptURL.endsWith(path)&&navigator.serviceWorker.controller?.scriptURL.endsWith(path)){cleanup();resolve()}};
    const watch=()=>registration.installing?.addEventListener('statechange',check);
    timer=setTimeout(()=>{cleanup();reject(new Error('service worker script did not activate: '+path))},15000);
    registration.addEventListener('updatefound',watch);watch();
@@ -64,6 +64,7 @@ try{
   });
  },scriptPath);
  await waitForScript('/sw-next.js');
+ await page.waitForFunction(async()=>{const keys=await caches.keys();return !keys.includes('wird-shell-previous-release-shell')&&!keys.includes('wird-shell-previous-release-assets')},null,{timeout:10000});
  const upgradedKeys=await page.evaluate(()=>caches.keys());
  assert.ok(!upgradedKeys.includes('wird-shell-previous-release-shell')&&!upgradedKeys.includes('wird-shell-previous-release-assets'),'new release activation must delete previous shell and asset caches: '+JSON.stringify(upgradedKeys));
  await waitForScript('/sw.js');
