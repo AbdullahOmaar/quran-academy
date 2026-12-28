@@ -66,3 +66,11 @@ Status: inspection and plan committed before implementation.
 - Add only this PR branch to those two local preview allowlists. The preview step is PR-local; assert that it receives no `LIVE_DEMO_STUDENT/TEACHER/ADMIN_EMAIL/PASSWORD` credentials. Keep `live_auth_approved=false`, `ui_ux_only=true`, and all production-write gates closed.
 - The earlier read-only live run confirmed `live_auth_approved=false`; the authenticated class lifecycle step was skipped. No production class/session was created or reused and no production write occurred.
 - Re-run the exact-head candidate 390/1440 checks after the fixture correction; do not treat the earlier failed preview as passing evidence.
+
+
+## Single-source implementation adjustment
+
+- The canonical `dedupePostponementRequests` implementation lives in `postponement-dedupe.mjs`; `session-utils.ts` re-exports that exact function as the shipped API used by App. Focused tests import and execute the same helper directly, while contract tests verify the re-export path. The duplicate inline implementation is removed.
+- The helper uses disjoint `i`/`p` object-key namespaces for request IDs and complete pending session/student pairs, avoiding prototype-key collisions. It preserves the upstream query order and never mutates the input; the workspace query is explicitly newest-first before display dedupe. Incomplete identities remain visible. Direct tests execute this exact helper, and the shipped `session-utils.ts` API re-exports it. The allowlist contract tests now assert exact-match fail-closed authorization rather than the retired branch denylist.
+- No production write, demo credential, schema change, roadmap promotion, or #200 action is in scope.
+\n\n## Final security-gate audit\n\n- A final workflow audit found one legacy negative branch exception after the new positive allowlist decision, which could still override an allowlisted branch's mode. Removed that exception; the exact-match allowlist helper, documented owner approval reference, and dedicated opt-in secret are now the only production-write authorization inputs. Added a contract assertion that rejects any branch-denylist override after the allowlist decision.\n

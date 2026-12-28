@@ -20,7 +20,7 @@ for(const role of Object.keys(pages))pages[role].on('pageerror',error=>errors[ro
 for(const page of Object.values(pages)){page.setDefaultTimeout(15000);page.setDefaultNavigationTimeout(25000)}
 const evidence={origin,viewport:390,authentication:'authenticated Supabase admin, teacher and student accounts'};
 const summary=async value=>fs.writeFile(path.join(output,'summary.json'),JSON.stringify(value,null,2));
-const productionWritesAllowed=process.env.LIVE_DEMO_ALLOW_PRODUCTION_WRITES==='true';
+const productionWritesAllowed=process.env.PRODUCTION_WRITE_OPT_IN==='true';
 function requireProductionWriteApproval(operation){if(!productionWritesAllowed)throw new Error('Owner approval is required before a new production write ('+operation+'); refusing to write. Existing applied receipts remain read-only.');}
 const route=async(page,target)=>page.evaluate(path=>{history.pushState({},'',path);dispatchEvent(new PopStateEvent('popstate',{state:null}))},target);
 async function ensureLessonSheetOpen(sheet){

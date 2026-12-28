@@ -6,7 +6,7 @@ import { clickSpaAndWaitForURL } from './live-spa-navigation.mjs';
 
 const origin = process.env.LIVE_VISUAL_BASE_URL || 'https://wirdacademy.pages.dev'
 const sessionId = process.env.LIVE_DEMO_POSTPONEMENT_SESSION_ID?.trim() || ''
-const productionWritesAllowed = process.env.LIVE_DEMO_ALLOW_PRODUCTION_WRITES?.trim() === 'true'
+const productionWritesAllowed = process.env.PRODUCTION_WRITE_OPT_IN?.trim() === 'true'
 function deterministicRequestKey(value) {
   const digest = createHash('sha256').update('wird-live-postponement-v1:' + value).digest('hex').slice(0,32)
   const variant = ((parseInt(digest[16],16) & 0x3) | 0x8).toString(16)
@@ -18,7 +18,7 @@ const credentials = {
   admin: { email: process.env.LIVE_DEMO_ADMIN_EMAIL?.trim(), password: process.env.LIVE_DEMO_ADMIN_PASSWORD },
 }
 const missing = [
-  ...(!productionWritesAllowed ? ['LIVE_DEMO_ALLOW_PRODUCTION_WRITES'] : []),
+  ...(!productionWritesAllowed ? ['PRODUCTION_WRITE_OPT_IN'] : []),
   ...(!credentials.student.email ? ['LIVE_DEMO_STUDENT_EMAIL'] : []),
   ...(!credentials.student.password ? ['LIVE_DEMO_STUDENT_PASSWORD'] : []),
   ...(!credentials.admin.email ? ['LIVE_DEMO_ADMIN_EMAIL'] : []),

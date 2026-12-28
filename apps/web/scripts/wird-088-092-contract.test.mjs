@@ -14,7 +14,8 @@ const sessionSource=read('../src/lib/session-utils.ts');
 const sessions=await compile(sessionSource,[
  ["import { readLanguage } from '../i18n'","const readLanguage=()=>'en'"],
  ["import { formatTime } from './formatters'","const formatTime=value=>value"],
- ["import { academyLocalDateTimeToUtc } from './timezone'","const academyLocalDateTimeToUtc=value=>new Date(value+':00Z').toISOString()"]
+ ["import { academyLocalDateTimeToUtc } from './timezone'","const academyLocalDateTimeToUtc=value=>new Date(value+':00Z').toISOString()"],
+
 ]);
 const timezone=await compile(read('../src/lib/timezone.ts'),[
  ["import { readLanguage } from '../i18n'","const readLanguage=()=>'en'"]

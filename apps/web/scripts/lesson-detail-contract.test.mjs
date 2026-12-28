@@ -266,9 +266,9 @@ test('live production proof runs authenticated evidence against the deployed bas
   assert.match(liveProofWorkflow,/id: live_session_id[\s\S]*?if:.*steps\.batch_mode\.outputs\.ui_ux_only != 'true'/,'read-only batches never create a downstream production Mushaf session ID');
   assert.match(liveProofWorkflow,/id: live_lesson_assessment[\s\S]*?if:.*steps\.batch_mode\.outputs\.ui_ux_only != 'true'/,'read-only batches never run authenticated lesson writes');
   assert.match(liveProofWorkflow,/id: mushaf_sync[\s\S]*?if:.*steps\.batch_mode\.outputs\.ui_ux_only != 'true'/,'read-only batches never run production Mushaf sync');
-  assert.ok(liveProofWorkflow.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'"),'the regression PR is explicitly excluded from write-capable credentials');
-  const writeOptIn = liveProofWorkflow.split('\n').find(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:') && line.includes('secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
-  assert.ok(writeOptIn?.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && writeOptIn.includes("github.event.pull_request.head.ref != 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'"),'both read-only regression PRs are explicitly excluded from production-write opt-in');
+  const writeAllowlist = liveProofWorkflow.split('\n').find(line => line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:')) || '';
+  assert.ok(writeAllowlist.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES') && liveProofWorkflow.includes('isProductionWriteAllowed'),'production writes are controlled by the centralized exact-match allowlist');
+  assert.ok(!liveProofWorkflow.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:'),'the legacy production-write branch denylist is removed from the workflow');
   assert.ok(liveProofWorkflow.includes("steps.batch_mode.outputs.live_auth_approved == 'true' && secrets.LIVE_DEMO_STUDENT_EMAIL || ''") && liveProofWorkflow.includes('WIRD_AUTH_READS_APPROVED_BRANCH'),'demo credentials require a separate exact owner-approved read-only auth gate');
   assert.ok(liveProofWorkflow.includes("LIVE_REAL_CLASS_OUTCOME: ${{ steps.live_class_retry.outcome }}"));
   assert.match(liveProofWorkflow,/id: live_session_id[\s\S]*?if:.*steps\.live_real_class\.outcome == 'success'/);

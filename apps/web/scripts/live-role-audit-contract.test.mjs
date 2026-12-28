@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { isProductionWriteAllowed } from './production-write-allowlist.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const desktop = read('./live-g3-desktop-english.mjs');
@@ -119,7 +120,7 @@ test('post-deploy role, Bottom Sheet and lesson checks run independently and all
   includesAll(workflow, ["id: wait_live", "if: always() && steps.wait_live.outcome == 'success'", 'LIVE_LESSON_ASSESSMENT_OUTCOME', 'LIVE_REAL_CLASS_OUTCOME', "outcomes.real_class === 'success'", "outcomes.live_lesson_assessment === 'success'", "outcomes.mushaf_sync === 'success'", "outcomes.role_screen_matrix === 'success'", "outcomes.bottom_sheets === 'success'", "outcomes.authenticated_role_sessions === 'success'"], 'strict independent live outcomes gate');
   assert.ok(workflow.indexOf('Schedule or reuse one authenticated class') < workflow.indexOf('Verify live class idempotent reuse only after the first lifecycle passes') && workflow.indexOf('Verify live class idempotent reuse only after the first lifecycle passes') < workflow.indexOf('Verify authenticated live lesson and already-applied assessment') && workflow.indexOf('Verify authenticated live lesson and already-applied assessment') < workflow.indexOf('Prove same Quran word sync'), 'read-only lesson assessment and Mushaf checks must consume the same authenticated class');
   assert.ok(workflow.includes('name: Verify live class idempotent reuse only after the first lifecycle passes'));
-  includesAll(workflow, ['id: live_class_retry', "if: always() && steps.wait_live.outcome == 'success'", "first.status !== 'passed'", 'refusing to retry or replace its failure', "const second = JSON.parse(fs.readFileSync(dir + 'summary.json', 'utf8'))", "repeatPassed: second.status === 'passed'", "second.adminReusedStartableSession === true", "second.teacher?.attendance?.reusedExistingAppliedReceipt === true", "second.teacher?.assessment?.reusedExistingAppliedReceipt === true", "second.homeworkAssignment?.reusedExistingAssignment === true", 'id: live_session_id', "idempotency?.status !== 'passed'", "evidence?.status !== 'passed'", "fs.appendFileSync(process.env.GITHUB_OUTPUT, `session_id=${sessionId}\\n`)", "ui_ux_only=true", "if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.batch_mode.outputs.workflow_only_batch != 'true' && steps.live_real_class.outcome == 'success'", "if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.batch_mode.outputs.workflow_only_batch != 'true' && steps.live_session_id.outcome == 'success'", "github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28' && github.event.pull_request.head.ref != 'fix/wird-14-28-natural-error-provenance-2026-12-28' && github.event.pull_request.head.ref != 'chore/live-production-qa-any-main-pr-readonly-2026-12-28' && github.event.pull_request.head.ref != 'docs/wird-414-442-audit-and-map-readback-2026-12-28' && github.event.pull_request.head.ref != 'fix/wird-18-postponement-identity-order-2026-12-28' && 'true' || 'false'"], 'downstream live lesson and Mushaf proofs require a successful first class, then prove idempotent reuse without replacing a failed baseline');
+  includesAll(workflow, ['id: live_class_retry', "if: always() && steps.wait_live.outcome == 'success'", "first.status !== 'passed'", 'refusing to retry or replace its failure', "const second = JSON.parse(fs.readFileSync(dir + 'summary.json', 'utf8'))", "repeatPassed: second.status === 'passed'", "second.adminReusedStartableSession === true", "second.teacher?.attendance?.reusedExistingAppliedReceipt === true", "second.teacher?.assessment?.reusedExistingAppliedReceipt === true", "second.homeworkAssignment?.reusedExistingAssignment === true", 'id: live_session_id', "idempotency?.status !== 'passed'", "evidence?.status !== 'passed'", "fs.appendFileSync(process.env.GITHUB_OUTPUT, `session_id=${sessionId}\\n`)", "ui_ux_only=true", "if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.batch_mode.outputs.workflow_only_batch != 'true' && steps.live_real_class.outcome == 'success'", "if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.batch_mode.outputs.workflow_only_batch != 'true' && steps.live_session_id.outcome == 'success'", "[ \"$PR_HEAD_REF\" = \"fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28\" ]"], 'downstream live lesson and Mushaf proofs require a successful first class, then prove idempotent reuse without replacing a failed baseline');
   assert.ok(!workflow.includes('const baseline = first.status ===') && !workflow.includes('First live-class retry attempt recorded') && !workflow.includes('Second live-class retry attempt recorded'), 'failed class proof must not be retried into a pass');
   includesAll(authRetry, ['Observe exactly one password grant', 'password grant was not retried', 'const status = response.status()', 'if (status === 200) return response'], 'Supabase Auth proof is fail-fast');
   includesAll(authRetry, ['export async function waitForAcademyBootComplete', "page.locator('.academy-loader').waitFor({ state: 'attached'", "await waitForAcademyBootComplete(page);", "loader.getAttribute('aria-hidden') === 'true'", "!loader.classList.contains('visible')"], 'Supabase password grant waits for App session restoration before submission');
@@ -150,17 +151,15 @@ test('production demo lifecycle writes require explicit owner opt-in and reject 
   assert.ok(liveRealClass.includes('if(!reusableSession&&reuseProbe.historicalDemoRows>0)'), 'a non-startable historical demo session must block any new session even after owner opt-in');
   assert.doesNotMatch(liveRealClass, /method:\s*['"](?:PATCH|DELETE)['"]/,
     'the existing session row must never be patched or deleted by this proof');
-  const writeApprovalLines = workflow.split('\n').filter(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:') && line.includes('secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
-  assert.equal(writeApprovalLines.length, 3, 'batch-mode detection, initial attempt and retry retain owner approval for eligible branches');
-  assert.ok(writeApprovalLines.every(line => line.includes("github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && line.includes("github.event.pull_request.head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && line.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'")),
-    'all write-approval paths blank secrets for the prior read-only batches and this regression PR');
+  const writeApprovalLines = workflow.split('\n').filter(line => line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
+  assert.equal(writeApprovalLines.length, 1, 'the positive allowlist is declared once and evaluated centrally');
+  assert.ok(workflow.includes('PRODUCTION_WRITE_OPT_IN: ${{ steps.batch_mode.outputs.production_write_opt_in }}') && workflow.includes('isProductionWriteAllowed'), 'downstream steps receive only the evaluated boolean, not the approval secret');
   const batchStart = workflow.indexOf('id: batch_mode');
   const batchEnd = workflow.indexOf('      - name:', batchStart);
   const batchMode = workflow.slice(batchStart, batchEnd);
-  const batchWriteApproval = batchMode.split('\n').find(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:') && line.includes('secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
-  assert.ok(batchWriteApproval?.includes("github.event.pull_request.head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && batchWriteApproval.includes("github.event.pull_request.head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && batchWriteApproval.includes("github.event.pull_request.head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'"),
-    'batch-mode detector must apply the same branch-specific read-only exclusions');
-  assert.ok(batchMode.indexOf('ui_ux_only=true') < batchMode.indexOf('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'),
+  const batchWriteApproval = batchMode.split('\n').find(line => line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
+  assert.ok(batchWriteApproval?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES') && batchMode.includes('isProductionWriteAllowed'), 'batch-mode detector uses the shared positive allowlist evaluator');
+  assert.ok(batchMode.indexOf('ui_ux_only=true') < batchMode.indexOf('if [ "$production_write_opt_in" = "true" ]'),
     'live QA must default to read-only before considering owner opt-in');
   assert.ok(batchMode.includes('ui_ux_only=false'), 'only explicit owner opt-in may enable live production writes');
   assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "fix/wird-production-demo-session-write-guard-2026-12-23" ]'), 'the safety-only PR must be classified read-only by PR_HEAD_REF after the generic trigger');
@@ -168,8 +167,8 @@ test('production demo lifecycle writes require explicit owner opt-in and reject 
 });
 
 test('live postponement proof is owner-gated and idempotent across workflow retries', () => {
-  assert.ok(postponement.includes("process.env.LIVE_DEMO_ALLOW_PRODUCTION_WRITES?.trim() === 'true'"));
-  assert.ok(postponement.includes("...(!productionWritesAllowed ? ['LIVE_DEMO_ALLOW_PRODUCTION_WRITES'] : [])"));
+  assert.ok(postponement.includes("process.env.PRODUCTION_WRITE_OPT_IN?.trim() === 'true'"));
+  assert.ok(postponement.includes("...(!productionWritesAllowed ? ['PRODUCTION_WRITE_OPT_IN'] : [])"));
   assert.ok(postponement.indexOf('if (missing.length)') < postponement.indexOf('await chromium.launch({'),
     'missing owner approval must block before a browser or production RPC is opened');
   assert.ok(postponement.includes("marker = 'LIVE-CI-POSTPONEMENT-v1'"));
@@ -353,27 +352,18 @@ test('post-deploy public verification never logs in or injects a demo session', 
   assert.ok(workflow.includes("name: Prove 390px bottom-nav end-scroll clearance in candidate preview (no live auth)"));
   assert.ok(workflow.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'"),
     'every pull request targeting main enters live-production-qa without a branch-name allowlist');
-  assert.ok(workflow.includes("ui_ux_only=true") && workflow.includes("LIVE_DEMO_ALLOW_PRODUCTION_WRITES:") &&
-    workflow.includes("vars.LIVE_DEMO_WRITE_APPROVED_BRANCH != ''") && workflow.includes("vars.LIVE_DEMO_WRITE_APPROVAL_REFERENCE != ''") &&
-    workflow.includes("secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES == 'true'"),
-    'production writes remain false by default and require exact branch, approval reference and explicit secret');
+  assert.ok(workflow.includes("ui_ux_only=true") && workflow.includes("PRODUCTION_WRITE_ALLOWED_BRANCHES:") &&
+    workflow.includes("PRODUCTION_WRITE_APPROVAL_REFERENCE:") && workflow.includes("PRODUCTION_WRITE_OPT_IN_SECRET:") &&
+    workflow.includes('isProductionWriteAllowed'),
+    'production writes remain false by default behind a positive owner-managed exact-branch allowlist');
   const unknownBranch = 'qa/unlisted-negative-branch';
   const qaRunsForUnknownBranch = workflow.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'");
-  const writeEnv = workflow.split(String.fromCharCode(10)).find(line => line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:')) || '';
-  const writeApproved = ({ branch, approvedBranch, approvalReference, secret }) =>
-    Boolean(approvedBranch && branch === approvedBranch && approvalReference && secret === 'true');
-  const writesForUnknownBranch = writeApproved({ branch: unknownBranch, approvedBranch: '', approvalReference: '', secret: '' });
-  assert.ok(writeEnv.includes("vars.LIVE_DEMO_WRITE_APPROVED_BRANCH != ''") &&
-    writeEnv.includes('github.event.pull_request.head.ref == vars.LIVE_DEMO_WRITE_APPROVED_BRANCH') &&
-    writeEnv.includes("vars.LIVE_DEMO_WRITE_APPROVAL_REFERENCE != ''") &&
-    writeEnv.includes("secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES == 'true'"),
-    'write authorization must be derived from the exact branch, documented approval reference and secret');
+  assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: unknownBranch, allowlistedBranches: '', approvalReference: '', optInSecret: '' }), false, 'an unlisted branch cannot enable production writes by default');
+  assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: 'fix/owner-approved', allowlistedBranches: 'fix/owner-approved', approvalReference: 'OWNER-123', optInSecret: 'true' }), true, 'only the exact owner-allowlisted branch with reference and opt-in is authorized');
   assert.equal(qaRunsForUnknownBranch, true, 'an unlisted branch targeting main still runs live-production-qa');
-  assert.equal(writesForUnknownBranch, false, 'an unlisted branch cannot enable production writes by default');
   assert.ok(!workflow.includes(unknownBranch), 'negative fixture branch is not hard-coded in the workflow');
-
-  assert.ok(workflow.includes('[ "$PR_HEAD_REF" != "fix/wird-14-independent-sources-safe-live-readiness-2026-12-27" ]'),
-    'the owner write opt-in cannot switch this branch out of read-only UI/UX mode');
+  assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27', allowlistedBranches: '', approvalReference: '', optInSecret: 'true' }), false,
+    'the owner opt-in secret alone cannot bypass the exact production-write allowlist for a UI/UX-only branch');
   assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "fix/wird-14-independent-sources-safe-live-readiness-2026-12-27" ]'),
     'the candidate preview is explicitly classified as UI/UX-only');
   const credentialLines = lines.filter(line => /^\s+LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/.test(line));
@@ -402,16 +392,21 @@ test('post-deploy public verification never logs in or injects a demo session', 
     'Nusuk authenticated theme comparison is N/A for UI-only PRs without explicit owner auth approval');
   assert.ok(workflow.includes("docs/wird-414-442-audit-and-map-readback-2026-12-28") && workflow.includes('const previewOnlyBatch = uiUxOnly'),
     'the audit/evidence PR is classified as preview-only in the final outcome evaluator');
-  assert.ok(workflow.includes("github.event.pull_request.head.ref != 'docs/wird-414-442-audit-and-map-readback-2026-12-28'"),
-    'the audit/evidence PR must skip the authenticated Nusuk theme matrix');
+  assert.ok(workflow.includes("github.event.pull_request.head.ref == 'docs/wird-414-442-audit-and-map-readback-2026-12-28'") && workflow.includes('const previewOnlyBatch = uiUxOnly'),
+    'the audit/evidence PR is classified as preview-only and skips the authenticated Nusuk theme matrix by default');
 
   const workflowOnlySelector = lines.find(line => line.includes('workflow_only_batch=true')) || '';
   const securityOnlyBranch = 'test/wird-14-28-auth-gate-negative-2026-12-28';
   const provenanceBranch = 'fix/wird-14-28-natural-error-provenance-2026-12-28';
+  const finalWorkflowOnlyList = workflow.split('\n').find(line => line.includes("].includes(process.env.PR_HEAD_REF)")) || '';
   assert.ok(workflowOnlySelector.includes('docs/pr-414-442-final-audit-2026-12-28') &&
     workflowOnlySelector.includes(securityOnlyBranch) && workflowOnlySelector.includes(provenanceBranch) &&
-    workflow.includes("'docs/pr-414-442-final-audit-2026-12-28', '" + securityOnlyBranch + "', '" + provenanceBranch + "'].includes(process.env.PR_HEAD_REF)"),
-    'audit, security-only and evidence-instrumentation PRs are explicitly workflow-only in both batch selection and final evaluation');
+    workflowOnlySelector.includes('fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28') &&
+    finalWorkflowOnlyList.includes("'docs/pr-414-442-final-audit-2026-12-28'") &&
+    finalWorkflowOnlyList.includes("'" + securityOnlyBranch + "'") &&
+    finalWorkflowOnlyList.includes("'" + provenanceBranch + "'") &&
+    finalWorkflowOnlyList.includes("'fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28'"),
+    'audit, security-only, evidence-instrumentation and this dedupe/allowlist PR are explicitly workflow-only in both batch selection and final evaluation');
   const nusukAuthStep = workflow.split('      - name: Capture authenticated role/theme screenshots for official Nusuk comparison')[1]?.split('      - name: Upload Nusuk parity diagnostics')[0] || '';
   const nusukCompareStep = workflow.split('      - name: Compare official Nusuk reference assets against live Wird at 390px')[1]?.split('      - name: Upload official Nusuk versus live Wird comparison evidence')[0] || '';
   assert.ok(nusukAuthStep.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") &&
@@ -520,7 +515,7 @@ test('natural error provenance instrumentation stays in the no-demo workflow-onl
  const lines=workflow.split('\n')
  const workflowOnlySelector=lines.find(line=>line.includes('workflow_only_batch=true'))||''
  assert.ok(workflowOnlySelector.includes(branch))
- assert.ok(workflow.includes("'" + branch + "'].includes(process.env.PR_HEAD_REF)"))
+ assert.ok(workflowOnlySelector.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'))
  const authApprovalLine=lines.find(line=>line.includes('[ "$PR_HEAD_REF" = "$WIRD_AUTH_READS_APPROVED_BRANCH" ]'))||''
  assert.ok(authApprovalLine.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'this branch must never receive authenticated LIVE_DEMO credentials even if owner approval variables match')
  const evaluatorStep=workflow.split('      - name: Evaluate independent live evidence outcomes')[1]?.split('      - name:')[0]||''
@@ -529,7 +524,7 @@ test('natural error provenance instrumentation stays in the no-demo workflow-onl
   const line=lines.find(item=>item.includes(key)&&item.includes('github.event.pull_request.head.ref'))||''
   assert.ok(!line.includes(branch),key+' must remain disabled for the evidence-only branch')
  }
- const writeGates=lines.filter(line=>line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:')||line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'))
- assert.equal(writeGates.length,4)
- assert.ok(writeGates.every(line=>line.includes(branch)))
+ const writeGate=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'))||''
+ assert.ok(writeGate.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'))
+ assert.ok(!writeGate.includes(branch),'the evidence-only branch is not implicitly included in the owner allowlist')
 })

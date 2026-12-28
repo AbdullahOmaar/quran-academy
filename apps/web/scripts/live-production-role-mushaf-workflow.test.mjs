@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { isProductionWriteAllowed } from './production-write-allowlist.mjs'
 
 const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
 const mascotMatrix = readFileSync(new URL('./wird-28-live-mascot-state-matrix.mjs', import.meta.url), 'utf8')
@@ -58,8 +59,8 @@ test('WIRD-10/14/17 evidence closeout is forced UI/UX-only and never enters prod
  const batchBranch='evidence/wird-10-14-28-natural-readonly-closeout-2026-12-25';
  assert.ok(workflow.includes(batchBranch));
  const lines=workflow.split('\n');
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+batchBranch+'" ]'),'branch must be excluded from production-write opt-in');
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+batchBranch+'" ]'),'PR event must be classified UI/UX-only');
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
@@ -76,13 +77,13 @@ test('post-#379 batch routes read-only WIRD-22 and WIRD-28 proofs after the exac
   const branch='evidence/wird-14-22-28-post379-readonly-2026-12-25';
   const lines=workflow.split(String.fromCharCode(10));
   const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
-  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
   const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
   const mergedProofCaseIndex=lines.findIndex((line,index)=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(index,index+8).some(candidate=>candidate.includes(branch))&&lines.slice(index,index+8).some(candidate=>candidate.includes('wird28_postdeploy=true')));
   const exactShaGuardIndex=lines.findIndex(line=>line.includes('if [ "$merged_pr_head_ref" =')&&line.includes(branch));
   assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"),'the generic PR workflow trigger covers every branch targeting main, including this historical candidate');
-  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must remain excluded from production-write opt-in');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR candidate must be UI/UX-only');
   assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy merged-PR resolver must classify this exact branch');
   assert.ok(mergedProofCaseIndex>=0,'merged branch must have a dedicated post-deploy classification case');
@@ -107,12 +108,12 @@ test('natural WIRD-14/WIRD-28 observations run against the exact PR base and mer
   const branch='qa/wird-14-28-natural-live-state-audit-2026-12-25';
   const lines=workflow.split(String.fromCharCode(10));
   const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
-  const writeGuard=lines.find(line=>line.includes('if [ \"$LIVE_DEMO_ALLOW_PRODUCTION_WRITES\" = \"true\" ]'));
+  const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
   const prClassifier=lines.find(line=>line.includes('if [ \"$EVENT_NAME\" = \"pull_request\" ] && {'));
   const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
   const mergedProofCase=lines.findIndex((line,index)=>line.includes('case \"$merged_pr_head_ref\" in')&&lines.slice(index,index+8).some(candidate=>candidate.includes(branch))&&lines.slice(index,index+8).some(candidate=>candidate.includes('wird14_28_natural=true')));
   assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"));
-  assert.ok(writeGuard?.includes('[ \"$PR_HEAD_REF\" != \"'+branch+'\" ]'));
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
   assert.ok(prClassifier?.includes('[ \"$PR_HEAD_REF\" = \"'+branch+'\" ]'));
   assert.ok(mergedClassifier?.includes('.head.ref == \"'+branch+'\"'));
   assert.ok(mergedProofCase>=0);
@@ -133,12 +134,12 @@ test('PR #382 is explicitly routed to the read-only natural WIRD-14/28 audit',()
   const branch='qa/wird-14-28-route-and-mascot-matrix-2026-12-25';
   const lines=workflow.split(String.fromCharCode(10));
   const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
-  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
   const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
   const naturalCase=lines.findIndex((line,index)=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(index,index+8).some(candidate=>candidate.includes(branch))&&lines.slice(index,index+8).some(candidate=>candidate.includes('wird14_28_natural=true')));
   assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"));
-  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'));
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'));
   assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'));
   assert.ok(naturalCase>=0);
@@ -153,11 +154,11 @@ test('demo journey closeout runs read-only live quick-access captures before and
  const branch='qa/wird-demo-journey-and-evidence-closeout-2026-12-25';
  const lines=workflow.split(String.fromCharCode(10));
  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
  assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"),'PR workflow must trigger for the role journey branch');
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must remain excluded from production-write opt-in');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR candidate must remain UI/UX-only');
  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must classify the exact merged branch');
  assert.ok(workflow.includes('wird_quick_access=false'));
@@ -177,18 +178,18 @@ test('demo journey closeout runs read-only live quick-access captures before and
  assert.ok(lines.slice(mergedProofIndex,mergedProofIndex+8).some(line=>line.includes('wird28_postdeploy=true')));
  const exactGuardIndex=lines.findIndex((line,index)=>line.includes('if [ "$merged_pr_head_ref" =')&&line.includes(branch)&&lines[index+1]?.includes('wird22_readonly')&&lines[index+1]?.includes('wird28_postdeploy'));
  assert.ok(exactGuardIndex>=0,'exact merge SHA guard must include this branch and fail closed on missing WIRD-22/WIRD-28 flags');
- assert.ok(workflow.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
+ assert.ok(workflow.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'));
 });
 
 test('PR #383 local demo batch is routed to read-only live QA and post-deploy natural audit',()=>{
   const branch='qa/wird-demo-journey-and-evidence-closeout-2026-12-25';
   const lines=workflow.split(String.fromCharCode(10));
   const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
-  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
   const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
   assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"));
-  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'));
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'));
   assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'));
   assert.ok(lines.some(line=>line.includes(branch) && line.includes('wird_quick_access=true')));
@@ -201,11 +202,11 @@ test('owner mascot batch is internal-only and captures authenticated states at 3
   const branch='feat/wird-mascot-home-layered-motion-2026-12-25';
   const lines=workflow.split(String.fromCharCode(10));
   const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
-  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
   const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
   assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"));
-  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'));
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'));
   assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'));
   assert.ok(lines.some(line=>line.includes('if [ "$PR_HEAD_REF" = "'+branch+'" ]; then wird_mascot_internal=true; fi')));
@@ -227,11 +228,11 @@ test('PR #385 review/evidence batch is strictly UI/UX-only and keeps production 
   const branch='evidence/pr384-review-and-map-reconcile-2026-12-26';
   const lines=workflow.split(String.fromCharCode(10));
   const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
-  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
   const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
   assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"),'PR workflow must trigger the read-only live QA for this evidence branch');
-  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must be excluded from production-write opt-in');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR event must be classified UI/UX-only');
   assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy workflow_run must retain UI/UX-only classification');
 });
@@ -241,11 +242,11 @@ test('WIRD-11 avatar picker PR is routed through read-only live QA and excluded 
  const branch='fix/wird-11-avatar-picker-guard-2026-12-26';
  const lines=workflow.split(String.fromCharCode(10));
  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
  assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"),'PR workflow must trigger read-only live QA for WIRD-11');
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'WIRD-11 must stay excluded from production-write opt-in');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR event must classify WIRD-11 as UI/UX-only');
  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must classify the exact merged WIRD-11 branch');
 });
@@ -255,12 +256,12 @@ test('PR #389 evidence closeout is routed through read-only live QA before and a
  const branch='docs/wird-nusuk-bottom-sheet-evidence-closeout-2026-12-26';
  const lines=workflow.split(String.fromCharCode(10));
  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
  const mergedUiUxCase=lines.findIndex((line,index)=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(index,index+8).some(candidate=>candidate.includes(branch))&&lines.slice(index,index+8).some(candidate=>candidate.includes('ui_ux_only=true')));
  assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"),'PR workflow must trigger read-only live QA for this exact evidence branch');
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must stay excluded from production-write opt-in');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR event must be classified UI/UX-only');
  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must classify the exact merged branch');
  assert.ok(mergedUiUxCase>=0,'merged branch must remain UI/UX-only after exact merge SHA resolution');
@@ -271,12 +272,12 @@ test('post-#389 persistent-shell QA repair is routed read-only before and after 
  const branch='fix/wird-post389-persistent-shell-qa-2026-12-26';
  const lines=workflow.split(String.fromCharCode(10));
  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
  const mergedUiUxCase=lines.findIndex((line,index)=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(index,index+8).some(candidate=>candidate.includes(branch))&&lines.slice(index,index+8).some(candidate=>candidate.includes('ui_ux_only=true')));
  assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"),'PR workflow must trigger the exact read-only QA batch');
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must be excluded from production-write opt-in');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR event must classify this branch as UI/UX-only');
  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify the exact merged branch');
  assert.ok(mergedUiUxCase>=0,'merged branch must remain UI/UX-only after exact merge SHA resolution');
@@ -287,11 +288,11 @@ test('post-#391 natural role-state batch is read-only and requires exact post-de
  const branch='qa/wird-natural-states-role-matrix-2026-12-26';
  const lines=workflow.split(String.fromCharCode(10));
  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
  assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"),'PR workflow must trigger this exact QA batch');
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must be excluded from production-write opt-in');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR must be classified UI/UX-only');
  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify the exact merged branch');
  assert.ok(lines.some(line=>line.includes('if [ "$PR_HEAD_REF" = "'+branch+'" ]; then wird14_28_natural=true; fi')),'natural WIRD-14/28 audit must run before merge');
@@ -308,11 +309,11 @@ test('post-#392 evidence closeout remains UI/UX-only before and after merge',()=
  const branch='docs/post392-evidence-closeout-2026-12-26';
  const lines=workflow.split(String.fromCharCode(10));
  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
  assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"),'PR workflow must trigger the exact evidence batch');
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must be excluded from production-write opt-in');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR event must classify this branch UI/UX-only');
  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must classify the exact merged branch');
  assert.ok(lines.some(line=>line.includes(branch) && line.includes('wird14_28_natural=true')));
@@ -331,11 +332,11 @@ test('post-#393 live evidence closeout is read-only and preserves natural role p
  const branch='docs/post393-live-evidence-closeout-2026-12-26';
  const lines=workflow.split(String.fromCharCode(10));
  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
  assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"),'exact PR branch must trigger live QA');
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'exact branch must be excluded from production-write opt-in');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR run must be classified UI/UX-only');
  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify the exact merged PR');
  assert.ok(lines.some(line=>line.includes(branch) && line.includes('wird14_28_natural=true')),'natural state audit must run pre-merge');
@@ -355,11 +356,11 @@ test('post-#394 live evidence closeout is UI/UX-only and preserves exact read-on
  const branch='docs/post394-live-evidence-closeout-2026-12-26';
  const lines=workflow.split(String.fromCharCode(10));
  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
  assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"),'exact PR branch must trigger live QA');
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must be excluded from production-write opt-in');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR must be classified UI/UX-only');
  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify the exact merged PR');
  assert.ok(lines.some(line=>line.includes(branch) && line.includes('wird14_28_natural=true')),'natural WIRD-14/28 audit must run pre-merge');
@@ -378,11 +379,11 @@ test('student homework follow-through runs read-only live QA before and after de
  const branch='feat/student-homework-followthrough-2026-12-27';
  const lines=workflow.split(String.fromCharCode(10));
  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='));
  assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"),'exact PR branch must trigger live QA');
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'production writes must remain excluded');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR must be classified UI/UX-only');
  assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify the merged PR');
  const cases=lines.map((line,index)=>({line,index})).filter(item=>item.line.includes('case "$merged_pr_head_ref" in'));
@@ -396,11 +397,11 @@ test('post-#407 WIRD-10/14/28 evidence batch is read-only before and after merge
  const branch='qa/wird-10-14-28-post407-readonly-batch-2026-12-27';
  const lines=workflow.split(String.fromCharCode(10));
  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
  assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"),'candidate must trigger the established read-only QA workflow');
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must remain excluded from production-write opt-in');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR candidate must be classified UI/UX-only');
  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify this exact merged PR');
  assert.ok(lines.some(line=>line.includes(branch)&&line.includes('wird14_28_natural=true')&&line.includes('PR_HEAD_REF')),'natural WIRD-14/28 audit must run on PR candidate');
@@ -423,11 +424,11 @@ test('WIRD-11 profile evidence branch stays read-only and uses authenticated rol
  const branch='qa/wird-11-profile-readonly-proof-2026-12-27';
  const lines=workflow.split(String.fromCharCode(10));
  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='));
  assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"),'candidate must trigger live role QA');
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'production-write opt-in must remain excluded');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR must be recognized as a read-only UI/UX review');
  assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify exact merged PR');
  const classifierIndex=lines.findIndex(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
@@ -449,11 +450,11 @@ test('post-#409 WIRD-17/18 schedule-readiness evidence batch stays read-only bef
  const readinessIndex=lines.findIndex(line=>line.includes('- name: Audit WIRD-17/18 schedule readiness on candidate PR preview (read-only)'));
  assert.ok(previewIndex>=0&&readinessIndex>=0&&previewIndex<readinessIndex,'candidate preview must be built before the schedule-readiness audit references its outcome');
  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='));
  assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"),'candidate must trigger live role QA');
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'candidate must remain excluded from production-write opt-in');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'candidate must be classified UI/UX-only');
  assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify the exact merged PR');
  const prFlag=lines.find(line=>line.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]')&&line.includes('wird17_18_readonly=true'));
@@ -479,12 +480,12 @@ test('learning catalog resilience PR is routed through read-only live QA before 
   const branch = 'qa/wird-14-28-learning-catalog-resilience-2026-12-27';
   const lines = workflow.split(String.fromCharCode(10));
   const trigger = lines.find(line => line.startsWith('    if: github.event_name == \'pull_request\''));
-  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const writeGuard = lines.find(line => line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
   const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
   const mergedCase = lines.findIndex(line => line.includes('case "$merged_pr_head_ref" in'));
   assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"), 'the exact branch must trigger live-production-qa');
-  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'the branch must remain excluded from production-write opt-in');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'the PR must be classified as UI/UX-only');
   assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'the exact merged PR must resolve as UI/UX-only after deploy');
   assert.ok(mergedCase >= 0 && lines[mergedCase + 1].includes('"' + branch + '"'), 'post-deploy merge classification must include this branch');
@@ -495,12 +496,12 @@ test('post-#416 29-item evidence reconciliation is routed through read-only live
   const branch = 'docs/wird-29-post416-live-reconciliation-2026-12-27';
   const lines = workflow.split(String.fromCharCode(10));
   const trigger = lines.find(line => line.startsWith('    if: github.event_name == \'pull_request\''));
-  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const writeGuard = lines.find(line => line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
   const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
   const mergedCase = lines.findIndex(line => line.includes('case "$merged_pr_head_ref" in'));
   assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"), 'the exact branch must trigger live-production-qa');
-  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'the branch must remain excluded from production-write opt-in');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'the PR must be classified as read-only UI/UX work');
   assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'the exact merged PR must resolve after deployment');
   assert.ok(mergedCase >= 0 && lines[mergedCase + 1].includes('"' + branch + '"'), 'post-deploy merge classification must include this branch');
@@ -524,11 +525,11 @@ test('post-#419 selector repair runs read-only live QA on its exact branch', () 
   const branch = 'fix/wird-post418-postdeploy-natural-audit-selector-2026-12-27';
   const lines = workflow.split(String.fromCharCode(10));
   const trigger = lines.find(line => line.startsWith('    if: github.event_name == \'pull_request\''));
-  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const writeGuard = lines.find(line => line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
   const classifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const resolver = lines.find(line => line.includes('merged_uiux_review_pr='));
   assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"), 'exact selector-fix branch must trigger live-production-qa');
-  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'selector-fix branch must stay excluded from production writes');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
   assert.ok(classifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'selector-fix PR must be UI/UX-only and read-only');
   assert.ok(resolver?.includes('.head.ref == "' + branch + '"'), 'merged selector-fix PR must be resolved as UI/UX-only after deploy');
 });
@@ -540,7 +541,7 @@ test('post-#420 selector-repair merge requires the natural WIRD-14/WIRD-28 post-
   assert.ok(lines.some(line => line.trim() === 'if [ "$merged_pr_head_ref" = "' + branch + '" ]; then wird14_28_natural=true; fi'), 'the selector-repair merge must enable the existing natural audit');
   assert.ok(lines.some(line => line.includes('post-#420 selector-repair batch') && line.includes('[ "$wird14_28_natural" != "true" ]')), 'the post-#420 natural audit must fail closed when not enabled');
   assert.ok(lines.some(line => line.includes('merged_uiux_review_pr=') && line.includes('.head.ref == "' + branch + '"')), 'the selector-repair merge remains in the UI/UX-only resolver');
-  assert.ok(lines.some(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true"') && line.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]')), 'the selector-repair branch remains excluded from production writes');
+  assert.ok(workflow.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'this branch is not granted by a positive allowlist');
 });
 
 
@@ -548,10 +549,10 @@ test('post-#420 resolver fix runs pre-merge QA read-only on its exact branch', (
   const branch = 'fix/wird-post420-natural-postdeploy-resolution-2026-12-27';
   const lines = workflow.split(String.fromCharCode(10));
   const trigger = lines.find(line => line.startsWith('    if: github.event_name == \'pull_request\''));
-  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true"'));
+  const writeGuard = lines.find(line => line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
   const classifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"), 'the exact resolver-fix branch must trigger live-production-qa');
-  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'the resolver-fix branch must stay excluded from production writes');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
   assert.ok(classifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'the resolver-fix PR must be classified UI/UX-only and read-only');
 });
 
@@ -560,10 +561,10 @@ test('WIRD-28 empty-mascot fix is eligible for read-only live QA and excluded fr
   const branch = 'fix/wird-28-empty-mascot-visibility-2026-12-27';
   const lines = workflow.split(String.fromCharCode(10));
   const trigger = lines.find(line => line.startsWith('    if: github.event_name == \'pull_request\''));
-  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true"'));
+  const writeGuard = lines.find(line => line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
   const classifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"), 'the exact PR branch must trigger live-production-qa');
-  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'the exact PR branch must remain excluded from production writes');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
   assert.ok(classifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'the PR must run in UI/UX-only read-only mode');
 });
 
@@ -571,13 +572,13 @@ test('WIRD-28 empty-mascot fix is eligible for read-only live QA and excluded fr
 test('student learning insight recovery batch runs read-only live QA without demo-session dependencies',()=>{
   const branch='feat/wird-14-learning-insights-load-truth-2026-12-27';
   const lines=workflow.split(String.fromCharCode(10));
-  const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
   const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
   const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
   const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
   const mergedUiuxCase=lines.findIndex(line=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(lines.indexOf(line),lines.indexOf(line)+8).some(candidate=>candidate.includes('"'+branch+'"')));
   assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"),'the exact PR branch must trigger the live-production-qa job');
-  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must be excluded from production-write opt-in');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
   assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR must be classified UI/UX-only and read-only');
   assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must classify the exact merged PR');
   assert.ok(mergedUiuxCase>=0);
@@ -596,12 +597,12 @@ test('WIRD-14/28 refresh continuity is routed through read-only PR and exact pos
  const branch='feat/wird-14-28-learning-refresh-mascot-continuity-2026-12-27';
  const lines=workflow.split(String.fromCharCode(10));
  const trigger=lines.find(line=>line.startsWith('    if: github.event_name == \'pull_request\''));
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const mergedClassifier=lines.find(line=>line.includes('merged_uiux_review_pr='));
  const mergedUiUxCase=lines.findIndex((line,index)=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(index,index+4).some(candidate=>candidate.includes(branch))&&lines.slice(index,index+4).some(candidate=>candidate.includes('ui_ux_only=true')));
  assert.ok(trigger?.includes("github.event.pull_request.base.ref == 'main'"),'exact branch must trigger live-production-qa');
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'branch must remain excluded from production-write mode');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'PR must be classified UI/UX-only and read-only');
  assert.ok(mergedClassifier?.includes('.head.ref == "'+branch+'"'),'post-deploy resolver must identify this exact merged branch');
  assert.ok(mergedUiUxCase>=0,'post-deploy must enable the existing UI/UX-only verification path');
@@ -616,11 +617,11 @@ test('WIRD-14 independent-source readiness batch remains UI/UX-only after its ex
   const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
   const caseStart = lines.findIndex(line => line.includes('case "$merged_pr_head_ref" in'));
   const caseBlock = lines.slice(caseStart, caseStart + 4).join('\n');
-  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+  const writeGuard = lines.find(line => line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
   assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'exact merge SHA must resolve this PR as UI/UX-only');
   assert.ok(caseBlock.includes('"' + branch + '"') && caseBlock.includes('ui_ux_only=true'), 'post-deploy mode must remain UI/UX-only');
   assert.doesNotMatch(caseBlock, /wird22_readonly=true|wird28_postdeploy=true|wird_quick_access=true/, 'do not enable unrelated lifecycle or owner-only proofs');
-  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'PR mode must stay excluded from production-write opt-in');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact allowlist');
 });
 
 
@@ -655,25 +656,20 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
   assert.equal(cancelPolicy.trim(), 'cancel-in-progress: false',
     'shared-account QA runs must not be cancelled while a role/browser journey is in progress');
 
-  const writeEnv = workflow.split(String.fromCharCode(10)).find(line =>
-    line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:')) || '';
-  for (const required of [
-    "vars.LIVE_DEMO_WRITE_APPROVED_BRANCH != ''",
-    'github.event.pull_request.head.ref == vars.LIVE_DEMO_WRITE_APPROVED_BRANCH',
-    "vars.LIVE_DEMO_WRITE_APPROVAL_REFERENCE != ''",
-    "secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES == 'true'"
-  ]) assert.ok(writeEnv.includes(required), 'production writes require exact owner approval: ' + required);
+  const writeEnv = workflow.split(String.fromCharCode(10)).filter(line => /PRODUCTION_WRITE_(?:ALLOWED_BRANCHES|APPROVAL_REFERENCE|OPT_IN_SECRET):/.test(line)).join('\n');
+  for (const required of ['vars.PRODUCTION_WRITE_ALLOWED_BRANCHES','vars.PRODUCTION_WRITE_APPROVAL_REFERENCE','secrets.PRODUCTION_WRITE_OPT_IN_SECRET']) {
+    assert.ok(writeEnv.includes(required), 'production writes require the exact owner-managed allowlist: ' + required);
+  }
+  assert.ok(workflow.includes('isProductionWriteAllowed'));
+  assert.ok(workflow.includes('PRODUCTION_WRITE_OPT_IN: ${{ steps.batch_mode.outputs.production_write_opt_in }}'));
   assert.ok(workflow.includes('ui_ux_only=true'), 'the workflow starts in read-only mode');
-  assert.ok(writeEnv.includes("github.event.pull_request.head.ref != 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'"), 'the bootstrap PR is excluded from production writes even if approval inputs are accidentally set');
-
   const unknownBranch = 'qa/unlisted-negative-branch';
-  const writeApproved = ({ branch, approvedBranch, approvalReference, secret }) =>
-    Boolean(approvedBranch && branch === approvedBranch && approvalReference && secret === 'true');
-  const unlisted = { branch: unknownBranch, approvedBranch: '', approvalReference: '', secret: '' };
+  assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: unknownBranch, allowlistedBranches: '', approvalReference: '', optInSecret: '' }), false, 'an unlisted branch cannot enable writes');
+  assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: 'fix/owner-approved', allowlistedBranches: 'fix/owner-approved', approvalReference: 'OWNER-123', optInSecret: 'true' }), true, 'a positively allowlisted exact branch is accepted');
   assert.equal(triggerLine.includes("github.event.pull_request.base.ref == 'main'"), true,
     'an unlisted branch targeting main still enters QA');
-  assert.equal(writeApproved(unlisted), false,
-    'an unlisted branch cannot write without matching branch, approval reference and secret');
+  assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: unknownBranch, allowlistedBranches: 'fix/owner-approved', approvalReference: 'OWNER-123', optInSecret: 'true' }), false,
+    'an unlisted branch cannot write even when another branch has owner approval and opt-in');
   assert.ok(!workflow.includes(unknownBranch), 'the negative fixture is not hard-coded in workflow logic');
 });
 
@@ -732,13 +728,14 @@ test('WIRD-11 PR candidate preview exposes local display-only role access withou
 test('WIRD-18 PR #452 remains read-only and cannot opt into production writes',()=>{
  const branch='fix/wird-18-postponement-identity-order-2026-12-28';
  const lines=workflow.split(String.fromCharCode(10));
- const writeEnvs=lines.filter(line=>line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:'));
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'));
+ const writeEnvs=lines.filter(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'));
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'));
  const scheduleIndex=lines.findIndex(line=>line.includes('Schedule or reuse one authenticated class and prove teacher/student attendance'));
  const scheduleGate=scheduleIndex>=0?lines[scheduleIndex+2]:'';
- assert.ok(writeEnvs.length>=3&&writeEnvs.every(line=>line.includes("github.event.pull_request.head.ref != '"+branch+"'")),'all production-write environment paths must explicitly exclude #452');
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'the runtime production-write guard must exclude #452');
+ assert.equal(writeEnvs.length,1,'the positive allowlist is declared once');
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'the runtime write gate uses the exact allowlist evaluator');
+ assert.ok(!writeGuard.includes(branch),'#452 is not implicitly allowlisted');
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'#452 must be classified as UI/UX-only');
  assert.ok(lines.some(line=>line.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]')&&line.includes('wird17_18_readonly=true')),'#452 must use only the read-only WIRD-17/18 readiness probe');
  assert.ok(scheduleGate.includes("steps.batch_mode.outputs.ui_ux_only != 'true'"),'the real-class lifecycle writer must remain gated off for #452');
@@ -757,4 +754,28 @@ test('WIRD-18 PR #452 remains read-only and cannot opt into production writes',(
  }
  assert.doesNotMatch(preview,/LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/,'local preview access must not receive live credentials');
  assert.ok(workflow.includes('UI/UX review PR only: live screenshots and read-only role checks; no live class/session writes.'));
+});
+
+
+test('next dedupe/write-allowlist batch runs workflow-only, unauthenticated and without production writes',()=>{
+ const branch='fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28';
+ const lines=workflow.split(String.fromCharCode(10));
+ const uiUxIndex=lines.findIndex(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {')&&line.includes(branch));
+ const uiUxClassifier=uiUxIndex>=0?lines.slice(uiUxIndex,uiUxIndex+3).join(String.fromCharCode(10)):'';
+ const workflowOnlySelector=lines.find(line=>line.includes('workflow_only_batch=true')&&line.includes(branch))||'';
+ const outcomeArray=lines.find(line=>line.includes("].includes(process.env.PR_HEAD_REF)")&&line.includes(branch))||'';
+ const authGate=lines.find(line=>line.includes('WIRD_AUTH_READS_APPROVAL_TOKEN')&&line.includes('if [ "$EVENT_NAME" = "pull_request" ]'))||'';
+ const writeEnv=lines.filter(line=>/PRODUCTION_WRITE_(?:ALLOWED_BRANCHES|APPROVAL_REFERENCE|OPT_IN_SECRET):/.test(line)).join(String.fromCharCode(10));
+ assert.ok(uiUxClassifier.includes(branch)&&uiUxClassifier.includes('ui_ux_only=true'),'the PR is classified as UI/UX-only');
+ assert.ok(workflowOnlySelector.includes(branch),'the PR enters the minimal workflow-only QA lane');
+ assert.ok(outcomeArray.includes(branch),'the outcome evaluator recognizes the exact workflow-only branch');
+ assert.ok(authGate.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'this PR is explicitly excluded from authenticated LIVE_DEMO credentials');
+ for(const required of ['vars.PRODUCTION_WRITE_ALLOWED_BRANCHES','vars.PRODUCTION_WRITE_APPROVAL_REFERENCE','secrets.PRODUCTION_WRITE_OPT_IN_SECRET'])assert.ok(writeEnv.includes(required),'owner-managed positive write gate input missing: '+required);
+ assert.ok(!writeEnv.includes(branch),'the branch is not pre-authorized by the positive write allowlist');
+ assert.equal(isProductionWriteAllowed({eventName:'pull_request',branch,allowlistedBranches:'',approvalReference:'',optInSecret:''}),false);
+ assert.ok(workflow.includes("PRODUCTION_WRITE_OPT_IN: ${{ steps.batch_mode.outputs.production_write_opt_in }}"));
+ for(const key of ['VITE_ACADEMY_DEMO_MODE:','VITE_ACADEMY_DEMO_ACCESS:','VITE_ACADEMY_QUICK_ACCESS:']){
+  const fixtureLine=lines.find(line=>line.includes(key)&&line.includes('github.event.pull_request.head.ref'))||'';
+  assert.ok(!fixtureLine.includes(branch),key+' must not enable local role login for this public-only verification PR');
+ }
 });

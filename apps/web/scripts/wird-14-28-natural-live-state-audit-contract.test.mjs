@@ -44,12 +44,12 @@ test('post-414 natural audit is required on the PR baseline and exact post-deplo
  const qaJobStart=workflow.indexOf('live-production-qa:');
  const qaJobEnd=workflow.indexOf('\n    runs-on:',qaJobStart);
  const qaJobHeader=workflow.slice(qaJobStart,qaJobEnd)
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'))
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'))
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'))
  const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='))
  const naturalSelectors=lines.filter(line=>line.includes('wird14_28_natural=true'))
  assert.ok(qaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'")&&!qaJobHeader.includes('head.ref =='))
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'))
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES') && workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact-match allowlist')
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'))
  assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'))
  assert.ok(naturalSelectors.some(line=>line.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]')))
@@ -69,7 +69,7 @@ test('post-418 natural audit is read-only on the PR baseline and exact post-depl
  const qaJobStart=workflow.indexOf('live-production-qa:');
  const qaJobEnd=workflow.indexOf('\n    runs-on:',qaJobStart);
  const qaJobHeader=workflow.slice(qaJobStart,qaJobEnd)
- const writeGuard=lines.find(line=>line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'))
+ const writeGuard=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'))
  const prClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'))
  const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='))
  const prNatural=lines.find(line=>line.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]')&&line.includes('wird14_28_natural=true'))
@@ -78,7 +78,7 @@ test('post-418 natural audit is read-only on the PR baseline and exact post-depl
  const postNatural=postNaturalIndex>groupedCaseIndex
  const requiredGate=lines.find(line=>line.includes('if [ "$merged_pr_head_ref" = "'+branch+'" ] && [ "$wird14_28_natural" != "true" ]')&&line.includes('Natural WIRD-14/WIRD-28 post-deploy audit was not enabled for the post-#418 batch'))
  assert.ok(qaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'")&&!qaJobHeader.includes('head.ref =='),'all main-targeting PRs trigger the existing live workflow')
- assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'exact branch must stay excluded from production writes')
+ assert.ok(writeGuard?.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES') && workflow.includes('isProductionWriteAllowed'),'production writes use the centralized exact-match allowlist')
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'exact branch must use the scoped read-only PR classifier')
  assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'),'exact merged PR must resolve from its merge SHA')
  assert.ok(prNatural,'PR natural-state audit must be selected for this exact branch')
@@ -132,7 +132,7 @@ test('natural backend HTTP failures and transport failures remain separate evide
 
 test('the provenance audit branch is explicitly excluded from every production-write opt-in path',()=>{
  const branch='fix/wird-14-28-natural-error-provenance-2026-12-28'
- const writeGateLines=workflow.split(String.fromCharCode(10)).filter(line=>line.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES:')||line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'))
- assert.equal(writeGateLines.length,4,'all production-write entry points remain explicit and auditable')
- assert.ok(writeGateLines.every(line=>line.includes(branch)),'this audit branch must never receive production-write approval')
+ const writeGateLine=workflow.split(String.fromCharCode(10)).find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'))||''
+ assert.ok(writeGateLine.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production-write access is fail-closed behind the centralized exact allowlist')
+ assert.ok(!writeGateLine.includes(branch),'this audit branch is not implicitly granted write approval')
 })
