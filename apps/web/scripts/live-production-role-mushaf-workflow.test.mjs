@@ -755,3 +755,25 @@ test('WIRD-18 PR #452 remains read-only and cannot opt into production writes',(
  assert.doesNotMatch(preview,/LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/,'local preview access must not receive live credentials');
  assert.ok(workflow.includes('UI/UX review PR only: live screenshots and read-only role checks; no live class/session writes.'));
 });
+
+
+test('next dedupe/write-allowlist batch runs workflow-only, unauthenticated and without production writes',()=>{
+ const branch='fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28';
+ const lines=workflow.split(String.fromCharCode(10));
+ const uiUxClassifier=lines.find(line=>line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {')&&line.includes('ui_ux_only=true'));
+ const workflowOnlySelector=lines.find(line=>line.includes('workflow_only_batch=true'))||'';
+ const outcomeArray=lines.find(line=>line.includes("].includes(process.env.PR_HEAD_REF)")&&line.includes(branch))||'';
+ const authGate=lines.find(line=>line.includes('WIRD_AUTH_READS_APPROVAL_TOKEN')&&line.includes('if [ "$EVENT_NAME" = "pull_request" ]'))||'';
+ const writeEnv=lines.find(line=>line.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES:'))||'';
+ assert.ok(uiUxClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'the PR is classified as UI/UX-only');
+ assert.ok(workflowOnlySelector.includes(branch),'the PR enters the minimal workflow-only QA lane');
+ assert.ok(outcomeArray.includes(branch),'the outcome evaluator recognizes the exact workflow-only branch');
+ assert.ok(authGate.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'this PR is explicitly excluded from authenticated LIVE_DEMO credentials');
+ assert.ok(writeEnv.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&!writeEnv.includes(branch),'the branch is not pre-authorized by the positive write allowlist');
+ assert.equal(isProductionWriteAllowed({eventName:'pull_request',branch,allowlistedBranches:'',approvalReference:'',optInSecret:''}),false);
+ assert.ok(workflow.includes("PRODUCTION_WRITE_OPT_IN: ${{ steps.batch_mode.outputs.production_write_opt_in }}"));
+ for(const key of ['VITE_ACADEMY_DEMO_MODE:','VITE_ACADEMY_DEMO_ACCESS:','VITE_ACADEMY_QUICK_ACCESS:']){
+  const fixtureLine=lines.find(line=>line.includes(key)&&line.includes('github.event.pull_request.head.ref'))||'';
+  assert.ok(!fixtureLine.includes(branch),key+' must not enable local role login for this public-only verification PR');
+ }
+});
