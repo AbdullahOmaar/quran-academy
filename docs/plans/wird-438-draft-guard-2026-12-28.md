@@ -42,3 +42,10 @@ Make the #438 Draft guard default-deny for every main-targeting PR except #200 u
 - Merge each sequential PR only after its five exact-head checks are SUCCESS and its scoped PASS is documented.
 - Verify automatic Cloudflare deploy, exact `/version.json` SHA, public home/login at 390 and 1440, no runtime errors, and unchanged admin-managed 8/12/16 packages at $40/$55/$70. Delete each merged branch only after merge/deploy/live verification.
 - Do not modify landing UI, pricing, mascot scope, schema/RLS/secrets, production data, sessions, #200, or automatic deployment settings.
+
+
+## CI failure diagnosis and corrective action
+
+The first exact-head build pair on head `3480afaa717ebf22941b32c56f6ef9a7fc953221` reached `npm run check` and both failed at the new Draft-guard contract assertion. The captured Node assertion showed the regex treated shell-variable `$` characters as regex end anchors, so the assertion failed even though the workflow contained the intended shell condition. This was a test-only contract defect; it did not reach or execute the workflow step and did not indicate an application build or production failure.
+
+The same-branch correction escapes literal shell-variable dollars in every affected regex. The workflow itself was additionally hardened to fetch current PR metadata/body via `gh api`, rather than interpolating untrusted PR body text into workflow environment variables. Re-run both builds and the full required check set on the new exact head; no assertion or safety gate is weakened.
