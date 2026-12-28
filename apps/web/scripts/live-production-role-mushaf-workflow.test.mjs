@@ -638,6 +638,8 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
     workflow.includes('const workflowOnlyRequiredPass = workflowOnlyBatch') &&
     workflow.includes('workflowOnlyBatch ? workflowOnlyRequiredPass'),
     'the workflow-only bootstrap PR must pass only after exact live readiness, candidate preview and public-plan read-only proof succeed');
+  assert.ok(workflow.includes("EXPECTED_DEPLOYED_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha || github.sha }}"),
+    'PR live-bundle verification must compare against the deployed base SHA, never an empty push/workflow_run fallback');
   assert.ok(workflow.includes("process.env.PRODUCTION_WRITE_OPT_IN === 'false'") &&
     workflow.includes("process.env.PUBLIC_PLANS_CACHE_OUTCOME === 'not_run_by_owner_single_read_scope'"),
     'workflow-only QA must prove production writes are locked and cache retry is explicitly out of scope');
