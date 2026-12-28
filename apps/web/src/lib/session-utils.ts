@@ -32,8 +32,16 @@ export function academyTodayKey(timezone?:string){
  if(!timezone)return '';
  try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=(type:string)=>parts.find(item=>item.type===type)?.value||'';const value=part('year')+'-'+part('month')+'-'+part('day');return /^\d{4}-\d{2}-\d{2}$/.test(value)?value:''}catch{return ''}
 }
-import { dedupePostponementRequests as dedupePostponements } from './postponement-dedupe.mjs'
-export function dedupePostponementRequests<T extends Parameters<typeof dedupePostponements>[0][number]>(rows: T[]): T[] { return dedupePostponements(rows) }
+export function dedupePostponementRequests<T extends {id:string;sessionId:string;student:string;studentId?:string;status:string;createdAt:string}>(rows:T[]):T[]{
+ const seen=new Set<string>()
+ return rows.slice().sort((a,b)=>{const x=Date.parse(a.createdAt||''),y=Date.parse(b.createdAt||'');return isNaN(x)-isNaN(y)||y-x}).filter(r=>{
+  const id=r.id?.trim(),s=r.sessionId?.trim(),u=r.studentId?.trim()||r.student?.trim().toLowerCase()
+  if(id&&seen.has('i'+id))return false
+  if(id)seen.add('i'+id)
+  if(r.status==='pending'&&s&&u){const k='p'+s+':'+u;if(seen.has(k))return false;seen.add(k)}
+  return true
+ })
+}
 
 export function friendlyUiError(error:unknown,fallback:string){
  const message=error instanceof Error?error.message:String(error||'');
