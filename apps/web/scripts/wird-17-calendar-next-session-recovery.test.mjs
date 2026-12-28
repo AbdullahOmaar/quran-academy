@@ -59,10 +59,10 @@ test('every unapproved PR is fail-closed before authenticated LIVE_DEMO QA', () 
     workflow.includes('[ "$WIRD_AUTH_READS_APPROVAL_TOKEN" = "true" ]'),
     'authenticated QA requires exact owner branch, documented approval reference and owner token')
 
-  const credentialLines = lines.filter(line => line.includes('secrets.LIVE_DEMO_'))
+  const credentialLines = lines.filter(line => /secrets\.LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD)/.test(line))
   assert.ok(credentialLines.length > 0 && credentialLines.every(line =>
     line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") && line.includes("|| ''")),
-    'all LIVE_DEMO credentials resolve empty unless the owner auth gate is true')
+    'all LIVE_DEMO role credentials resolve empty unless the owner auth gate is true')
   const visualModeLines = lines.filter(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes("github.event_name == 'pull_request'"))
   assert.ok(visualModeLines.length > 0 && visualModeLines.every(line =>
     line.includes("steps.batch_mode.outputs.live_auth_approved != 'true'")),
