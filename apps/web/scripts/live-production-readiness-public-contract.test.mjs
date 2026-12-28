@@ -52,7 +52,7 @@ test('the public readiness artifact explicitly records no authentication and zer
   assert.ok(script.includes('supabaseMutations: productionMutations'))
   assert.ok(script.includes("url.pathname === '/rest/v1/rpc/public_academy_plans' && request.method() === 'POST'"), 'only the known STABLE public plans RPC may use POST for a read-only response')
   assert.ok(script.includes('readOnlyPublicPlansRpcCalls'), 'read-only public plans RPC calls are reported separately from mutations')
-  assert.ok(workflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"), 'public quick-access inspection must never activate a role or sign in')
+  assert.ok(workflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'true'"), 'public quick-access proof uses isolated local fixtures, not real authentication')
 })
 
 
