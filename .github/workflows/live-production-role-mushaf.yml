@@ -34,7 +34,6 @@ jobs:
         run: |
           # This legacy student readiness branch is explicitly UI-only: github.event.pull_request.head.ref == 'feat/student-lesson-readiness-2026-12-26'.
           # The same policy is enforced below using PR_HEAD_REF; no production-write opt-in is implied.
-          fi
           ui_ux_only=true
           ui_ux_cache_required=false
           wird_quick_access=false
