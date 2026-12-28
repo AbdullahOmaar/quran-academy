@@ -15,7 +15,9 @@ const LEARNING_SOURCE_LABELS = Object.freeze([
  * @returns {string[]}
  */
 export function collectLearningLoadFailures(results) {
-  return LEARNING_SOURCE_LABELS.filter((_, index) => results[index]?.status !== 'fulfilled')
+  const failures = LEARNING_SOURCE_LABELS.filter((_, index) => results[index]?.status !== 'fulfilled')
+  if (results.length > LEARNING_SOURCE_LABELS.length) failures.push('additional learning source')
+  return failures
 }
 
 /**
