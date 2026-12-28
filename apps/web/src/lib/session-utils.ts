@@ -2,8 +2,8 @@ import { readLanguage } from '../i18n'
 import { formatTime } from './formatters'
 import { academyLocalDateTimeToUtc } from './timezone'
 export function dedupePostponementRequests<T extends {id:string;sessionId:string;student:string;studentId?:string;status:'pending'|'approved'|'rejected'}>(rows:T[]):T[]{
- const ids=new Set,pairs=new Set
- return rows.filter(r=>{const id=r.id.trim(),session=r.sessionId.trim(),student=r.studentId?.trim()||r.student.trim().toLowerCase(),pair=r.status[0]==='p'&&session&&student&&session+'\0'+student;return !(id&&ids.has(id)||pair&&pairs.has(pair))&&ids.add(id)&&pairs.add(pair)})
+ const seen=new Set
+ return rows.filter(r=>{const id=r.id.trim(),session=r.sessionId.trim(),student=r.studentId?.trim()||r.student.trim().toLowerCase(),pair=r.status[0]==='p'&&session&&student&&session+'\0'+student;return !(id&&seen.has(id)||pair&&seen.has(pair))&&seen.add(id).add(pair)})
 }
 
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}
