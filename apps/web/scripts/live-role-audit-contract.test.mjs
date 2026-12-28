@@ -340,7 +340,9 @@ test('post-deploy public verification is role-button visibility-only and never a
   ], 'public login verifies all three role labels without creating or activating a session');
   assert.ok(!readiness.includes('demo-access') && !readiness.includes('identity.authUserId') && !readiness.includes('demoDataRequests') && !readiness.includes('.click('), 'the public readiness script must not use demo-access, inject identity, or activate a role');
   assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"));
-  assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"));
+  assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'false'"));
+  assert.ok(filledDemoWorkflow.includes("OBSERVE_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"));
+  assert.ok(filledDemoWorkflow.includes("const allHidden = observed.every(item => item.visible === false && item.roleButtons === 0)"));
   assert.ok(filledDemoWorkflow.includes("quickAccessButtonClicks: 0"));
   assert.ok(filledDemoWorkflow.includes("roleRouteScreenshots: 'BLOCKED-OWNER — activation is prohibited"));
   assert.ok(filledDemoWorkflow.includes("realProductionAuthentication: 'none'"));
