@@ -334,7 +334,7 @@ test('post-deploy public verification is role-button visibility-only and never a
     'quickLabels',
     'authStorage.local.length || authStorage.session.length'
   ], 'public login verifies all three role labels without creating or activating a session');
-  assert.doesNotMatch(readiness, /demo-access|identity\.authUserId|demoDataRequests|\.click\(/,
+  assert.ok(!readiness.includes('demo-access') && !readiness.includes('identity.authUserId') && !readiness.includes('demoDataRequests') && !readiness.includes('.click('), 'the public readiness script must not use demo-access, inject identity, or activate a role');
     'the public readiness script must not use demo-access, inject identity, or activate a role');
   assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"));
   assert.ok(filledDemoWorkflow.includes("VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'true'"));
