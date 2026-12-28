@@ -26,10 +26,10 @@ test('admin can manage publication, but unapproved zero prices never reach the p
   assert.match(plans, /loadAcademyPlans/)
 })
 
-test('post-deploy exact bundle parity build mirrors all explicit production demo flags', () => {
+test('post-deploy exact bundle parity build keeps quick-access visibility but disables demo access', () => {
   const parityBuild = liveFilledWorkflow.match(/- name: Build the exact deployed commit for bundle parity([\s\S]*?)(?=\n      - name:)/)?.[1] || ''
   assert.match(parityBuild, /VITE_ACADEMY_DEMO_MODE:\s*'true'/)
-  assert.match(parityBuild, /VITE_ACADEMY_DEMO_ACCESS:\s*'true'/)
+  assert.match(parityBuild, /VITE_ACADEMY_DEMO_ACCESS:\s*'false'/)
   assert.match(parityBuild, /VITE_ACADEMY_QUICK_ACCESS:\s*'true'/)
 })
 
