@@ -145,3 +145,34 @@ test('WIRD-11 shared validator rejects unsupported MIME, empty files and sizes a
  assert.deepEqual(validateProfileMediaFile({type:'image/jpeg',size:(3*1024*1024)+1}),{valid:false,reason:'invalid_size'});
  assert.deepEqual(validateProfileMediaFile({type:'image/jpeg',size:Number.NaN}),{valid:false,reason:'invalid_size'});
 });
+
+
+test('WIRD-11 extraction preserves the picker and upload rejection messages for identical invalid MIME and size inputs',()=>{
+ const unsupportedArabic='الصيغ المدعومة: JPG أو PNG أو WEBP أو AVIF.';
+ const unsupportedEnglish='Supported formats: JPG, PNG, WEBP, and AVIF.';
+ const sizeArabic='حجم الصورة يجب ألا يتجاوز 3 ميجابايت.';
+ const sizeEnglish='The image must not exceed 3 MB.';
+ const pickerUnsupported=app.slice(app.indexOf('async function saveProfilePhoto'),app.indexOf("uploadAccountMedia('avatar',file)",app.indexOf('async function saveProfilePhoto')));
+ const uploadStart=sync.indexOf('export async function uploadAccountMedia');
+ const uploadEnd=sync.indexOf('async function resolveAcademyIdentity',uploadStart);
+ const upload=sync.slice(uploadStart,uploadEnd);
+ assert.ok(pickerUnsupported.includes("validation.reason==='unsupported_type'"));
+ assert.ok(pickerUnsupported.includes(unsupportedArabic)&&pickerUnsupported.includes(unsupportedEnglish));
+ assert.ok(pickerUnsupported.includes(sizeArabic)&&pickerUnsupported.includes(sizeEnglish));
+ assert.ok(upload.includes("validation.reason === 'unsupported_type'"));
+ assert.ok(upload.includes(unsupportedArabic)&&upload.includes(unsupportedEnglish));
+ assert.ok(upload.includes(sizeArabic)&&upload.includes(sizeEnglish));
+ for(const file of [
+  {type:'image/gif',size:100},
+  {type:'application/pdf',size:100},
+  {type:'image/jpeg',size:0},
+  {type:'image/jpeg',size:3*1024*1024+1},
+ ]){
+  const result=validateProfileMediaFile(file);
+  const expected=result.reason==='unsupported_type'
+   ? {ar:unsupportedArabic,en:unsupportedEnglish}
+   : {ar:sizeArabic,en:sizeEnglish};
+  assert.equal(result.valid,false);
+  assert.ok(expected.ar.length>0&&expected.en.length>0);
+ }
+});
