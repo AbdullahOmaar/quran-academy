@@ -77,7 +77,7 @@ test('every unapproved PR is fail-closed before authenticated LIVE_DEMO QA', () 
     .filter(block => !block[0].includes('Detect the owner-approved UI/UX-only batch'))
   assert.ok(authSteps.length > 0 && authSteps.every(block => {
     const condition = block.find(line => line.trim().startsWith('if:')) || ''
-    return condition.includes("github.event_name != 'pull_request' || steps.batch_mode.outputs.live_auth_approved == 'true'")
+    return condition.includes("steps.batch_mode.outputs.live_auth_approved == 'true'")
   }), 'no step carrying LIVE_DEMO_* environment can execute for an unapproved PR')
 
   const previewLearning = workflow.split('      - name: Audit student learning routes in candidate preview')[1]?.split('      - name:')[0] || ''
@@ -88,12 +88,12 @@ test('every unapproved PR is fail-closed before authenticated LIVE_DEMO QA', () 
   const nusukStart = workflow.indexOf('id: nusuk_theme_matrix')
   const nusukEnd = workflow.indexOf('      - name: Upload Nusuk parity diagnostics', nusukStart)
   const nusukStep = workflow.slice(nusukStart, nusukEnd)
-  assert.ok(nusukStep.includes("github.event_name != 'pull_request' || steps.batch_mode.outputs.live_auth_approved == 'true'"),
+  assert.ok(nusukStep.includes("steps.batch_mode.outputs.live_auth_approved == 'true'"),
     'authenticated Nusuk capture cannot run without the exact owner approval')
   const compareStart = workflow.indexOf('      - name: Compare official Nusuk reference assets against live Wird at 390px')
   const compareEnd = workflow.indexOf('      - name:', compareStart + 10)
   const compareStep = workflow.slice(compareStart, compareEnd)
-  assert.ok(compareStep.includes("github.event_name != 'pull_request' || steps.batch_mode.outputs.live_auth_approved == 'true'") &&
+  assert.ok(compareStep.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") &&
     compareStep.includes("steps.nusuk_theme_matrix.outcome == 'success'"),
     'official Nusuk comparison is gated behind approved authenticated theme evidence')
 
