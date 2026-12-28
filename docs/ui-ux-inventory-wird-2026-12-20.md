@@ -171,3 +171,13 @@ The original Nusuk screenshots were supplied in this conversation. Compare the s
 - OS-223 classification is content-based: short forms remain Bottom Sheets with contained internal scrolling and persistent, hit-testable navigation; dense group creation, class creation and plan editing use the full-page presentation, which may replace the mobile bottom navigation while open.
 - Dynamic plan values continue to come only from admin-managed records. No hardcoded price fallback is introduced.
 - This is a source/CI scope update; visual parity is not signed off. `parityStatus=not_signed_off` remains.
+
+
+## Post-#462 evidence boundary — 2026-12-28
+
+- Exact deployed baseline: `779d7b82dd7584525bcd01d984a7e4edc8df9303`; public post-deploy run [52393076884](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52393076884) passed.
+- Public Home/Login evidence is available at 390px and 1440px. The public Home hero and dynamic admin-managed plan values were verified; the three role quick-access buttons were observed only and were not activated.
+- The PR #462 CI role/accessibility and Bottom Sheet checks covered 375×812, 390×844 and 1440px. This is CI visual/geometry coverage, not a substitute for a real authenticated internal screen review.
+- Internal authenticated Nusuk parity review at 390px remains unperformed because no owner-approved authenticated test session or online capture workstation was available in this batch. Do not mark any internal visual screen as passed or defect-free on the strength of public screenshots or local visual-only fixtures.
+- Keep `parityStatus=not_signed_off`. No new measured tokens or original Nusuk in-app screen evidence were obtained. No public landing changes were made.
+- The OS-223 form-presentation policy remains: compact forms use internally scrolling Bottom Sheets above the persistent navigation; dense group/class/plan editors use dedicated pages. Public prices remain admin-managed and dynamic.
