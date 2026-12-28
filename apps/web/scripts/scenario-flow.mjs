@@ -204,7 +204,14 @@ const verifyEmptyNotifications390=async()=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto(origin+'/admin?tab=calendar',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const loaders=[...document.querySelectorAll('.academy-loader')];return loaders.every(loader=>getComputedStyle(loader).display==='none'||getComputedStyle(loader).visibility==='hidden'||getComputedStyle(loader).opacity==='0')});
- await page.evaluate(()=>{localStorage.setItem('ward-notifications-v1','[]');localStorage.setItem('ward-reminders-v1','disabled')});
+ await page.evaluate(()=>{
+  // Admin demo notifications are stored under a Cairo-day-scoped key; the generic
+  // ward-notifications-v1 key is not read for @ward.demo accounts.
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const value=(type)=>parts.find(part=>part.type===type)?.value||'01';
+  const today=value('year')+'-'+value('month')+'-'+value('day');
+  localStorage.setItem('ward-notifications-demo-'+today,'[]');
+ });
  await page.reload({waitUntil:'domcontentloaded'});
  await page.locator('.notification-wrap .top-icon').waitFor({state:'visible'});
  await check('Admin empty notification inbox has no unread dot and closes with Escape at 390px',async()=>{
