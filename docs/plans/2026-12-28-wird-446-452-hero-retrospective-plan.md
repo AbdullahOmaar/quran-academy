@@ -1,0 +1,44 @@
+# WIRD retrospective audit + public hero language investigation — plan
+
+Date: 2026-12-28
+Base/main: `9c52a1ab8ac99c381eb86b2e3246da8cfba0bf16`
+Branch: `docs/wird-446-452-hero-retrospective-2026-12-28`
+Mode: documentation-only; no application code, workflow, production, or UI changes.
+
+## Objective
+
+Close the requested post-#453 live verification and historical evidence classification in a durable, reviewable record. Determine whether public Home hero copy changes through an automatic variant/rotation or an intentional language selection. Preserve the approved Arabic copy exactly: `رحلتك مع القرآن تبدأ بوِرد`.
+
+## Inspection completed before this plan
+
+- GitHub main ref read as `9c52a1ab8ac99c381eb86b2e3246da8cfba0bf16`.
+- Open PR query returned only deferred #200; #200 is explicitly excluded from this branch and all work.
+- PR metadata, patches, issue comments, review submissions, commit/workflow runs and job logs were inspected for #425, #446–#452.
+- Public Home source (`apps/web/src/App.tsx`) and locale dictionary (`apps/web/src/i18n.ts`) were read at the current main SHA.
+- No hero carousel, timer, random selector, or automatic rotation was found in the inspected Home implementation.
+
+## Scope and sequence
+
+1. Record the post-#453 read-only production QA evidence for exact deployed SHA `9c52a1ab8ac99c381eb86b2e3246da8cfba0bf16`: Home and /login at 390/1440, live admin-managed plans, quick-access visibility only, raw-error/runtime-error and public mascot checks, and zero auth/write/delete evidence.
+2. Record a per-PR historical verdict for #446 and #447–#452, each pinned to its merged PR head, merge SHA, PASS comment, and the limits stated in the evidence.
+3. Classify Codex comments #8149314249 and #8149315120 without conflating a failed review invocation or exhausted quota with a concrete code finding or a PASS.
+4. Reconstruct #425's code-split component and CI bundle fingerprints. Keep candidate build outputs distinct from the deployed baseline bundle; mark any missing post-merge fingerprint as unproven.
+5. Explain the hero behavior from source. If the only variation is the explicit Arabic/English language toggle, document it and make no UI/code change. Only a demonstrated unintended variant would justify a narrowly scoped text-only fix; no other landing change is authorized.
+6. Add a durable evidence report and this plan only. Do not alter application code, workflow logic, pricing, data, public landing design, mascot, or roadmap statuses.
+
+## Acceptance
+
+- Every verdict cites exact GitHub PR/comment/run/commit evidence and distinguishes source inspection, CI/build evidence, deployment evidence and live browser observation.
+- Exact production SHA and bundle are stated; candidate previews are not called production.
+- No authentication or quick-access click is performed in this task; quick-access buttons are visibility-only.
+- No production writes/deletes, Supabase mutations, session/class creation/reuse, uploads, or `LIVE_DEMO_*` credentials.
+- No new product copy, landing design change, or mascot on the public Home.
+- Map remains 20 PROVEN / 7 PARTIAL / 2 BLOCKED; Nusuk remains `not_signed_off`; #200 remains untouched.
+- One branch and one Draft PR only. Publish the evidence comment only after rechecking the exact PR head and all required CI gates. Stop at Boss's independent exact-head PASS; no Ready/merge by the author.
+
+## Known follow-up debts (not implemented here)
+
+- #452 PASS recorded two non-blocking engineering debts: unify the tested and shipped postponement dedupe implementations so tests execute the shipped implementation; replace the growing production-write branch denylist with a positive, fail-closed allowlist. Both require their own implementation plan and unchanged 210000-byte bundle cap.
+- #425 historical candidate-build fingerprints differ between builds; production bundle at the #425 merge SHA is not established by the evidence retrieved here.
+- #446's title says owner-cleared, but the record must distinguish the implemented owner-marker mechanism from independent proof that the marker's underlying debt was explicitly approved/cleared.
+- No roadmap promotion is authorized by this audit.
