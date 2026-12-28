@@ -111,7 +111,7 @@ test('WIRD-17/18 post-deploy audit pins the exact release and remains read-only'
   assert.ok(previewBuildIndex >= 0 && previewAuditIndex > previewBuildIndex, 'candidate schedule audit must run after the preview is ready');
   assert.match(liveWorkflow, /id: wird17_18_preview_schedule_readiness[\s\S]*?github\.event_name == 'pull_request'[\s\S]*?node scripts\/wird-17-18-schedule-readiness-live\.mjs/);
   assert.match(liveWorkflow, /id: wird17_18_schedule_readiness[\s\S]*?github\.event_name == 'workflow_run'/);
-    assert.ok(liveWorkflow.includes("VISUAL_BASE_URL: ${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_name == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28')) && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}"), 'candidate preview uses localhost only for PR and its explicit push verification');
+    assert.ok(liveWorkflow.includes("VISUAL_BASE_URL: ${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref_name == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28' || github.ref_name == 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'))) && 'http://127.0.0.1:4173' || 'https://wirdacademy.pages.dev' }}"), 'candidate preview uses localhost only for PR and its explicit push verification');
 });
 
 
