@@ -60,7 +60,7 @@ jobs:
             if [ "$PR_HEAD_REF" = "qa/wird-demo-journey-and-evidence-closeout-2026-12-25" ]; then wird_quick_access=true; fi
             if [ "$PR_HEAD_REF" = "fix/wird-10-quick-role-session-restore-guard-2026-12-27" ]; then wird_quick_access=true; fi
             if [ "$PR_HEAD_REF" = "qa/wird-natural-states-role-matrix-2026-12-26" ]; then wird_quick_access=true; fi
-            if [ "$PR_HEAD_REF" = "qa/wird-post449-guard-live-readback-2026-12-28" ]; then wird_quick_access=true; fi
+
             if [ "$PR_HEAD_REF" = "docs/post392-evidence-closeout-2026-12-26" ] || [ "$PR_HEAD_REF" = "docs/post393-live-evidence-closeout-2026-12-26" ] || [ "$PR_HEAD_REF" = "docs/post394-live-evidence-closeout-2026-12-26" ]; then wird_quick_access=true; fi
             if [ "$PR_HEAD_REF" = "feat/wird-mascot-home-layered-motion-2026-12-25" ]; then wird_mascot_internal=true; fi
             if [ "$PR_HEAD_REF" = "feat/wird-17-18-schedule-readiness-2026-12-26" ] || [ "$PR_HEAD_REF" = "qa/wird-14-28-natural-post410-live-audit-2026-12-27" ] || [ "$PR_HEAD_REF" = "docs/wird-29-post412-evidence-reconcile-2026-12-27" ] || [ "$PR_HEAD_REF" = "qa/wird-14-17-18-28-post414-readonly-audit-2026-12-27" ]; then wird17_18_readonly=true; fi
@@ -134,6 +134,7 @@ jobs:
           if [ "$merged_pr_head_ref" = "docs/post392-evidence-closeout-2026-12-26" ] || [ "$merged_pr_head_ref" = "docs/post393-live-evidence-closeout-2026-12-26" ] || [ "$merged_pr_head_ref" = "docs/post394-live-evidence-closeout-2026-12-26" ]; then wird_quick_access=true; fi
           if [ "$merged_pr_head_ref" = "feat/wird-mascot-home-layered-motion-2026-12-25" ]; then wird_mascot_internal=true; fi
           if [ "$merged_pr_head_ref" = "feat/wird-17-18-schedule-readiness-2026-12-26" ] || [ "$merged_pr_head_ref" = "fix/wird-calendar-timezone-waiting-state-2026-12-26" ] || [ "$merged_pr_head_ref" = "qa/wird-14-28-natural-post410-live-audit-2026-12-27" ] || [ "$merged_pr_head_ref" = "docs/wird-29-post412-evidence-reconcile-2026-12-27" ]; then wird17_18_readonly=true; fi
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$PR_HEAD_REF" = "qa/wird-post449-guard-live-readback-2026-12-28" ]; then wird_quick_access=true; fi
           echo "Resolved live QA batch: ui_ux_only=$ui_ux_only, wird22_readonly=$wird22_readonly, wird28_postdeploy=$wird28_postdeploy, wird_quick_access=$wird_quick_access"
           workflow_only_batch=false
           if [ "$EVENT_NAME" = "pull_request" ] && { [ "$PR_HEAD_REF" = "chore/live-production-qa-any-main-pr-readonly-2026-12-28" ] || [ "$PR_HEAD_REF" = "docs/pr-414-442-final-audit-2026-12-28" ] || [ "$PR_HEAD_REF" = "test/wird-14-28-auth-gate-negative-2026-12-28" ] || [ "$PR_HEAD_REF" = "fix/wird-14-28-natural-error-provenance-2026-12-28" ] || [ "$PR_HEAD_REF" = "docs/wird-29-post448-live-reconcile-2026-12-28" ]; }; then workflow_only_batch=true; fi
