@@ -452,6 +452,7 @@ test('candidate preview evidence labels every route and Bottom Sheet capture wit
 
 
 test('unlisted branches receive no LIVE_DEMO credentials and cannot reach authenticated Nusuk comparison', () => {
+  const branch = 'test/wird-14-28-auth-gate-negative-2026-12-28';
   const authBranch = 'fix/owner-approved-live-auth-branch';
   const unknownBranch = 'qa/unlisted-negative-branch';
   const approval = ({ eventName, branchName, approvedBranch, approvalReference, approvalToken }) =>
