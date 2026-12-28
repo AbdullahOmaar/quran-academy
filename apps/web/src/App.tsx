@@ -20,7 +20,8 @@ import { subscribeWorkspaceRefresh } from './lib/workspace-refresh'
 import { createAcademyPostponementRequest, decideAcademyPostponementRequest, loadAcademyPostponements } from './lib/sync-postponements'
 import { Link, Navigate, Outlet, Route, Routes, useNavigate, useSearchParams, useLocation, useOutletContext } from 'react-router-dom'
 import { readLanguage, translate, type Language } from './i18n'
-import { isValidMeetingUrl, meetingProviderName, academyDateTimeEpoch, sessionStartEpoch, getUpcomingSessions, academyTodayKey, dedupePostponementRequests, friendlyUiError, meetingJoinLabel, meetingStateLabel, canJoinSession, sessionModeLabel, safeSessionText, safeSessionTime, safeSessionDay, isUnapprovedDemoSessionTitle, canStartSession, canFinishSession, canMarkAttendance, hasScheduleConflict, weekDays, type MeetingVerificationState } from './lib/session-utils'
+import { dedupePostponementRequests } from './lib/postponement-dedupe.mjs'
+import { isValidMeetingUrl, meetingProviderName, academyDateTimeEpoch, sessionStartEpoch, getUpcomingSessions, academyTodayKey, friendlyUiError, meetingJoinLabel, meetingStateLabel, canJoinSession, sessionModeLabel, safeSessionText, safeSessionTime, safeSessionDay, isUnapprovedDemoSessionTitle, canStartSession, canFinishSession, canMarkAttendance, hasScheduleConflict, weekDays, type MeetingVerificationState } from './lib/session-utils'
 const LiveMushafPanel = lazy(() => import('./LiveMushafPanel'))
 const W=lazy(()=>import('./W'))
 const LearningModulesPage = lazy(() => import('./LearningModulesPage'))
