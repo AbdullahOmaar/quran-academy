@@ -742,5 +742,11 @@ test('WIRD-18 PR #452 remains read-only and cannot opt into production writes',(
  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'),'#452 must be classified as UI/UX-only');
  assert.ok(lines.some(line=>line.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]')&&line.includes('wird17_18_readonly=true')),'#452 must use only the read-only WIRD-17/18 readiness probe');
  assert.ok(scheduleGate.includes("steps.batch_mode.outputs.ui_ux_only != 'true'"),'the real-class lifecycle writer must remain gated off for #452');
+ const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='));
+ const mergedCase=lines.findIndex(line=>line.includes('case "$merged_pr_head_ref" in'));
+ const mergedReadOnly=lines.find(line=>line.includes('if [ "$merged_pr_head_ref"')&&line.includes('wird17_18_readonly=true'));
+ assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'),'the merged-PR resolver must retain the UI/UX-only boundary');
+ assert.ok(mergedCase>=0&&lines.slice(mergedCase,mergedCase+4).join('\\n').includes('"'+branch+'"')&&lines.slice(mergedCase,mergedCase+4).join('\\n').includes('ui_ux_only=true'),'post-deploy classification must stay UI/UX-only');
+ assert.ok(mergedReadOnly?.includes('[ "$merged_pr_head_ref" = "'+branch+'" ]'),'post-deploy WIRD-17/18 proof must remain read-only');
  assert.ok(workflow.includes('UI/UX review PR only: live screenshots and read-only role checks; no live class/session writes.'));
 });
