@@ -36,7 +36,7 @@ jobs:
             exit 1
           fi
           case "$HEAD_REF" in
-            qa/*|fix/*|feat/*|feature/*|test/*|evidence/*|review/*|docs/*|chore/*) ;;
+            qa/*|fix/*|feat/*|feature/*|test/*|evidence/*|review/*|docs/*|chore/*|audit/*) ;;
             *)
               echo "::error::Unapproved local-preview branch namespace: $HEAD_REF"
               exit 1
