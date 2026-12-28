@@ -82,3 +82,19 @@ test('the exact PR is read-only UI/UX classified for both PR and post-deploy run
   assert.ok(lines.slice(lessonStep, lessonStep + 4).some(line => line.includes('steps.batch_mode.outputs.ui_ux_only != \'true\'')), 'lesson/assessment session workflow must remain owner-gated')
   assert.ok(lines.slice(mushafStep, mushafStep + 4).some(line => line.includes('steps.batch_mode.outputs.ui_ux_only != \'true\'')), 'Mushaf session workflow must remain owner-gated')
 })
+
+
+test('waiting states never expose forms, links, backend diagnostics, or fabricated sessions', async () => {
+  const waiting = await readFile(new URL('../src/ScheduleWaitingState.tsx', import.meta.url), 'utf8')
+  const utils = await readFile(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8')
+  assert.match(waiting, /if\(role!=='teacher'&&role!=='student'\)/)
+  assert.match(waiting, /context==='postponement'\?'student-postponement'/)
+  assert.match(waiting, /The postponement form is available only for a real scheduled class/)
+  assert.match(waiting, /nextSession&&onSelect&&<button/)
+  assert.match(waiting, /safeSessionText\(nextSession\.title/)
+  assert.doesNotMatch(waiting, /<form|<a\s|href=|error\.message|PGRST|PostgrestException/)
+  assert.match(utils, /export function safeSessionText/)
+  assert.match(app, /upcomingStudentSessions\.some\(s=>s\.status==='planned'\)\?<details className="form-disclosure"/)
+  assert.match(app, /getUpcomingSessions\(sessions\)/)
+  assert.doesNotMatch(app, /createAcademySession|saveAcademySession|insert\(|update\(|delete\(/)
+})
