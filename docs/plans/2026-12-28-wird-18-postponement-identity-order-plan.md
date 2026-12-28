@@ -50,3 +50,11 @@ Status: inspection and plan committed before implementation.
 - Do not raise the budget or weaken its check. Split deduplication into a small dedicated pure module so the teacher inbox ordering/search helper stays lazy-loaded; keep the typed forwarding export and focused tests. Re-run the normal checks on the amended head and inspect the exact logs again if any check remains red.
 
 - The first isolated-helper attempt still measured 210,160 gzip bytes, 160 above the unchanged cap. The helper was further reduced to a stable copy-sort/filter implementation with guarded `Date.parse`; invalid values remain last and stable, and incomplete identity remains non-deduplicating. The bundle budget remains exactly 210,000 bytes.
+
+
+## Implementation adjustment after exact-head bundle diagnosis
+
+- The PR-preview and push builds measured initial JavaScript gzip at 210,043 bytes against the unchanged 210,000-byte cap; the previous 210,036-byte reading was from the preceding head. No budget or assertion was changed.
+- The authenticated workspace snapshot's postponement query did not request a database order, while the dedicated postponement loader already orders by `created_at DESC`. Move the ordering guarantee to the workspace read boundary with `.order('created_at',{ascending:false})`; new requests are prepended and the demo seed contains one row.
+- Keep the runtime dedupe pass focused on duplicate request IDs and complete pending session/student identity pairs, preserving the already newest-first input order. The standalone pure helper continues to sort valid timestamps newest-first and malformed timestamps last, with the negative tests covering malformed ordering, incomplete identity, duplicate IDs and immutability.
+- This is a data-boundary correction, not a skipped test or weakened check. Re-run all five required gates on the new exact head; the fixed 210,000-byte budget remains authoritative.
