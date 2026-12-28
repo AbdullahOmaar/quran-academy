@@ -113,3 +113,24 @@ test('authenticated reads and production writes remain independent owner-control
   assert.equal(isProductionWriteAllowed({ ...approved, optInSecret: 'false' }), false)
   assert.equal(isProductionWriteAllowed({ ...approved, eventName: 'push' }), false)
 })
+
+test('workflow-only bootstrap uses trusted PR event identity and fails closed when changed files cannot be read', () => {
+  for (const marker of [
+    'PR_AUTHOR_LOGIN: ${{ github.event.pull_request.user.login || \'\' }}',
+    'PR_REPOSITORY_OWNER: ${{ github.event.pull_request.base.repo.owner.login || \'\' }}',
+    'PR_AUTHOR_ASSOCIATION: ${{ github.event.pull_request.author_association || \'\' }}',
+    'PR_BODY: ${{ github.event.pull_request.body || \'\' }}',
+    '--arg author "$PR_AUTHOR_LOGIN"',
+    '--arg owner "$PR_REPOSITORY_OWNER"',
+    '--arg association "$PR_AUTHOR_ASSOCIATION"',
+    '--arg body "$PR_BODY"',
+    "workflow_only_reason='changed_files_unavailable'",
+    'Workflow-only classifier decision: eligible=$workflow_only_batch reason=$workflow_only_reason'
+  ]) assert.ok(workflow.includes(marker), 'workflow-only bootstrap must include ' + marker)
+  assert.ok(workflow.includes('gh api --paginate --slurp "/repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100"'),
+    'changed paths must come from the PR files API')
+  assert.doesNotMatch(workflow, /gh api "\/repos\/\$GITHUB_REPOSITORY\/pulls\/\$PR_NUMBER"/,
+    'PR identity and body should come from the trusted event payload, not a second metadata lookup')
+  assert.ok(workflow.includes("steps.batch_mode.outputs.workflow_only_batch != 'true'"),
+    'candidate role-only proofs must remain out of scope for workflow-only PRs')
+})
