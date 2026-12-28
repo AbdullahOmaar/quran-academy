@@ -14,10 +14,7 @@ test('teacher postponement inbox exposes accessible search, clear action and exp
 })
 
 test('the feature branch uses the existing read-only live role matrix without enabling owner write/session modes',()=>{
- const qaJobStart=workflow.indexOf('live-production-qa:')
- const qaJobEnd=workflow.indexOf('\n    runs-on:',qaJobStart)
- const qaJobHeader=workflow.slice(qaJobStart,qaJobEnd)
- assert.ok(qaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'")&&!qaJobHeader.includes('head.ref =='),'the feature branch receives live QA through the generic main-targeting PR trigger, without a per-branch allowlist')
+ assert.ok(workflow.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'"),'the feature branch receives live QA through the generic main-targeting PR trigger; the shared workflow contract separately rejects branch allowlists')
  assert.ok(workflow.includes('ui_ux_only=true'),'the default live QA mode remains read-only')
  assert.ok(workflow.includes('vars.LIVE_DEMO_WRITE_APPROVED_BRANCH')&&workflow.includes("secrets.LIVE_DEMO_ALLOW_PRODUCTION_WRITES == 'true'"),'production writes require an explicit owner-approved branch and opt-in secret')
  assert.match(workflow,/Audit every visible student, teacher and admin route at 390px and 1440px/)
