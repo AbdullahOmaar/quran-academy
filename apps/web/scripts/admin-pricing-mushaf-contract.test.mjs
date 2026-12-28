@@ -159,11 +159,11 @@ test('production role screenshots use authenticated demo accounts and never clai
   assert.match(productionLiveWorkflow, /Capture authenticated student, teacher and admin visuals at 1440px/)
   assert.doesNotMatch(productionLiveWorkflow, /Capture student, teacher and admin demo-mode visuals/)
   assert.doesNotMatch(productionLiveWorkflow, /MUSHAF_OUTCOME:/)
-  const previewModeLine = productionLiveWorkflow.split('\n').find(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes('github.event.pull_request.head.ref'));
-  assert.ok(previewModeLine?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && previewModeLine.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && previewModeLine.includes("&& 'true' || 'false'"), 'both read-only batches use explicit UI/UX-only preview mode rather than production demo sessions');
+   const previewModeLine = productionLiveWorkflow.split('\n').find(line => line.includes('VISUAL_DEMO_ONLY:'));
+   assert.ok(previewModeLine?.includes("github.event_name == 'pull_request'") && previewModeLine.includes("steps.batch_mode.outputs.live_auth_approved != 'true'") && previewModeLine.includes("&& 'true' || 'false'"), 'every unapproved PR defaults to preview-only mode rather than production demo sessions');
   for (const role of ['STUDENT', 'TEACHER', 'ADMIN']) {
     const credentialLine = productionLiveWorkflow.split('\n').find(line => line.includes(`LIVE_DEMO_${role}_EMAIL:`) && line.includes(`secrets.LIVE_DEMO_${role}_EMAIL`));
-    assert.ok(credentialLine?.includes("head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && credentialLine.includes("head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && credentialLine.endsWith("|| '' }}"), `${role.toLowerCase()} production credentials remain blank for both read-only PRs`);
+    assert.ok(credentialLine?.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") && credentialLine.endsWith("|| '' }}"), `${role.toLowerCase()} production credentials are blank unless the exact owner-approved auth gate is true`);
   }
   assert.match(productionLiveWorkflow, /mushafEvidence\?\.status === 'passed'/)
   assert.ok(productionLiveWorkflow.includes('const previewOnlyBatch') && productionLiveWorkflow.includes('owner_blocked_candidate_preview_visual_proof_passed') && productionLiveWorkflow.includes('const fullRequiredPass') && productionLiveWorkflow.includes('authProofValid &&'), 'preview visuals remain explicitly owner-blocked while full production mode still requires authenticated proof');
@@ -196,8 +196,8 @@ test('public catalogue aborts hung RPC requests and retries transient failures a
 
 test('live production QA authenticates every role audit and allows this follow-up PR',()=>{
   const roleSheets=productionLiveWorkflow.match(/id: role_bottom_sheet_matrix([\s\S]*?)\n\s+- name: Schedule or reuse one authenticated class/)?.[1]||'';
-  const rolePreviewMode = roleSheets.split('\n').find(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes('github.event.pull_request.head.ref'));
-  assert.ok(rolePreviewMode?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && rolePreviewMode.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && rolePreviewMode.includes("github.event.pull_request.head.ref == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && rolePreviewMode.includes("&& 'true' || 'false'"), 'both read-only candidate previews use explicit demo-only visuals while production remains non-demo');
+  const rolePreviewMode = roleSheets.split('\n').find(line => line.includes('VISUAL_DEMO_ONLY:'));
+   assert.ok(rolePreviewMode?.includes("steps.batch_mode.outputs.live_auth_approved != 'true'") && rolePreviewMode.includes("&& 'true' || 'false'"), 'unapproved candidate previews use demo-only visuals and never request live auth');
   for (const name of ['VITE_ACADEMY_DEMO_MODE', 'VITE_ACADEMY_DEMO_ACCESS', 'VITE_ACADEMY_QUICK_ACCESS']) {
     const previewFlag = productionLiveWorkflow.split(String.fromCharCode(10)).find(line => line.trimStart().startsWith(name + ':')) || '';
     for (const candidate of [
@@ -219,7 +219,7 @@ test('live production QA authenticates every role audit and allows this follow-u
     'the live QA job trigger is generic for main-targeting PRs, not a legacy branch allowlist');
   assert.doesNotMatch(roleSheets,/VISUAL_DEMO_ONLY: \$\{\{ secrets\./);
   const liveStudentCredential = productionLiveWorkflow.split('\n').find(line => line.includes('LIVE_DEMO_STUDENT_EMAIL:') && line.includes('secrets.LIVE_DEMO_STUDENT_EMAIL'));
-  assert.ok(liveStudentCredential?.includes("head.ref != 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && liveStudentCredential.includes("head.ref != 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && liveStudentCredential.includes("head.ref != 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && liveStudentCredential.endsWith("|| '' }}"), 'live production QA credentials remain unavailable to both read-only PRs');
+  assert.ok(liveStudentCredential?.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") && liveStudentCredential.endsWith("|| '' }}"), 'live production QA credentials remain unavailable unless the exact owner-approved auth gate is true');
 });
 
 test('production QA proves admin-managed packages on exact live production at mobile and desktop',()=>{
@@ -380,7 +380,7 @@ test('live production role and package checks run independently of the optional 
   const sessionPinStart = productionLiveWorkflow.indexOf('id: live_session_id');
   const sessionPinEnd = productionLiveWorkflow.indexOf('run: |', sessionPinStart);
   const sessionPinStep = productionLiveWorkflow.slice(sessionPinStart, sessionPinEnd);
-  assert.ok(sessionPinStep.includes("if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.live_real_class.outcome == 'success'"),
+  assert.ok(sessionPinStep.includes("if: always() && steps.wait_live.outcome == 'success' && steps.batch_mode.outputs.ui_ux_only != 'true' && steps.batch_mode.outputs.workflow_only_batch != 'true' && steps.live_real_class.outcome == 'success'"),
     'a Mushaf session ID is created only after the deployed baseline and non-UI real-class lifecycle pass');
   const previewStepStart = productionLiveWorkflow.indexOf('id: pr_preview');
   const previewStepEnd = productionLiveWorkflow.indexOf('\n      - name:', previewStepStart);

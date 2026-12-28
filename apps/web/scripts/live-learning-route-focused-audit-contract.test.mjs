@@ -20,8 +20,8 @@ test('WIRD-14 live audit is authenticated, role-complete and viewport-complete',
  assert.ok(audit.includes("mode:'authenticated_supabase'"),'the real-account path must record authenticated Supabase identity');
  assert.ok(audit.includes("mode:'demo_ui_only_BLOCKED_OWNER'"),'candidate preview fixtures must be labeled as non-authenticated and owner-blocked');
  assert.ok(audit.includes("authentication:loginIdentity.mode"),'every screenshot must record its actual authentication mode');
- const previewModeLine=workflow.split('\n').find(line=>line.includes('VISUAL_DEMO_ONLY:')&&line.includes('github.event.pull_request.head.ref'));
- assert.ok(previewModeLine?.includes("head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'")&&previewModeLine.includes("head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'")&&previewModeLine.includes("&& 'true' || 'false'"),'both no-production-auth batches must explicitly use local candidate-preview fixtures');
+  const previewModeLine=workflow.split('\n').find(line=>line.includes('VISUAL_DEMO_ONLY:'));
+  assert.ok(previewModeLine?.includes("steps.batch_mode.outputs.live_auth_approved != 'true'")&&previewModeLine.includes("&& 'true' || 'false'"),'every unapproved PR is forced into non-authenticated local candidate-preview mode');
  assert.ok(workflow.includes("CF_PAGES_COMMIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}"),'the candidate preview audit must verify the exact candidate SHA');
  assert.ok(audit.includes('deployedSha:version.sha'),'deployment SHA must be recorded');
  assert.ok(audit.includes('bundle,bundleHttpStatus:asset.status'),'deployed bundle and HTTP status must be recorded');

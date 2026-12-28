@@ -584,8 +584,7 @@ test('student learning insight recovery batch runs read-only live QA without dem
   assert.ok(lines.slice(mergedUiuxCase,mergedUiuxCase+8).some(line=>line.includes('ui_ux_only=true')),'post-deploy branch must remain UI/UX-only');
   assert.doesNotMatch(lines.filter(line=>line.includes('wird14_28_natural=true')).join('\n'),new RegExp(branch),'do not require natural backend error or demo credentials for this product batch');
   const evaluator = workflow.slice(workflow.indexOf('const nusukComparisonNotRequired ='), workflow.indexOf('const fullRequiredPass ='));
-  assert.ok(evaluator.includes("'fix/wird-14-learning-insights-source-truth-2026-12-27'"),'the prior source-truth branch must remain in the explicit read-only comparison boundary');
-  assert.ok(evaluator.includes("'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'"),'the independent-source readiness branch must use the same explicit read-only Nusuk comparison boundary');
+  assert.ok(evaluator.includes("process.env.LIVE_AUTH_APPROVED !== 'true'") && evaluator.includes("const previewOnlyBatch = uiUxOnly"),'all UI/UX-only PRs without exact owner approval use the read-only preview comparison boundary');
   assert.ok(evaluator.includes("NUSUK_THEME_MATRIX_OUTCOME === 'skipped' && process.env.NUSUK_OFFICIAL_LIVE_COMPARISON_OUTCOME === 'skipped'"));
   assert.ok(evaluator.includes("'not_required_pr_does_not_run_live_theme_matrix'"));
   assert.ok(evaluator.includes("!quickAccessRequired ? 'not_required_no_quick_access_scope'"));
@@ -650,8 +649,8 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
   const credentialLines = workflow.split(String.fromCharCode(10)).filter(line =>
     /LIVE_DEMO_(STUDENT|TEACHER|ADMIN)_(EMAIL|PASSWORD):/.test(line) && line.includes('secrets.'));
   assert.ok(credentialLines.length > 0 && credentialLines.every(line =>
-    line.includes("github.event.pull_request.head.ref != 'chore/live-production-qa-any-main-pr-readonly-2026-12-28'")),
-    'workflow-only bootstrap PR must not receive any LIVE_DEMO role credentials');
+    line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'")) && workflow.includes('live_auth_approved=false'),
+    'workflow-only bootstrap and every unapproved PR must receive no LIVE_DEMO role credentials by default');
   const cancelPolicy = workflow.split(String.fromCharCode(10)).find(line => line.trimStart().startsWith('cancel-in-progress:')) || '';
   assert.equal(cancelPolicy.trim(), 'cancel-in-progress: false',
     'shared-account QA runs must not be cancelled while a role/browser journey is in progress');
@@ -676,4 +675,42 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
   assert.equal(writeApproved(unlisted), false,
     'an unlisted branch cannot write without matching branch, approval reference and secret');
   assert.ok(!workflow.includes(unknownBranch), 'the negative fixture is not hard-coded in workflow logic');
+});
+
+
+test('unapproved branches fail closed before any LIVE_DEMO or authenticated Nusuk comparison step', () => {
+  const lines = workflow.split(String.fromCharCode(10));
+  assert.ok(workflow.includes('WIRD_AUTH_READS_APPROVED_BRANCH: ${{ vars.WIRD_AUTH_READS_APPROVED_BRANCH }}'));
+  assert.ok(workflow.includes('WIRD_AUTH_READS_APPROVAL_REFERENCE: ${{ vars.WIRD_AUTH_READS_APPROVAL_REFERENCE }}'));
+  const approvalTokenEnv = workflow.split(String.fromCharCode(10)).find(line => line.includes('WIRD_AUTH_READS_APPROVAL_TOKEN:')) || '';
+  assert.ok(approvalTokenEnv.includes("github.event.pull_request.head.ref == vars.WIRD_AUTH_READS_APPROVED_BRANCH") && approvalTokenEnv.includes("secrets.WIRD_AUTH_READS_APPROVAL_TOKEN == 'true'") && approvalTokenEnv.includes("&& 'true' || ''"),
+    'the approval secret itself must be withheld from every unapproved PR');
+  assert.ok(workflow.includes('live_auth_approved=false'));
+  assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "$WIRD_AUTH_READS_APPROVED_BRANCH" ]'));
+  const credentialLines = lines.filter(line => /LIVE_DEMO_(STUDENT|TEACHER|ADMIN)_(EMAIL|PASSWORD):/.test(line) && line.includes('secrets.'));
+  assert.ok(credentialLines.length > 0);
+  assert.ok(credentialLines.every(line => line.includes('vars.WIRD_AUTH_READS_APPROVED_BRANCH') &&
+    line.includes('vars.WIRD_AUTH_READS_APPROVAL_REFERENCE') &&
+    line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'")),
+    'role credentials require exact owner-approved read-only branch, reference and token');
+  const stepStarts = lines.map((line,index)=>({line,index})).filter(x=>x.line.startsWith('      - name:'));
+  const sensitive = stepStarts.filter((entry,i)=>{
+    const end=stepStarts[i+1]?.index ?? lines.length;
+    return lines.slice(entry.index,end).some(line=>/LIVE_DEMO_(STUDENT|TEACHER|ADMIN)_(EMAIL|PASSWORD)|LIVE_DEMO_MUSHAF_SESSION_ID/.test(line));
+  });
+  assert.ok(sensitive.length > 0);
+  for (const entry of sensitive) {
+    const end=stepStarts.find(x=>x.index>entry.index)?.index ?? lines.length;
+    const block=lines.slice(entry.index,end);
+    assert.ok(block.some(line=>line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'")),
+      'sensitive step must be skipped unless exact read-only approval is present: '+entry.line.trim());
+  }
+  const nusukIndex=lines.findIndex(line=>line.includes('id: nusuk_theme_matrix'));
+  assert.ok(nusukIndex>0);
+  const nusukGate=lines.slice(nusukIndex+1,nusukIndex+5).find(line=>line.trimStart().startsWith('if:'));
+  assert.ok(nusukGate?.includes("steps.batch_mode.outputs.live_auth_approved == 'true'"),
+    'authenticated Nusuk comparison must require explicit owner approval');
+  const unknown = { branch: 'qa/unlisted-negative-branch', approvedBranch: '', approvalReference: '', approvalToken: '' };
+  const eligible = x => Boolean(x.approvedBranch && x.branch === x.approvedBranch && x.approvalReference && x.approvalToken === 'true');
+  assert.equal(eligible(unknown), false);
 });

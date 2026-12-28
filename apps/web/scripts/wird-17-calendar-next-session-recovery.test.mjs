@@ -44,48 +44,71 @@ test('the existing lazy waiting state renders a safe title, saved date and time 
   assert.doesNotMatch(waiting, /<form|data-os223-presentation/)
 })
 
-test('the exact PR is read-only UI/UX classified for both PR and post-deploy runs', () => {
-  const branch = 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'
+test('every unapproved PR is fail-closed before authenticated LIVE_DEMO QA', () => {
   const lines = workflow.split('\n')
-  const qaJobStart = workflow.indexOf('live-production-qa:');
-  const qaJobEnd = workflow.indexOf('\n    runs-on:', qaJobStart);
+  const qaJobStart = workflow.indexOf('live-production-qa:')
+  const qaJobEnd = workflow.indexOf('\n    runs-on:', qaJobStart)
   const qaJobHeader = workflow.slice(qaJobStart, qaJobEnd)
-  const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'))
-  const prClassifier = lines.find(line => line.includes('if [ "$EVENT_NAME" = "pull_request" ] && {'))
-  const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='))
-  const mergedCaseIndex = lines.findIndex((line, index) => line.includes('case "$merged_pr_head_ref" in') && lines.slice(index, index + 8).some(candidate => candidate.includes(branch)) && lines.slice(index, index + 8).some(candidate => candidate.includes('ui_ux_only=true')))
-  assert.ok(qaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'") && !qaJobHeader.includes('head.ref =='), 'all main-targeting PRs trigger required live QA')
-  assert.ok(writeGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'production-write opt-in must exclude this branch')
-  assert.ok(prClassifier?.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'), 'PR event must classify this branch UI/UX-only')
-  assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'post-deploy resolver must identify this exact merged PR')
-  assert.ok(mergedCaseIndex >= 0, 'post-deploy case must preserve UI/UX-only classification')
-  assert.ok(mergedResolver?.includes('.head.ref == "fix/wird-14-learning-insights-source-truth-2026-12-27"'), 'the previous #436 merge must remain UI/UX-only in the exact-SHA resolver')
-  assert.ok(lines.slice(mergedCaseIndex, mergedCaseIndex + 8).some(candidate => candidate.includes('fix/wird-14-learning-insights-source-truth-2026-12-27')), 'the previous #436 merge must remain excluded from production-write mode')
-  assert.ok(!workflow.includes('if [ "$PR_HEAD_REF" = "' + branch + '" ]; then wird17_18_readonly=true; fi'))
-  assert.ok(!workflow.includes('if [ "$merged_pr_head_ref" = "' + branch + '" ]; then wird17_18_readonly=true; fi'))
-  const previewOnly = lines.find(line => line.includes('const previewOnlyBatch ='))
-  const nusukNotRequired = lines.find(line => line.includes('const nusukComparisonNotRequired ='))
-  assert.ok(previewOnly?.includes(branch), 'candidate UI proof must use the explicit preview-only mode')
-  assert.ok(nusukNotRequired?.includes(branch), 'the PR may skip raw Nusuk live comparison without claiming sign-off')
-  const nusukMatrixStart = workflow.indexOf('id: nusuk_theme_matrix')
-  const nusukMatrixEnd = workflow.indexOf('      - name: Upload Nusuk parity diagnostics', nusukMatrixStart)
-  const nusukMatrixCondition = workflow.slice(nusukMatrixStart, nusukMatrixEnd).split('\n').find(line => line.trim().startsWith('if:'))
-  assert.ok(nusukMatrixCondition?.includes(branch), 'authenticated Nusuk theme capture must be skipped for this no-production-auth PR')
-  const visualModeLines = lines.filter(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes('github.event_name == \'pull_request\''))
-  assert.ok(visualModeLines.length > 0 && visualModeLines.every(line => line.includes(branch)), 'visual-only mode must be enabled for this PR branch')
-  const previewFlags = lines.filter(line => ['VITE_ACADEMY_DEMO_MODE:', 'VITE_ACADEMY_DEMO_ACCESS:', 'VITE_ACADEMY_QUICK_ACCESS:'].some(name => line.includes(name)))
-  assert.equal(previewFlags.length, 3, 'all three local preview fixture flags must be explicit')
-  assert.ok(previewFlags.every(line => line.includes("github.event_name == 'pull_request'") && line.includes(branch) && line.includes("&& 'true' || 'false'")), 'local quick-access fixtures are enabled only for this candidate PR preview')
-  const credentialLines = lines.filter(line => line.includes('github.event_name == \'pull_request\'') && line.includes('secrets.LIVE_DEMO_'))
-  assert.ok(credentialLines.length > 0 && credentialLines.every(line => line.includes(branch)), 'all PR demo credentials and write opt-in must be blank for this branch')
-  const sessionStep = lines.findIndex(line => line.includes('id: live_session_id'))
-  assert.ok(sessionStep >= 0 && lines.slice(sessionStep, sessionStep + 3).some(line => line.includes('steps.batch_mode.outputs.ui_ux_only != \'true\'')), 'owner-controlled class/session creation must remain excluded in UI/UX-only mode')
-  const lessonStep = lines.findIndex(line => line.includes('id: live_lesson_assessment'))
-  const mushafStep = lines.findIndex(line => line.includes('id: mushaf_sync'))
-  assert.ok(lines.slice(lessonStep, lessonStep + 4).some(line => line.includes('steps.batch_mode.outputs.ui_ux_only != \'true\'')), 'lesson/assessment session workflow must remain owner-gated')
-  assert.ok(lines.slice(mushafStep, mushafStep + 4).some(line => line.includes('steps.batch_mode.outputs.ui_ux_only != \'true\'')), 'Mushaf session workflow must remain owner-gated')
-})
+  assert.ok(qaJobHeader.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'") && !qaJobHeader.includes('head.ref'), 'all main-targeting PRs trigger required live QA')
 
+  assert.ok(workflow.includes('WIRD_AUTH_READS_APPROVED_BRANCH: ${{ vars.WIRD_AUTH_READS_APPROVED_BRANCH }}'))
+  assert.ok(workflow.includes('WIRD_AUTH_READS_APPROVAL_REFERENCE: ${{ vars.WIRD_AUTH_READS_APPROVAL_REFERENCE }}'))
+  const approvalTokenEnv = lines.find(line => line.includes('WIRD_AUTH_READS_APPROVAL_TOKEN:')) || ''
+  assert.ok(approvalTokenEnv.includes("github.event.pull_request.head.ref == vars.WIRD_AUTH_READS_APPROVED_BRANCH") &&
+    approvalTokenEnv.includes("secrets.WIRD_AUTH_READS_APPROVAL_TOKEN == 'true'") &&
+    approvalTokenEnv.includes("&& 'true' || ''"),
+    'the approval secret itself is withheld from every unapproved PR')
+  assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "$WIRD_AUTH_READS_APPROVED_BRANCH" ]') &&
+    workflow.includes('[ -n "$WIRD_AUTH_READS_APPROVAL_REFERENCE" ]') &&
+    workflow.includes('[ "$WIRD_AUTH_READS_APPROVAL_TOKEN" = "true" ]'),
+    'authenticated QA requires exact owner branch, documented approval reference and owner token')
+
+  const credentialLines = lines.filter(line => /secrets\.LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD)/.test(line))
+  assert.ok(credentialLines.length > 0 && credentialLines.every(line =>
+    line.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") && line.includes("|| ''")),
+    'all LIVE_DEMO role credentials resolve empty unless the owner auth gate is true')
+  const visualModeLines = lines.filter(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes("github.event_name == 'pull_request'"))
+  assert.ok(visualModeLines.length > 0 && visualModeLines.every(line =>
+    line.includes("steps.batch_mode.outputs.live_auth_approved != 'true'")),
+    'unapproved PRs remain visual-preview-only')
+
+  const stepStarts = []
+  for (let i = 0; i < lines.length; i++) if (lines[i].startsWith('      - name:') || lines[i].startsWith('      - uses:')) stepStarts.push(i)
+  const authSteps = stepStarts.map((start, index) => {
+    const end = stepStarts[index + 1] ?? lines.length
+    return lines.slice(start, end)
+  }).filter(block => block.some(line => line.trimStart().startsWith('LIVE_DEMO_') && line.includes(':')))
+    .filter(block => !block[0].includes('Detect the owner-approved UI/UX-only batch'))
+  assert.ok(authSteps.length > 0 && authSteps.every(block => {
+    const condition = block.find(line => line.trim().startsWith('if:')) || ''
+    return condition.trim().startsWith('if: false') || condition.includes("steps.batch_mode.outputs.live_auth_approved == 'true'")
+  }), 'no step carrying LIVE_DEMO_* environment can execute for an unapproved PR')
+
+  const previewLearning = workflow.split('      - name: Audit student learning routes in candidate preview')[1]?.split('      - name:')[0] || ''
+  const previewScroll = workflow.split('      - name: Prove 390px bottom-nav end-scroll clearance in candidate preview')[1]?.split('      - name:')[0] || ''
+  assert.doesNotMatch(previewLearning + previewScroll, /LIVE_DEMO_[A-Z0-9_]+:/,
+    'unauthenticated candidate preview steps carry no LIVE_DEMO environment at all')
+
+  const nusukStart = workflow.indexOf('id: nusuk_theme_matrix')
+  const nusukEnd = workflow.indexOf('      - name: Upload Nusuk parity diagnostics', nusukStart)
+  const nusukStep = workflow.slice(nusukStart, nusukEnd)
+  assert.ok(nusukStep.includes("steps.batch_mode.outputs.live_auth_approved == 'true'"),
+    'authenticated Nusuk capture cannot run without the exact owner approval')
+  const compareStart = workflow.indexOf('      - name: Compare official Nusuk reference assets against live Wird at 390px')
+  const compareEnd = workflow.indexOf('      - name:', compareStart + 10)
+  const compareStep = workflow.slice(compareStart, compareEnd)
+  assert.ok(compareStep.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") &&
+    compareStep.includes("steps.nusuk_theme_matrix.outcome == 'success'"),
+    'official Nusuk comparison is gated behind approved authenticated theme evidence')
+
+  for (const id of ['live_real_class', 'live_session_id', 'live_lesson_assessment', 'mushaf_sync']) {
+    const start = workflow.indexOf('id: ' + id)
+    assert.ok(start >= 0, 'required lifecycle step exists: ' + id)
+    const block = workflow.slice(start, workflow.indexOf('      - name:', start))
+    assert.ok(block.includes("steps.batch_mode.outputs.ui_ux_only != 'true'"),
+      'production lifecycle step stays outside the default read-only UI/UX lane: ' + id)
+  }
+})
 
 test('waiting states never expose forms, links, backend diagnostics, or fabricated sessions', async () => {
   const waiting = readFileSync(new URL('../src/ScheduleWaitingState.tsx', import.meta.url), 'utf8')
@@ -103,23 +126,10 @@ test('waiting states never expose forms, links, backend diagnostics, or fabricat
 })
 
 
-test('the exact regression PR receives required preview QA without demo credentials or session IDs', () => {
-  const branch = 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'
-  const lines = workflow.split('\n')
-  const job = lines.find(line => line.startsWith('    if: github.event_name'))
-  const classifier = lines.find(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'))
-  const previewMode = lines.find(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes(branch))
-  const credentialLines = lines.filter(line => line.includes('LIVE_DEMO_') && line.includes('secrets.') && line.includes('pull_request') && !line.includes('LIVE_DEMO_MUSHAF_SESSION_ID'))
-  assert.ok(job?.includes("github.event.pull_request.base.ref == 'main'") && !job.includes('head.ref'), 'live-production-qa runs for every PR targeting main without a branch allowlist')
-  assert.ok(classifier, 'the PR must remain in the UI/UX-only lane')
-  assert.ok(previewMode, 'visual checks must use the candidate preview fixture')
-  assert.ok(credentialLines.length > 0 && credentialLines.every(line => line.includes("head.ref != '" + branch + "'")), 'no demo credential secret may be passed to this PR')
-  const liveSessionStep = lines.findIndex(line => line.includes('id: live_session_id'))
-  assert.ok(liveSessionStep >= 0 && lines[liveSessionStep + 1]?.includes("steps.batch_mode.outputs.ui_ux_only != 'true'"), 'the authenticated session handoff must not run in the read-only UI/UX lane')
-  assert.ok(!lines.some(line => line.trimStart().startsWith('LIVE_DEMO_MUSHAF_SESSION_ID:')), 'no Mushaf session ID environment variable may be passed to this PR')
-  assert.ok(!lines.some(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]; then wird17_18_readonly=true')), 'owner-authenticated schedule audit must not be enabled without owner sessions')
-  assert.ok(workflow.includes("const previewOnlyBatch = uiUxOnly && process.env.EVENT_NAME === 'pull_request' && [ 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27', 'fix/wird-17-calendar-next-session-recovery-2026-12-27', '" + branch + "' ].includes(process.env.PR_HEAD_REF)"), 'the QA evaluator must accept only the explicit preview-only evidence lane')
-  assert.ok(workflow.includes("process.env.PR_HEAD_REF === '" + branch + "'") || workflow.includes("'" + branch + "'].includes(process.env.PR_HEAD_REF)"), 'Nusuk comparison skip must be explicitly classified as not required')
-  const nusukStep = lines.findIndex(line => line.includes('id: nusuk_theme_matrix'))
-  assert.ok(lines.slice(nusukStep, nusukStep + 3).some(line => line.includes("github.event.pull_request.head.ref == '" + branch + "'")), 'Nusuk live auth must be skipped for this credential-free preview PR')
+test('workflow-only audit PR receives baseline and candidate-preview QA without auth', () => {
+  assert.ok(workflow.includes("github.event.pull_request.head.ref == 'docs/pr-414-442-final-audit-2026-12-28'") ||
+    workflow.includes("'docs/pr-414-442-final-audit-2026-12-28'].includes(process.env.PR_HEAD_REF)"),
+    'the primary audit PR is explicitly recognized by the read-only workflow-only evaluator')
+  assert.ok(workflow.includes("steps.batch_mode.outputs.workflow_only_batch != 'true'"),
+    'workflow-only batches are excluded from authenticated and lifecycle steps')
 })
