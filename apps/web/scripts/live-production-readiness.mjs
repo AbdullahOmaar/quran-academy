@@ -142,23 +142,26 @@ try {
       screenshots.push({ route, viewport: viewport.width, file, metrics, planEvidence });
       if (route === '/login') {
                 const verifyQuickAccessVisibility = process.env.VERIFY_LIVE_QUICK_ACCESS_VISIBILITY === 'true';
+      const observeQuickAccessVisibility = process.env.OBSERVE_LIVE_QUICK_ACCESS_VISIBILITY === 'true';
         let quickLabels = [];
-        if (verifyQuickAccessVisibility) {
-          await page.waitForFunction(() => {
-            const labels = Array.from(document.querySelectorAll('button')).map(button => (button.innerText || '').replace(/\s+/g, ' ').trim());
-            const roles = labels.filter(label => /الأدمن|المعلم|الطالب|admin|teacher|student/i.test(label));
-            return roles.length === 3 &&
-              roles.filter(label => /الأدمن|admin/i.test(label)).length === 1 &&
-              roles.filter(label => /المعلم|teacher/i.test(label)).length === 1 &&
-              roles.filter(label => /الطالب|student/i.test(label)).length === 1;
-          }, null, { timeout: 15000 });
+        if (verifyQuickAccessVisibility || observeQuickAccessVisibility) {
+          if (verifyQuickAccessVisibility) {
+            await page.waitForFunction(() => {
+              const labels = Array.from(document.querySelectorAll('button')).map(button => (button.innerText || '').replace(/\s+/g, ' ').trim());
+              const roles = labels.filter(label => /الأدمن|المعلم|الطالب|admin|teacher|student/i.test(label));
+              return roles.length === 3 &&
+                roles.filter(label => /الأدمن|admin/i.test(label)).length === 1 &&
+                roles.filter(label => /المعلم|teacher/i.test(label)).length === 1 &&
+                roles.filter(label => /الطالب|student/i.test(label)).length === 1;
+            }, null, { timeout: 15000 });
+          }
           quickLabels = await page.getByRole('button').evaluateAll(buttons => buttons
             .map(button => (button.innerText || '').replace(/\s+/g, ' ').trim())
             .filter(label => /الأدمن|المعلم|الطالب|admin|teacher|student/i.test(label)));
         }
         const observedButtons = quickLabels.length;
         if (verifyQuickAccessVisibility && observedButtons !== 3) {
-          throw new Error('Public /login quick-access visibility must show exactly admin, teacher and student buttons without activating any: ' + JSON.stringify({ observedButtons, quickLabels }));
+          throw new Error('Candidate /login quick-access visibility must show exactly admin, teacher and student buttons without activating any: ' + JSON.stringify({ observedButtons, quickLabels }));
         }
         if (verifyQuickAccessVisibility) {
           const authStorage = await page.evaluate(() => ({
@@ -174,7 +177,7 @@ try {
           visible: observedButtons === 3,
           roleButtons: observedButtons,
           roleLabels: quickLabels,
-          mode: verifyQuickAccessVisibility ? 'visibility-only-no-auth-no-clicks' : 'observed-baseline'
+          mode: verifyQuickAccessVisibility ? 'visibility-only-no-auth-no-clicks' : observeQuickAccessVisibility ? 'visibility-observed-no-auth-no-clicks' : 'observed-baseline'
         });
       }
     }
