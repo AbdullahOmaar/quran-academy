@@ -375,3 +375,13 @@ The post-#381 readback carries an aggregate of 20/6/3, but its item-level notes 
 - أضيفت اختبارات محلية لبيانات الوقت المشوهة/غير النصية، والهوية المفقودة، وتكرار المعرف، واختلاف الجلسات، وثبات المدخلات. لا تُنسب لهذه الاختبارات أي حالة طبيعية حية.
 - #18 يظل **PARTIAL** حتى يعيّن المالك طلب تأجيل حقيقيًا غير صفري ويعتمد دليل دورة الحياة المطلوبة؛ لا ترقية للخريطة. الحصيلة ثابتة **20 مثبتة / 7 جزئية / 2 محجوبة**، و`parityStatus=not_signed_off`.
 - لا `LIVE_DEMO_*`، ولا دخول/جلسات/كتابة/حذف إنتاجي أو قرارات تأجيل، ولا تغييرات أسعار أو schema/RLS/secrets أو landing. #200 المؤجل لم يُلمس.
+
+
+## Post-#461 evidence and responsive/OS-223 follow-up — 2026-12-28
+
+- Exact deployed/main baseline: `553cf200b51f833825eb69d3eee6a94fee8b9189`; PR #461 is merged. Deploy run `52373454538`, TypeScript build run `52373454625`, and live QA run `52373505965` are recorded SUCCESS for that head.
+- Live QA artifacts include public Home/Login at 390px and 1440px (`18083580738`), public price freshness (`18082358426`), and deployed bundle parity (`18081969009`). Package values are dynamically admin-managed: 8/$40, 12/$55 (featured), 16/$70. The stale-price negative case suppresses 80/150/240 when the RPC is unavailable and presents a retry state.
+- Role quick-access controls are visibility-only; this evidence does not claim production role authentication. Production writes/deletes remain zero.
+- This follow-up adds 375×812 alongside 390×844 and 1440px to axe and role matrices and runs the Bottom Sheet geometry check at 375px. These are CI acceptance checks, not a claim that the new checks passed before CI runs.
+- Evidence map remains exactly **20 PROVEN / 7 PARTIAL / 2 BLOCKED**. No PARTIAL item is promoted. #14 and #28 require naturally observed backend errors in an approved non-production authenticated environment; no fixture/injection is accepted.
+- Nusuk remains the approved UI/UX reference; no redesign from scratch and `parityStatus=not_signed_off` remains unchanged.
