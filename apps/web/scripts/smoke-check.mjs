@@ -5,7 +5,7 @@ import { readStyleSource } from './style-source.mjs'
 import assert from 'node:assert/strict'
 const liveQaWorkflow=readFileSync('../../.github/workflows/live-production-role-mushaf.yml','utf8')
 const uiUxOnlyBranches=['fix/uiux-admin-chat-empty-release-badge','fix/guard-uiux-pr341-live-qa-read-only','fix/uiux-safe-runtime-fallback-2026-12-27']
-const prTriggerLine=liveQaWorkflow.split('\\n').find(line=>line.startsWith('    if:'));
+const prTriggerLine=liveQaWorkflow.split('\n').find(line=>line.startsWith('    if:'));
 assert.ok(prTriggerLine?.includes("github.event.pull_request.base.ref == 'main'")&&!prTriggerLine.includes('head.ref'),'live QA must run on every PR targeting main without a branch-name allowlist');
 for(const branch of uiUxOnlyBranches)assert.ok(liveQaWorkflow.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]')&&liveQaWorkflow.includes('.head.ref == "'+branch+'"'),'UI/UX-only branch '+branch+' must remain read-only in PR_HEAD_REF batch_mode and workflow_run gates.')
 const viteConfig=readFileSync('vite.config.ts','utf8')
