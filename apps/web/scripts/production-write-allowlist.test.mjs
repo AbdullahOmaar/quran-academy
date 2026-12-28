@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { isProductionWriteAllowed } from './production-write-allowlist.mjs'
+import { readFileSync } from 'node:fs'
+
+const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
 
 const approval = {
   eventName: 'pull_request',
@@ -43,4 +46,9 @@ test('production write allowlist parses comma and newline entries but never pref
   assert.equal(isProductionWriteAllowed({ ...approval, branch: 'fix/second', allowlistedBranches }), true)
   assert.equal(isProductionWriteAllowed({ ...approval, branch: 'fix/sec', allowlistedBranches }), false)
   assert.equal(isProductionWriteAllowed({ ...approval, branch: 'fix/second/child', allowlistedBranches }), false)
+})
+
+test('workflow passes the actual GitHub event to the write gate without push-to-PR remapping', () => {
+  assert.match(workflow, /PRODUCTION_WRITE_EVENT_NAME: \$\{\{ github\.event_name \}\}/)
+  assert.match(workflow, /eventName: process\.env\.PRODUCTION_WRITE_EVENT_NAME/)
 })

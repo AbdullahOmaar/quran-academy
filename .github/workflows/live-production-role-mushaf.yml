@@ -30,12 +30,13 @@ jobs:
           WIRD_AUTH_READS_APPROVAL_TOKEN: ${{ github.event_name == 'pull_request' && vars.WIRD_AUTH_READS_APPROVED_BRANCH != '' && github.event.pull_request.head.ref == vars.WIRD_AUTH_READS_APPROVED_BRANCH && vars.WIRD_AUTH_READS_APPROVAL_REFERENCE != '' && secrets.WIRD_AUTH_READS_APPROVAL_TOKEN == 'true' && 'true' || '' }}
           # Writes require an exact approved branch, a non-empty documented approval reference, and the secret opt-in; unset by default.
           # Positive owner-managed allowlist; unset by default and exact-match only.
+          PRODUCTION_WRITE_EVENT_NAME: ${{ github.event_name }}
           PRODUCTION_WRITE_ALLOWED_BRANCHES: ${{ vars.PRODUCTION_WRITE_ALLOWED_BRANCHES }}
           PRODUCTION_WRITE_APPROVAL_REFERENCE: ${{ vars.PRODUCTION_WRITE_APPROVAL_REFERENCE }}
           PRODUCTION_WRITE_OPT_IN_SECRET: ${{ secrets.PRODUCTION_WRITE_OPT_IN_SECRET }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          production_write_opt_in="$(node --input-type=module -e "import('./apps/web/scripts/production-write-allowlist.mjs').then(({ isProductionWriteAllowed }) => process.stdout.write(isProductionWriteAllowed({ eventName: process.env.EVENT_NAME, branch: process.env.PR_HEAD_REF, allowlistedBranches: process.env.PRODUCTION_WRITE_ALLOWED_BRANCHES, approvalReference: process.env.PRODUCTION_WRITE_APPROVAL_REFERENCE, optInSecret: process.env.PRODUCTION_WRITE_OPT_IN_SECRET }) ? 'true' : 'false'))")"
+          production_write_opt_in="$(node --input-type=module -e "import('./apps/web/scripts/production-write-allowlist.mjs').then(({ isProductionWriteAllowed }) => process.stdout.write(isProductionWriteAllowed({ eventName: process.env.PRODUCTION_WRITE_EVENT_NAME, branch: process.env.PR_HEAD_REF, allowlistedBranches: process.env.PRODUCTION_WRITE_ALLOWED_BRANCHES, approvalReference: process.env.PRODUCTION_WRITE_APPROVAL_REFERENCE, optInSecret: process.env.PRODUCTION_WRITE_OPT_IN_SECRET }) ? 'true' : 'false'))")"
           echo "Production write allowlist decision: $production_write_opt_in"
           # This legacy student readiness branch is explicitly UI-only: github.event.pull_request.head.ref == 'feat/student-lesson-readiness-2026-12-26'.
           # The same policy is enforced below using PR_HEAD_REF; no production-write opt-in is implied.
