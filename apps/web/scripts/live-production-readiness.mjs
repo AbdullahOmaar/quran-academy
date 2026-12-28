@@ -53,6 +53,14 @@ try {
     const page = await context.newPage();
     let trackDemoIsolation = false;
     const demoDataRequests = [];
+    const productionMutations = [];
+    page.on('request', request => {
+      const url = new URL(request.url());
+      if (url.hostname === 'xcgyepborwglivrmyyto.supabase.co' &&
+          !['GET', 'HEAD', 'OPTIONS'].includes(request.method())) {
+        productionMutations.push({ method: request.method(), path: url.pathname });
+      }
+    });
     page.on('request', request => {
       if (!trackDemoIsolation) return;
       const url = new URL(request.url());
@@ -199,6 +207,7 @@ try {
     await context.close();
   }
   if (errors.length) throw new Error('Production home/login runtime errors: ' + JSON.stringify(errors));
+  if (productionMutations.length) throw new Error('Public home/login unexpectedly issued mutating Supabase requests; no sign-in or production writes are permitted: ' + JSON.stringify(productionMutations));
   const summary = {
     status: 'passed',
     origin,
@@ -210,8 +219,9 @@ try {
     quickAccess,
     publicChecks,
     authentication: 'none',
-    productionWrites: 0,
-    productionDeletes: 0,
+    productionWrites: productionMutations.filter(item => ['POST', 'PUT', 'PATCH'].includes(item.method)).length,
+    productionDeletes: productionMutations.filter(item => item.method === 'DELETE').length,
+    supabaseMutations: productionMutations,
     runtimeErrors: errors
   };
   fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
