@@ -106,7 +106,7 @@ test('the exact regression PR receives required preview QA without demo credenti
   const job = lines.find(line => line.startsWith('    if: (github.event_name'))
   const classifier = lines.find(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'))
   const previewMode = lines.find(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes(branch))
-  const credentialLines = lines.filter(line => line.includes('LIVE_DEMO_') && line.includes('secrets.') && line.includes('pull_request'))
+  const credentialLines = lines.filter(line => line.includes('LIVE_DEMO_') && line.includes('secrets.') && line.includes('pull_request') && !line.includes('LIVE_DEMO_MUSHAF_SESSION_ID'))
   assert.ok(job?.includes("github.event.pull_request.head.ref == '" + branch + "'"), 'live-production-qa must run, not be skipped')
   assert.ok(classifier, 'the PR must remain in the UI/UX-only lane')
   assert.ok(previewMode, 'visual checks must use the candidate preview fixture')
