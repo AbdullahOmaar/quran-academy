@@ -256,7 +256,7 @@ test('live production proof runs authenticated evidence against the deployed bas
   assert.ok(liveProofWorkflow.includes('VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co'));
   assert.match(liveProofWorkflow,/id: public_plans_cache[\s\S]*?VITE_SUPABASE_PUBLISHABLE_KEY:/);
   const visualDemoLine=productionReadiness.split('\n').find(line=>line.includes('VISUAL_DEMO_ONLY:'));
-  assert.ok(visualDemoLine?.includes("github.event.pull_request.head.ref == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && visualDemoLine.includes("github.event.pull_request.head.ref == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && visualDemoLine.includes("&& 'true' || 'false'"),'both read-only PR batches must use explicit UI/UX-only visual mode');
+  assert.ok(visualDemoLine?.includes("(github.event.pull_request.head.ref || github.ref_name) == 'fix/wird-14-independent-sources-safe-live-readiness-2026-12-27'") && visualDemoLine.includes("(github.event.pull_request.head.ref || github.ref_name) == 'fix/wird-17-calendar-next-session-recovery-2026-12-27'") && visualDemoLine.includes("(github.event.pull_request.head.ref || github.ref_name) == 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'") && visualDemoLine.includes("&& 'true' || 'false'"),'all credential-free candidate PRs use explicit UI/UX-only visual mode');
   assert.doesNotMatch(productionReadiness,/LIVE_DEMO_ALLOW_PRODUCTION_WRITES:/,'the public readiness step must not opt into production writes');
  assert.doesNotMatch(productionReadiness,/deferred_until_deploy|BLOCKED-OWNER/);
  for(const id of ['public_plans','roles_390','roles_1440','role_screen_matrix','nusuk_theme_matrix','role_bottom_sheet_matrix','live_real_class','live_class_retry','live_lesson_assessment','mushaf_sync'])assert.match(liveProofWorkflow,new RegExp('id: '+id));
@@ -488,7 +488,7 @@ test('WIRD-22 teacher availability proof is authenticated and strictly read-only
  const candidateWird22End=liveProofWorkflow.indexOf('name: Upload WIRD-22 candidate preview evidence',candidateWird22Index);
  const candidateWird22=liveProofWorkflow.slice(candidateWird22Index,candidateWird22End);
  assert.match(candidateWird22,/LIVE_VISUAL_BASE_URL: http:\/\/127\.0\.0\.1:4173/);
- assert.match(candidateWird22,/CF_PAGES_COMMIT_SHA: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/);
+ assert.match(candidateWird22,/CF_PAGES_COMMIT_SHA: \$\{\{ \(github\.event\.pull_request\.head\.sha \|\| github\.sha\) \}\}/);
  assert.match(candidateWird22,/LIVE_DEMO_TEACHER_EMAIL/);
  assert.match(candidateWird22,/teacher-availability-live-readonly\.mjs/);
  assert.ok(!availabilityProof.includes('LIVE_DEMO_ALLOW_PRODUCTION_WRITES'));
