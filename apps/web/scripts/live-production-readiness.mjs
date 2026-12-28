@@ -146,11 +146,15 @@ try {
         if (verifyQuickAccessVisibility) {
           await page.waitForFunction(() => {
             const labels = Array.from(document.querySelectorAll('button')).map(button => (button.innerText || '').replace(/\s+/g, ' ').trim());
-            return labels.filter(label => /دخول سريع كـ الأدمن|دخول سريع كـ المعلم|دخول سريع كـ الطالب|Quick sign in as Admin|Quick sign in as Teacher|Quick sign in as Student/.test(label)).length === 3;
+            const roles = labels.filter(label => /الأدمن|المعلم|الطالب|admin|teacher|student/i.test(label));
+            return roles.length === 3 &&
+              roles.filter(label => /الأدمن|admin/i.test(label)).length === 1 &&
+              roles.filter(label => /المعلم|teacher/i.test(label)).length === 1 &&
+              roles.filter(label => /الطالب|student/i.test(label)).length === 1;
           }, null, { timeout: 15000 });
           quickLabels = await page.getByRole('button').evaluateAll(buttons => buttons
             .map(button => (button.innerText || '').replace(/\s+/g, ' ').trim())
-            .filter(label => /دخول سريع كـ الأدمن|دخول سريع كـ المعلم|دخول سريع كـ الطالب|Quick sign in as Admin|Quick sign in as Teacher|Quick sign in as Student/.test(label)));
+            .filter(label => /الأدمن|المعلم|الطالب|admin|teacher|student/i.test(label)));
         }
         const observedButtons = quickLabels.length;
         if (verifyQuickAccessVisibility && observedButtons !== 3) {
