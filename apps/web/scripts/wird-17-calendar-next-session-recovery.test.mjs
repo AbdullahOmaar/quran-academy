@@ -108,7 +108,7 @@ test('the exact regression PR receives required preview QA without demo credenti
   const classifier = lines.find(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]'))
   const previewMode = lines.find(line => line.includes('VISUAL_DEMO_ONLY:') && line.includes(branch))
   const credentialLines = lines.filter(line => line.includes('LIVE_DEMO_') && line.includes('secrets.') && line.includes('pull_request') && !line.includes('LIVE_DEMO_MUSHAF_SESSION_ID'))
-  assert.ok(job?.includes("github.event.pull_request.head.ref == '" + branch + "'"), 'live-production-qa must run, not be skipped')
+  assert.ok(job?.includes("github.event.pull_request.base.ref == 'main'") && !job.includes('head.ref'), 'live-production-qa runs for every PR targeting main without a branch allowlist')
   assert.ok(classifier, 'the PR must remain in the UI/UX-only lane')
   assert.ok(previewMode, 'visual checks must use the candidate preview fixture')
   assert.ok(credentialLines.length > 0 && credentialLines.every(line => line.includes("head.ref != '" + branch + "'")), 'no demo credential secret may be passed to this PR')
