@@ -395,18 +395,15 @@ test('post-deploy public verification never logs in or injects a demo session', 
   assert.ok(workflow.includes("github.event.pull_request.head.ref == 'docs/wird-414-442-audit-and-map-readback-2026-12-28'") && workflow.includes('const previewOnlyBatch = uiUxOnly'),
     'the audit/evidence PR is classified as preview-only and skips the authenticated Nusuk theme matrix by default');
 
-  const workflowOnlySelector = lines.find(line => line.includes('workflow_only_batch=true')) || '';
-  const securityOnlyBranch = 'test/wird-14-28-auth-gate-negative-2026-12-28';
-  const provenanceBranch = 'fix/wird-14-28-natural-error-provenance-2026-12-28';
-  const finalWorkflowOnlyList = workflow.split('\n').find(line => line.includes("].includes(process.env.PR_HEAD_REF)")) || '';
-  assert.ok(workflowOnlySelector.includes('docs/pr-414-442-final-audit-2026-12-28') &&
-    workflowOnlySelector.includes(securityOnlyBranch) && workflowOnlySelector.includes(provenanceBranch) &&
-    workflowOnlySelector.includes('fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28') &&
-    finalWorkflowOnlyList.includes("'docs/pr-414-442-final-audit-2026-12-28'") &&
-    finalWorkflowOnlyList.includes("'" + securityOnlyBranch + "'") &&
-    finalWorkflowOnlyList.includes("'" + provenanceBranch + "'") &&
-    finalWorkflowOnlyList.includes("'fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28'"),
-    'audit, security-only, evidence-instrumentation and this dedupe/allowlist PR are explicitly workflow-only in both batch selection and final evaluation');
+  const classifierStart = workflow.indexOf('workflow_only_batch=false');
+  const classifierEnd = workflow.indexOf('echo "production_write_opt_in=', classifierStart);
+  const classifierBlock = workflow.slice(classifierStart, classifierEnd);
+  assert.ok(classifierBlock.includes('workflow-only-pr-classifier.mjs') &&
+    workflow.includes('isWorkflowOnlyPr(workflowOnlyContext)') &&
+    workflow.includes('WORKFLOW_ONLY_CONTEXT_B64'),
+    'workflow-only mode is derived from one shared fail-closed PR classifier and exact serialized context');
+  assert.doesNotMatch(classifierBlock, /PR_HEAD_REF/,
+    'workflow-only mode is not selected by a growing branch-name allowlist');
   const nusukAuthStep = workflow.split('      - name: Capture authenticated role/theme screenshots for official Nusuk comparison')[1]?.split('      - name: Upload Nusuk parity diagnostics')[0] || '';
   const nusukCompareStep = workflow.split('      - name: Compare official Nusuk reference assets against live Wird at 390px')[1]?.split('      - name: Upload official Nusuk versus live Wird comparison evidence')[0] || '';
   assert.ok(nusukAuthStep.includes("steps.batch_mode.outputs.live_auth_approved == 'true'") &&
@@ -449,7 +446,7 @@ test('candidate preview evidence labels every route and Bottom Sheet capture wit
 });
 
 
-test('unlisted branches receive no LIVE_DEMO credentials and cannot reach authenticated Nusuk comparison', () => {
+test('unlisted branches receive no LIVE_DEMO credentials and cannot reach authenticated Nusuk comparison', async () => {
   const branch = 'test/wird-14-28-auth-gate-negative-2026-12-28';
   const authBranch = 'fix/owner-approved-live-auth-branch';
   const unknownBranch = 'qa/unlisted-negative-branch';
@@ -492,16 +489,20 @@ test('unlisted branches receive no LIVE_DEMO credentials and cannot reach authen
   assert.doesNotMatch(publicAssetsStep, /LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD)/,
     'public reference-asset capture is separate and receives no role credentials');
 
-  const workflowOnlyBatch = (lines.find(line => line.includes('workflow_only_batch=true')) || '').includes(branch);
-  const nusukComparisonAllowed = authApproved && !workflowOnlyBatch;
-  assert.equal(nusukComparisonAllowed, false, 'unapproved workflow-only branch cannot enter the authenticated comparison path');
-
-  const workflowOnlySelector = lines.find(line => line.includes('workflow_only_batch=true')) || '';
-  assert.ok(workflowOnlySelector.includes(branch), 'this security-only PR is explicitly routed to the minimal read-only workflow lane');
-  const outcomeEvaluatorLine = lines.find(line => line.includes('const workflowOnlyBatch =')) || '';
-  const workflowOnlyArrayLine = lines.find(line => line.includes('].includes(process.env.PR_HEAD_REF)') && line.includes(branch)) || '';
-  assert.ok(outcomeEvaluatorLine && workflowOnlyArrayLine.includes(branch),
-    'the outcome evaluator uses the same exact workflow-only branch classification');
+  const { isWorkflowOnlyPr } = await import('./workflow-only-pr-classifier.mjs');
+  const branchNameAlone = isWorkflowOnlyPr({
+    eventName: 'pull_request',
+    authorLogin: 'AbdullahOmaar',
+    repositoryOwner: 'AbdullahOmaar',
+    authorAssociation: 'OWNER',
+    body: 'No owner marker supplied',
+    changedFiles: ['.github/workflows/live-production-role-mushaf.yml']
+  });
+  assert.equal(branchNameAlone, false, 'a known branch name without the exact owner marker is not workflow-only');
+  const nusukComparisonAllowed = authApproved && branchNameAlone;
+  assert.equal(nusukComparisonAllowed, false, 'unapproved branch cannot enter the authenticated comparison path');
+  assert.ok(workflow.includes('workflow-only-pr-classifier.mjs') && workflow.includes('isWorkflowOnlyPr(workflowOnlyContext)'),
+    'the outcome evaluator delegates to the shared classifier rather than matching this branch name');
   for (const key of ['VITE_ACADEMY_DEMO_MODE:', 'VITE_ACADEMY_DEMO_ACCESS:', 'VITE_ACADEMY_QUICK_ACCESS:']) {
     const fixtureLine = lines.find(line => line.includes(key) && line.includes('github.event.pull_request.head.ref')) || '';
     assert.ok(!fixtureLine.includes(branch), key + ' is not enabled for this branch');
@@ -510,12 +511,16 @@ test('unlisted branches receive no LIVE_DEMO credentials and cannot reach authen
 });
 
 
-test('natural error provenance instrumentation stays in the no-demo workflow-only lane',()=>{
+test('natural error provenance instrumentation stays in the no-demo lane unless owner-marked',async()=>{
  const branch='fix/wird-14-28-natural-error-provenance-2026-12-28'
  const lines=workflow.split('\n')
- const workflowOnlySelector=lines.find(line=>line.includes('workflow_only_batch=true'))||''
- assert.ok(workflowOnlySelector.includes(branch))
- assert.ok(workflowOnlySelector.includes('[ "$PR_HEAD_REF" = "'+branch+'" ]'))
+ const classifierStart=workflow.indexOf('workflow_only_batch=false')
+ const classifierEnd=workflow.indexOf('echo "production_write_opt_in=',classifierStart)
+ const classifierBlock=workflow.slice(classifierStart,classifierEnd)
+ assert.ok(classifierBlock.includes('workflow-only-pr-classifier.mjs'))
+ assert.doesNotMatch(classifierBlock,/PR_HEAD_REF/,'natural-error instrumentation is not workflow-only based on its branch name')
+ const {isWorkflowOnlyPr}=await import('./workflow-only-pr-classifier.mjs')
+ assert.equal(isWorkflowOnlyPr({eventName:'pull_request',authorLogin:'AbdullahOmaar',repositoryOwner:'AbdullahOmaar',authorAssociation:'OWNER',body:'',changedFiles:['.github/workflows/live-production-role-mushaf.yml']}),false,'a branch without the owner marker is denied')
  const authApprovalLine=lines.find(line=>line.includes('[ "$PR_HEAD_REF" = "$WIRD_AUTH_READS_APPROVED_BRANCH" ]'))||''
  assert.ok(authApprovalLine.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'this branch must never receive authenticated LIVE_DEMO credentials even if owner approval variables match')
  const evaluatorStep=workflow.split('      - name: Evaluate independent live evidence outcomes')[1]?.split('      - name:')[0]||''
