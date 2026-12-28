@@ -392,8 +392,8 @@ test('post-deploy public verification never logs in or injects a demo session', 
     'Nusuk authenticated theme comparison is N/A for UI-only PRs without explicit owner auth approval');
   assert.ok(workflow.includes("docs/wird-414-442-audit-and-map-readback-2026-12-28") && workflow.includes('const previewOnlyBatch = uiUxOnly'),
     'the audit/evidence PR is classified as preview-only in the final outcome evaluator');
-  assert.ok(workflow.includes("github.event.pull_request.head.ref != 'docs/wird-414-442-audit-and-map-readback-2026-12-28'"),
-    'the audit/evidence PR must skip the authenticated Nusuk theme matrix');
+  assert.ok(workflow.includes('[ "$PR_HEAD_REF" = "docs/wird-414-442-audit-and-map-readback-2026-12-28" ]') && workflow.includes('const previewOnlyBatch = uiUxOnly'),
+    'the audit/evidence PR is classified as preview-only and skips the authenticated Nusuk theme matrix by default');
 
   const workflowOnlySelector = lines.find(line => line.includes('workflow_only_batch=true')) || '';
   const securityOnlyBranch = 'test/wird-14-28-auth-gate-negative-2026-12-28';
