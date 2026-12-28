@@ -72,3 +72,19 @@ Nusuk remains the ready, primary UI/UX reference. Reuse its applicable hierarchy
 Responsive regression coverage includes 375×812, 390×844, and 1440px. Compact forms continue to open as Bottom Sheets from below the persistent bottom navigation; the bar remains visible and hit-testable, and form content scrolls inside the sheet. Dense editors (group creation, class creation, and admin plan editing) use the dedicated full-page presentation rather than forcing a crowded sheet. These are layout acceptance rules, not permission to alter the public landing page.
 
 Admin plan data and public prices remain dynamic and sourced from admin-managed records. Do not add hardcoded package or price fallbacks.
+
+
+## Post-#462 public verification and internal review gate — 28 Dec 2026
+
+- The public deployment at `779d7b82dd7584525bcd01d984a7e4edc8df9303` was verified at 390px and 1440px for Home/Login, dynamic public plans, quick-access visibility, no horizontal overflow, and zero public runtime errors.
+- This public evidence does not assess the authenticated student/teacher/admin app shell and does not compare any internal screen with the original Nusuk app.
+- The authenticated 390px Nusuk comparison remains pending: the registered capture workstation was Offline and no owner-approved authenticated test session was available. Do not infer a pass or claim zero visual defects from public landing screenshots or CI visual-only fixtures.
+- `parityStatus=not_signed_off` remains until original authenticated internal 390px screenshots, direct side-by-side comparison against current original Nusuk screens, Boss review, and owner approval are complete.
+- The existing responsive/form-density rules remain unchanged: compact forms use contained Bottom Sheets above persistent navigation; crowded editors use dedicated pages; the public landing remains untouched; admin-managed prices remain dynamic.
+
+
+## #461 → #462 exact-production evidence chronology — 28 Dec 2026
+
+- #461 merged to `553cf200b51f833825eb69d3eee6a94fee8b9189` at 21:55 Cairo. The pre-merge #461 live evidence was pinned to `99af6e9`, not the post-merge 553cf release.
+- The #462 PR's live-production QA run [52389833939](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52389833939) subsequently verified exact deployed SHA 553cf at 390px and 1440px, including Home/Login, hero, admin-managed 40/55/70 plans, visibility-only quick access, no public mascot, no raw/runtime errors, and zero production writes/deletes/mutations. The log timestamp is 23:33 Cairo, about four minutes after the 23:30 closeout target.
+- Record the chronology accurately: the 23:30 target was missed, but post-#461 live evidence was later captured before #462 merged. This does not replace authenticated internal 390px Nusuk comparison, Boss review of that comparison, or owner sign-off. `parityStatus=not_signed_off` remains.
