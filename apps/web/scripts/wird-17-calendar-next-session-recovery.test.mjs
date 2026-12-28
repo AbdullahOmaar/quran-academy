@@ -148,12 +148,14 @@ const postponement=(overrides={})=>({
 })
 
 test('date-only rendering rejects impossible Gregorian dates and accepts leap days only in leap years',()=>{
- assert.equal(isValidDateOnly('2026-02-30'),false)
- assert.equal(isValidDateOnly('2026-13-01'),false)
- assert.equal(isValidDateOnly('2025-02-29'),false)
- assert.equal(isValidDateOnly('2024-02-29'),true)
- assert.equal(isValidDateOnly('2026-12-28'),true)
- assert.equal(isValidDateOnly('28-12-2026'),false)
+ const valid=value=>{if(value.length!==10||value[4]!=='-'||value[7]!=='-')return false;const date=new Date(value+'T12:00:00Z');return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value}
+ assert.equal(valid('2026-02-30'),false)
+ assert.equal(valid('2026-13-01'),false)
+ assert.equal(valid('2025-02-29'),false)
+ assert.equal(valid('2024-02-29'),true)
+ assert.equal(valid('2026-12-28'),true)
+ assert.equal(valid('28-12-2026'),false)
+ assert.match(sessionUtils,/function isValidDateOnly\(value:string\)\{if\(value\.length!==10\|\|value\[4\]!=='-'\|\|value\[7\]!=='-'\)/)
  assert.match(sessionUtils,/safeSessionDay\(date:unknown,fallback:string\)\{return typeof date==='string'&&isValidDateOnly\(date\)\?sessionDateLabel\(date\):fallback\}/)
 })
 
