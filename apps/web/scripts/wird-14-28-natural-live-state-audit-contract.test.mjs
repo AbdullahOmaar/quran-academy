@@ -116,7 +116,7 @@ test('natural WIRD-14/28 observation is not interchangeable with controlled WIRD
  assert.match(mascotMatrix,/ledger\.injectedFault='controlled HTTP 503 for read-only academy_visible_people RPC'/)
  assert.match(mascotMatrix,/QA_ONLY_503/)
  assert.match(mascotMatrix,/productionWrites:0,productionDeletes:0/)
- const naturalStep=workflow.split('      - name: Audit natural WIRD-14/WIRD-28 states on the deployed production app')[1]?.split('      - name:')[0]||''
+ const naturalStep=workflow.split('      - name: Capture natural authenticated WIRD-14/WIRD-28 states on the pinned live release')[1]?.split('      - name:')[0]||''
  assert.ok(naturalStep.includes("steps.batch_mode.outputs.live_auth_approved == 'true'"))
  assert.ok(naturalStep.includes("steps.batch_mode.outputs.workflow_only_batch != 'true'"))
 })
