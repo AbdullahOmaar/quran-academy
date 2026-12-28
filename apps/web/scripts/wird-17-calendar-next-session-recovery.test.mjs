@@ -45,6 +45,7 @@ test('the existing lazy waiting state renders a safe title, saved date and time 
 })
 
 test('the exact PR is read-only UI/UX classified for both PR and post-deploy runs', () => {
+  const branch = 'feat/wird-14-17-18-28-local-failure-regression-2026-12-28'
   const lines = workflow.split('\n')
   const trigger = lines.find(line => line.startsWith('    if: (github.event_name'))
   const writeGuard = lines.find(line => line.includes('if [ "$LIVE_DEMO_ALLOW_PRODUCTION_WRITES" = "true" ]'))
