@@ -8,10 +8,14 @@ const verifyStaleCache=process.env.VERIFY_PUBLIC_PLANS_CACHE==='true';
 const out=path.resolve('artifacts/live-public-plans');
 const academyId=process.env.VITE_ACADEMY_ID||'26262452-5822-4fa4-b469-52c9d857b3a5';
 const staleCachedPrices=[80,150,240];
+const staleCachedSarPrices=[25,45,80];
 const staleCachedPlans=[
  {id:'stale-8',name:'باقة الأساس — 8 حصص شهريًا',description:'stale fixture',billingMode:'monthly',price:80,currency:'USD',sessionsIncluded:8,durationDays:30,services:[],features:[],isActive:true,isFeatured:false,sortOrder:1},
  {id:'stale-12',name:'باقة التقدم — 12 حصة شهريًا',description:'stale fixture',billingMode:'monthly',price:150,currency:'USD',sessionsIncluded:12,durationDays:30,services:[],features:[],isActive:true,isFeatured:true,sortOrder:2},
- {id:'stale-16',name:'باقة الإتقان — 16 حصة شهريًا',description:'stale fixture',billingMode:'monthly',price:240,currency:'USD',sessionsIncluded:16,durationDays:30,services:[],features:[],isActive:true,isFeatured:false,sortOrder:3}
+ {id:'stale-16',name:'باقة الإتقان — 16 حصة شهريًا',description:'stale fixture',billingMode:'monthly',price:240,currency:'USD',sessionsIncluded:16,durationDays:30,services:[],features:[],isActive:true,isFeatured:false,sortOrder:3},
+ {id:'stale-sar-4',name:'باقة قديمة — 4 حصص',description:'stale SAR fixture',billingMode:'monthly',price:25,currency:'SAR',sessionsIncluded:4,durationDays:30,services:[],features:[],isActive:true,isFeatured:false,sortOrder:4},
+ {id:'stale-sar-8',name:'باقة قديمة — 8 حصص',description:'stale SAR fixture',billingMode:'monthly',price:45,currency:'SAR',sessionsIncluded:8,durationDays:30,services:[],features:[],isActive:true,isFeatured:false,sortOrder:5},
+ {id:'stale-sar-12',name:'باقة قديمة — 12 حصة',description:'stale SAR fixture',billingMode:'monthly',price:80,currency:'SAR',sessionsIncluded:12,durationDays:30,services:[],features:[],isActive:true,isFeatured:false,sortOrder:6}
 ];
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
@@ -21,8 +25,9 @@ page.setDefaultNavigationTimeout(30000);
 const errors=[];
 const mutations=[];
 const network={requests:[],responses:[],failures:[],consoleErrors:[]};
-const rpcTransport={requests:0,blocked:0,seeded:0};
+const rpcTransport={requests:0,blocked:0,seeded:0,empty:0};
 let blockPublicPlansRpc=false,failFirstPlansRpc=process.env.VERIFY_PUBLIC_PLANS_COLD_RETRY==='true';
+let emptyPublicPlansNext=false,emptyPublicPlansDelivered=false;
 let liveSeed=null,liveSeedDelivered=false;
 page.on('pageerror',error=>errors.push(error.message));
 page.on('console',message=>{if(message.type()==='error')network.consoleErrors.push(message.text());});
@@ -47,6 +52,7 @@ page.on('response',async response=>{
 });
 if(verifyStaleCache){
  await page.addInitScript(({id,plans})=>{
+  localStorage.setItem('ward-language-v1','ar');
   localStorage.setItem('wird:public-plans:v1:'+id,JSON.stringify({savedAt:Date.now(),plans}));
  },{id:academyId,plans:staleCachedPlans});
 }
@@ -62,6 +68,7 @@ async function installLivePlansRoute(){
   if(method==='OPTIONS')return route.continue();
   if(method!=='POST')return route.continue();
   rpcTransport.requests++;
+  if(emptyPublicPlansNext){emptyPublicPlansNext=false;emptyPublicPlansDelivered=true;rpcTransport.empty++;return route.fulfill({status:200,contentType:'application/json',headers:corsHeaders,body:'[]'})}
   if(failFirstPlansRpc){failFirstPlansRpc=false;rpcTransport.blocked++;return route.abort('failed')}
   if(!liveSeed)return route.continue();
   if(!liveSeedDelivered){liveSeedDelivered=true;rpcTransport.seeded++;return route.fulfill({status:liveSeed.status,contentType:'application/json',headers:corsHeaders,body:JSON.stringify(liveSeed.data)})}
@@ -105,7 +112,7 @@ async function waitForUnavailable(){
  const text=(await section.innerText()).replace(/\s+/g,' ').trim();
  const retryVisible=await section.getByRole('button',{name:/إعادة المحاولة|Try again/}).isVisible();
  if(!retryVisible)throw new Error('The designed unavailable state must retain its retry action: '+text);
- if(/(?:80|150|240)\s*USD/.test(text))throw new Error('A stale 80/150/240 USD price leaked into the unavailable state: '+text);
+ if(/(?:\b\d+(?:[.,]\d+)?\s*(?:USD|SAR|ر\.س)|(?:USD|SAR|ر\.س)\s*\d+)/i.test(text))throw new Error('A stale USD/SAR monetary value leaked into the unavailable state: '+text);
  return {state:'temporarily_unavailable',message:text,retryVisible,cards:0,staleCachedPricesNotRendered:true};
 }
 async function primeLivePlans(){
@@ -117,31 +124,48 @@ async function primeLivePlans(){
 async function capture(width,height,file){
  await page.setViewportSize({width,height});
  const repeatedLoads=[];
+ let stablePlanFingerprint=null,heroText='';
  for(let sample=1;sample<=3;sample++){
-  if(verifyStaleCache&&sample>1)blockPublicPlansRpc=true;
+  blockPublicPlansRpc=false;
   await page.goto(origin+'/?plans-proof='+width+'-'+sample,{waitUntil:'domcontentloaded'});
-  let state;
-  if(verifyStaleCache&&blockPublicPlansRpc){
-   const seeded=await page.evaluate(id=>{
-    try{return JSON.parse(localStorage.getItem('wird:public-plans:v1:'+id)||'{}').plans?.map(plan=>plan.price)||[]}catch{return []}
-   },academyId);
-   if(JSON.stringify(seeded)!==JSON.stringify(staleCachedPrices))throw new Error('The browser did not receive the deliberately stale local-only cache fixture: '+JSON.stringify(seeded));
-   state=await waitForUnavailable();
-   repeatedLoads.push({sample,...state,staleCacheSeeded:true,seededStalePrices:seeded,rpcBlocked:rpcTransport.blocked});
-  }else{
-   const cards=await waitForPlans();
-   repeatedLoads.push({sample,state:'live_admin_managed_prices',cards,staleCacheSeeded:verifyStaleCache,rpcBlocked:rpcTransport.blocked});
+  heroText=(await page.locator('.landing-copy h1').innerText()).replace(/\\s+/g,' ').trim();
+  if(heroText!=='رحلتك مع القرآن تبدأ بوِرد')throw new Error('Public Arabic hero changed at '+width+'px/sample '+sample+': '+heroText);
+  const cards=await waitForPlans();
+  const fingerprint=JSON.stringify(cards.map(card=>({name:card.name,price:card.price,details:card.details,featured:card.featured})));
+  if(stablePlanFingerprint!==null&&stablePlanFingerprint!==fingerprint)throw new Error('Repeated admin-managed catalogue loads changed at '+width+'px: '+JSON.stringify({stablePlanFingerprint,fingerprint}));
+  stablePlanFingerprint=fingerprint;
+  let seededUsd=[],seededSar=[];
+  if(verifyStaleCache){
+   const seeded=await page.evaluate(id=>{try{return JSON.parse(localStorage.getItem('wird:public-plans:v1:'+id)||'{}').plans||[]}catch{return []}},academyId);
+   seededUsd=seeded.filter(plan=>plan.currency==='USD').map(plan=>Number(plan.price));
+   seededSar=seeded.filter(plan=>plan.currency==='SAR').map(plan=>Number(plan.price));
+   if(JSON.stringify(seededUsd)!==JSON.stringify(staleCachedPrices)||JSON.stringify(seededSar)!==JSON.stringify(staleCachedSarPrices))throw new Error('The browser did not receive both deliberately stale local-only currency fixtures: '+JSON.stringify({seededUsd,seededSar}));
   }
+  repeatedLoads.push({sample,state:'live_admin_managed_prices',heroText,cards,stablePlanFingerprint,staleLocalStorageSeeded:verifyStaleCache,seededUsd,seededSar,rpcBlocked:rpcTransport.blocked});
  }
  const metrics=await page.evaluate(()=>({
   viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,
   planCards:document.querySelectorAll('.public-plan-card').length,
   unavailable:(document.querySelector('.public-plans-section')?.innerText||'').includes('الباقات قيد التحديث')||(document.querySelector('.public-plans-section')?.innerText||'').includes('Plans are being updated')
  }));
- if(metrics.viewport!==width||metrics.document>width||metrics.body>width)throw new Error('Live public plans geometry failed at '+width+'px: '+JSON.stringify(metrics));
- if(verifyStaleCache&&(metrics.planCards!==0||!metrics.unavailable))throw new Error('Stale price cache was rendered instead of the designed unavailable state: '+JSON.stringify(metrics));
+ if(metrics.viewport!==width||metrics.document>width||metrics.body>width||metrics.planCards!==3||metrics.unavailable)throw new Error('Live public Home/pricing geometry or state failed at '+width+'px: '+JSON.stringify(metrics));
  await page.screenshot({path:path.join(out,file),fullPage:true});
- return {metrics,repeatedLoads,screenshot:file};
+ return {metrics,repeatedLoads,stablePlanFingerprint,heroText,screenshot:file};
+}
+async function captureUnavailable(width,height,kind,file){
+ await page.setViewportSize({width,height});
+ if(kind==='rpc_failure')blockPublicPlansRpc=true;
+ else if(kind==='empty_catalogue')emptyPublicPlansNext=true;
+ else throw new Error('Unknown unavailable proof mode: '+kind);
+ await page.goto(origin+'/?plans-unavailable='+kind+'-'+width,{waitUntil:'domcontentloaded'});
+ const heroText=(await page.locator('.landing-copy h1').innerText()).replace(/\\s+/g,' ').trim();
+ if(heroText!=='رحلتك مع القرآن تبدأ بوِرد')throw new Error('Public Arabic hero changed in '+kind+' state at '+width+'px: '+heroText);
+ const state=await waitForUnavailable();
+ const metrics=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,planCards:document.querySelectorAll('.public-plan-card').length}));
+ if(metrics.viewport!==width||metrics.document>width||metrics.body>width||metrics.planCards!==0)throw new Error('Unavailable public plan state geometry failed at '+width+'px: '+JSON.stringify(metrics));
+ await page.screenshot({path:path.join(out,file),fullPage:true});
+ blockPublicPlansRpc=false;
+ return {kind,heroText,state,metrics,screenshot:file};
 }
 try{
  const versionResponse=await page.request.get(origin+'/version.json');
@@ -150,19 +174,30 @@ try{
  if(expectedSha&&version.sha!==expectedSha)throw new Error('Live /version.json SHA mismatch: expected '+expectedSha+' got '+version.sha);
  const primed=await primeLivePlans();
  await installLivePlansRoute();
+ const mobile375=await capture(375,812,'live-home-plans-375.png');
  const mobile=await capture(390,844,'live-home-plans-390.png');
  const desktop=await capture(1440,900,'live-home-plans-1440.png');
+ const planFingerprints=[mobile375.stablePlanFingerprint,mobile.stablePlanFingerprint,desktop.stablePlanFingerprint];
+ if(new Set(planFingerprints).size!==1)throw new Error('Admin-managed prices differ between 375/390/1440 viewport loads: '+JSON.stringify(planFingerprints));
+ const unavailable=[];
+ if(verifyStaleCache){
+  unavailable.push(await captureUnavailable(375,812,'rpc_failure','live-home-plans-rpc-failure-375.png'));
+  unavailable.push(await captureUnavailable(390,844,'rpc_failure','live-home-plans-rpc-failure-390.png'));
+  unavailable.push(await captureUnavailable(1440,900,'rpc_failure','live-home-plans-rpc-failure-1440.png'));
+  unavailable.push(await captureUnavailable(390,844,'empty_catalogue','live-home-plans-empty-catalogue-390.png'));
+  if(!emptyPublicPlansDelivered||rpcTransport.empty!==1)throw new Error('An empty public catalogue response was not exercised exactly once: '+JSON.stringify(rpcTransport));
+ }
  if(verifyStaleCache){
   const successfulRpcResponses=network.responses.filter(response=>response.status>=200&&response.status<300);
   if(!network.failures.length||!successfulRpcResponses.length||rpcTransport.requests<6||rpcTransport.seeded!==1||!liveSeedDelivered)
    throw new Error('The live Supabase seed was not followed by failed refreshes and the real read-only response replay: '+JSON.stringify({network,rpcTransport,liveSeedStatus:liveSeed.status,liveSeedRows:liveSeed.data.length}));
-  if(rpcTransport.blocked<5)throw new Error('Expected at least five blocked public-plan RPC refreshes: '+JSON.stringify(rpcTransport));
+  if(rpcTransport.blocked<9)throw new Error('Expected at least nine blocked public-plan RPC attempts across three widths: '+JSON.stringify(rpcTransport));
  }
  if(mutations.length)throw new Error('The public plan freshness audit attempted a production mutation: '+JSON.stringify(mutations));
  if(errors.length)throw new Error('Public plan freshness audit had runtime errors: '+JSON.stringify(errors));
  const summary={
-  status:'passed',origin,expectedSha:expectedSha||null,version,mobile,desktop,pageErrors:errors,network,rpcTransport,
-  liveSeed:{...primed},stalePriceCacheFixture:verifyStaleCache?{seededPrices:staleCachedPrices,behavior:'rejected; designed unavailable state shown',localStorageOnly:true}:null,
+  status:'passed',origin,expectedSha:expectedSha||null,version,mobile375,mobile,desktop,unavailable,pageErrors:errors,network,rpcTransport,
+  liveSeed:{...primed},stalePriceCacheFixture:verifyStaleCache?{seededUsdPrices:staleCachedPrices,seededSarPrices:staleCachedSarPrices,behavior:'ignored by public loader; RPC failure/empty catalogue render designed unavailable state',localStorageOnly:true}:null,
   productionWrites:0,productionDeletes:0,productionMutations:mutations
  };
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
@@ -170,7 +205,7 @@ try{
 }catch(error){
  const bodyText=await page.locator('body').innerText().catch(()=> '');
  await page.screenshot({path:path.join(out,'live-plans-failure.png'),fullPage:true}).catch(()=>{});
- fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',origin,expectedSha:expectedSha||null,error:error.message,pageErrors:errors,network,rpcTransport,stalePriceCacheFixture:verifyStaleCache?{seededPrices:staleCachedPrices}:null,productionWrites:0,productionDeletes:0,productionMutations:mutations,bodyText:bodyText.slice(0,6000)},null,2)+'\n');
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status:'failed',origin,expectedSha:expectedSha||null,error:error.message,pageErrors:errors,network,rpcTransport,stalePriceCacheFixture:verifyStaleCache?{seededUsdPrices:staleCachedPrices,seededSarPrices:staleCachedSarPrices}:null,productionWrites:0,productionDeletes:0,productionMutations:mutations,bodyText:bodyText.slice(0,6000)},null,2)+'\n');
  console.error('LIVE ADMIN-MANAGED PRICE FRESHNESS FAIL '+JSON.stringify({error:error.message,network,rpcTransport,mutations,bodyText:bodyText.slice(0,1200)}));
  process.exitCode=1;
 }finally{
