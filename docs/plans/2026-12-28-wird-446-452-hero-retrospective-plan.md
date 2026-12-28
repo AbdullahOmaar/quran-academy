@@ -42,3 +42,16 @@ Close the requested post-#453 live verification and historical evidence classifi
 - #425 historical candidate-build fingerprints differ between builds; production bundle at the #425 merge SHA is not established by the evidence retrieved here.
 - #446's title says owner-cleared, but the record must distinguish the implemented owner-marker mechanism from independent proof that the marker's underlying debt was explicitly approved/cleared.
 - No roadmap promotion is authorized by this audit.
+
+## CI finding and corrective plan — exact-head #454
+
+The first #454 live-production-qa run reached the candidate-only WIRD-14 route audit and failed there; the required check is not counted as PASS. The job record shows this exact step failed: `Audit student learning routes in candidate preview at 390px and 1440px (no live auth)`. The workflow source proves the branch was not in the `workflow_only_batch` list, so the audit ran; the unapproved branch was correctly forced into `VISUAL_DEMO_ONLY=true`, but this documentation-only branch was not added to the candidate preview's local quick-access flags. The audit's preview path then expects the local `.demo-access button` to enter the visual-only role shell. This is a preview-mode classification mismatch, not a live authentication or production issue.
+
+### Corrective plan before workflow/test edits
+
+1. Classify only this exact documentation-only PR branch as `workflow_only_batch=true` in the existing batch-mode list. This is the established path for workflow/evidence-only PRs: keep generic public production readiness and candidate build checks, while not running unrelated candidate role journeys.
+2. Add a focused workflow contract test asserting this exact branch is classified workflow-only, remains UI/UX-only/read-only, and receives no `LIVE_DEMO_*` credentials.
+3. Do not add this branch to demo-role preview flags; do not provide credentials or authentication. Do not skip the required live-production-qa check itself; its workflow-only evaluator must still require exact live readiness, successful candidate build, and public plans read-only proof.
+4. Re-run all five required checks from the new exact head. Diagnose any subsequent failure from its own logs; do not weaken any assertion, required gate, bundle cap, or safety rule.
+
+Files planned for the correction: `.github/workflows/live-production-role-mushaf.yml` and `apps/web/scripts/live-production-role-mushaf-workflow.test.mjs`. No application or landing code is in scope.
