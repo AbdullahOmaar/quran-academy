@@ -72,3 +72,10 @@ Separate backend HTTP failure evidence from browser transport failures so only a
 - The next CI run reached the existing `live-role-audit-contract.test.mjs` suite and failed one assertion checking the workflow-only branch selector using an overly rigid substring spanning the evaluator declaration.
 - Inspection confirmed the workflow has the branch in the exact shell allowlist and in the evaluator array, and the branch is independently excluded from auth credentials and production-write opt-in. The failure was in the test's combined-line assumption, not in the workflow gate.
 - Replaced the brittle substring with separate assertions for the evaluator declaration and the exact array line; no workflow guard, auth gate, write gate, or acceptance condition was weakened. The new commit requires a fresh full CI cycle.
+
+
+## Execution note — second-stage selector test correction
+
+- The first attempted assertion refactor still searched for the evaluator declaration and the `includes(process.env.PR_HEAD_REF)` expression on one line, while the workflow intentionally splits the boolean declaration and allowlist array across adjacent lines.
+- The next CI run reproduced only this assertion failure; all earlier test suites in that run passed. Corrected the contract to assert the declaration line and exact allowlist-array line independently. No CI condition or runtime gate changed.
+- This is the second iteration of the same test assertion repair, now grounded in the actual two-line workflow structure. The new head `fcba53d91507f36ded7523ead2334d15ee918594` requires a full fresh five-check cycle.
