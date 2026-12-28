@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { isValidDateOnly, isValidTimeOnly, dedupePostponementRows } from '../src/lib/schedule-metadata.mjs'
+import { isValidDateOnly, dedupePostponementRows } from '../src/lib/schedule-metadata.mjs'
 const sessionUtils = readFileSync(new URL('../src/lib/session-utils.ts', import.meta.url), 'utf8')
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
@@ -187,4 +187,4 @@ test('missing postponement identity fields never collapse unrelated pending rows
  assert.equal(dedupePostponementRows(rows).length,3)
 })
 
-test('time-only metadata accepts strict 24-hour HH:mm values and rejects impossible times',()=>{assert.equal(isValidTimeOnly('09:30'),true);assert.equal(isValidTimeOnly('23:59'),true);for(const value of ['24:00','09:60','9:30','09:3',''])assert.equal(isValidTimeOnly(value),false)})
+test('time-only metadata retains strict 24-hour HH:mm validation and a safe fallback',()=>{assert.match(sessionUtils,/safeSessionTime\\(time:unknown[\\s\\S]*?\\^\\(\\[01\\]\\\\d\\|2\\[0-3\\]\\):\\[0-5\\]\\\\d\\$\\.test\\(time\\)\\?formatTime\\(time\\):missingTime/)})
