@@ -31,7 +31,7 @@ Scope: product reliability + post-deploy evidence on the existing public landing
 - Post-deploy live public readiness run `52361734067`: SUCCESS on the same exact SHA.
 - Bundle: `/assets/index-Cku53TQb.js`, HTTP 200.
 - CI artifacts include Home/Login captures at 390 and 1440, with three quick-access role buttons visible at both widths. The exact run logged prices 40/55/70, zero runtime errors, zero raw backend errors, zero public mascots, zero Supabase mutations, zero production writes and deletes.
-- Existing quick-access script can click only the three `@ward.demo` local fixture identities, asserts no `authUserId`, and fails if a fixture attempts any Supabase data request. The current workflow has that click mode disabled and captures visibility only.
+- Existing script has an optional local fixture activation path, but this batch explicitly prohibits `demo-access`; the path is not enabled or used. The post-deploy workflow inspects only the three accessible role-button labels at both widths, with no click or session creation. Real role-route screenshots remain owner-blocked.
 
 ### WIRD-14 / WIRD-28 boundary
 - The natural audit `wird-14-28-natural-live-state-audit.mjs` requires existing authenticated student/teacher/admin credentials supplied through `LIVE_DEMO_*`, plus exact deployed SHA/bundle. User explicitly prohibits using `LIVE_DEMO_*` and `demo-access` in this batch.
@@ -54,9 +54,9 @@ Scope: product reliability + post-deploy evidence on the existing public landing
 3. `apps/web/scripts/live-production-readiness.mjs`
    - Record the observed hero phrase, package descriptions/features, and featured marker in the exact-SHA summary.
    - Assert the 45-minute individual-class description and only the 12-session package is featured.
-   - Extend existing isolated quick-access local-fixture screenshots to all three roles at both 390 and 1440. Keep assertions that identities are `@ward.demo`, have no auth user ID, and make no Supabase data requests.
+   - Keep the public run visibility-only: prove all three role buttons appear at both 390 and 1440 without activating any. Do not use the local quick-access/demo activation path; mark authenticated role-route screenshots BLOCKED-OWNER.
 4. `.github/workflows/live-filled-demo-390.yml`
-   - Enable the existing isolated local-fixture quick-access proof for the post-deploy exact-SHA run.
+   - Keep `VERIFY_LIVE_QUICK_ACCESS=false` and `VERIFY_LIVE_QUICK_ACCESS_VISIBILITY=true`; the post-deploy exact-SHA run must not activate a role or create a session.
    - Add the read-only stale-price-cache fallback check.
    - Keep real authenticated production role proof explicitly OWNER-BLOCKED; no real login or production write is attempted.
 5. Focused contracts:
@@ -73,7 +73,7 @@ Scope: product reliability + post-deploy evidence on the existing public landing
 - Post-merge exact-SHA workflow must prove:
   - Arabic Home hero and live prices at 390/1440.
   - Home and `/login` screenshots at 390/1440.
-  - Three isolated local-fixture quick-access role screenshots at both widths, with no Supabase data requests.
+  - Three quick-access role buttons visible at 390/1440; no activation. Authenticated role-route screenshots remain BLOCKED-OWNER until an approved non-production identity environment exists.
   - 45-minute individual class descriptions and featured 12-session plan.
   - stale 80/150/240 local cache is not shown when the RPC fails; designed unavailable state appears.
   - no raw errors, no public mascot, zero production writes/deletes.
@@ -84,5 +84,5 @@ Scope: product reliability + post-deploy evidence on the existing public landing
 ## Explicit exclusions
 
 - No new CI-only PR or standalone gate PR.
-- No use of `LIVE_DEMO_*`, `demo-access`, production authentication, or production writes.
+- No use or activation of `LIVE_DEMO_*`, `demo-access`, or production authentication; no production writes.
 - No controlled/injected backend error counted as natural WIRD-14/28 evidence.
