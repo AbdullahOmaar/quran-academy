@@ -1,5 +1,5 @@
 name: Live public read-only readiness 390/1440
-# Post-deploy checks are public GET/visual verification only; authenticated production flows remain owner-blocked.
+# Post-deploy checks use public read-only routes plus isolated local quick-access fixtures; real authenticated production flows remain owner-blocked.
 on:
   workflow_run:
     workflows: ["Deploy wirdacademy"]
@@ -55,12 +55,33 @@ jobs:
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
           CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
-          VERIFY_LIVE_QUICK_ACCESS: 'false'
+          VERIFY_LIVE_QUICK_ACCESS: 'true'
+          VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'true'
+          VERIFY_LIVE_PUBLIC_PLAN_PRICES: 'true'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: live-public-readiness-390-1440
           path: apps/web/artifacts/live-production-readiness/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Verify stale public price cache is rejected when transient RPC failures occur
+        run: node scripts/live-public-plans-390-1440.mjs
+        working-directory: apps/web
+        env:
+          LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
+          CF_PAGES_COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
+          VERIFY_PUBLIC_PLANS_CACHE: 'true'
+          VERIFY_PUBLIC_PLANS_COLD_RETRY: 'true'
+          VITE_ACADEMY_ID: 26262452-5822-4fa4-b469-52c9d857b3a5
+          VITE_SUPABASE_URL: https://xcgyepborwglivrmyyto.supabase.co
+          VITE_SUPABASE_DB_SCHEMA: quran_academy
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_RZZwHmuEoW2we1JYvx41DQ_05HTlXqX
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-public-price-freshness-390-1440
+          path: apps/web/artifacts/live-public-plans/
           if-no-files-found: warn
           retention-days: 14
       - name: Compare live production bundle with the exact deployed commit
@@ -74,27 +95,37 @@ jobs:
         working-directory: apps/web
         env:
           LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev
-      - name: Record authenticated production evidence as owner-blocked without logging in
+      - name: Record real authenticated production flows as owner-blocked; retain isolated local-fixture proof
         run: |
           mkdir -p apps/web/artifacts/live-filled-demo-390 apps/web/artifacts/live-mushaf-390 apps/web/artifacts/live-postponement-390 apps/web/artifacts/g3-live-desktop-english
           node --input-type=module <<'NODE'
           import fs from 'node:fs'
+          const readiness = JSON.parse(fs.readFileSync('apps/web/artifacts/live-production-readiness/summary.json', 'utf8'))
+          const localRoles = readiness.quickAccess.filter(item => item.status === 'passed' && item.identity === 'local-fixture')
+          const expected = new Set(['390:admin','390:teacher','390:student','1440:admin','1440:teacher','1440:student'])
+          const observed = new Set(localRoles.map(item => String(item.viewport) + ':' + item.role))
+          if (observed.size !== expected.size || [...expected].some(key => !observed.has(key))) {
+            throw new Error('Exact deployed release did not capture all six isolated local quick-access role/viewport combinations: ' + JSON.stringify(localRoles))
+          }
           const proof = {
-            status: 'not_run_owner_policy_no_production_authentication',
+            status: 'local_quick_access_passed_real_auth_owner_blocked',
             origin: 'https://wirdacademy.pages.dev',
+            localQuickAccessRoles: 'PASS — admin/teacher/student @ 390/1440 using unauthenticated @ward.demo fixtures',
+            localFixtureSupabaseDataRequests: 0,
             authenticatedRoleMatrix: 'BLOCKED-OWNER',
             adminBottomSheet: 'BLOCKED-OWNER',
             mushafTwoAccountSync: 'BLOCKED-OWNER',
             postponementLifecycle: 'BLOCKED-OWNER',
             productionWrites: 0,
             productionDeletes: 0,
+            realProductionAuthentication: 'none',
             demoSessionsCreated: 0,
-            note: 'Post-deploy checks are public read-only only. No login, quick-access click, session injection, demo credentials, session IDs, account mutation, or production write was attempted.'
+            note: 'Quick-access screenshots use only unauthenticated local @ward.demo fixture identities and the live script asserts no Supabase data requests. No LIVE_DEMO_* credentials, real production login, session injection, account mutation, or production write was used. The real authenticated role matrix remains owner-blocked.'
           }
           for (const dir of ['live-filled-demo-390', 'live-mushaf-390', 'live-postponement-390', 'g3-live-desktop-english']) {
             fs.writeFileSync('apps/web/artifacts/' + dir + '/summary.json', JSON.stringify({ ...proof, artifact: dir }, null, 2) + '\n')
           }
-          console.log('OWNER BLOCKERS recorded; production authentication and mutation paths were not run.')
+          console.log('Local quick-access fixtures verified; real authenticated production flows remain OWNER-BLOCKED.')
           NODE
       - uses: actions/upload-artifact@v4
         if: always()
