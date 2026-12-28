@@ -80,6 +80,21 @@ test('candidate preview proves public Home/Login, three role buttons and stale-p
   assert.ok(workflow.includes("VITE_ACADEMY_DEMO_ACCESS: 'false'"), 'candidate preview build must keep demo access disabled');
 });
 
+test('workflow-only PRs require post-#464 production stale-cache, RPC-failure and empty-catalogue proof',()=>{
+ const start=workflow.indexOf('id: public_plans_cache');
+ const end=workflow.indexOf('id: roles_390',start);
+ const live=workflow.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.ok(live.includes("LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev"));
+ assert.ok(live.includes("VERIFY_PUBLIC_PLANS_CACHE: 'true'"));
+ assert.ok(live.includes("VERIFY_PUBLIC_PLANS_COLD_RETRY: 'true'"));
+ assert.ok(live.includes("VERIFY_PUBLIC_PLANS_EMPTY_SOURCE: 'true'"));
+ assert.ok(live.includes("CF_PAGES_COMMIT_SHA: \${{ github.event_name == 'pull_request' && (github.event.pull_request.base.sha) || (github.event.workflow_run.head_sha || github.sha) }}"));
+ assert.ok(live.includes("steps.batch_mode.outputs.workflow_only_batch == 'true'"));
+ assert.ok(workflow.includes("process.env.PUBLIC_PLANS_CACHE_OUTCOME === 'success'"));
+ assert.doesNotMatch(workflow,/process\\.env\\.PUBLIC_PLANS_CACHE_OUTCOME === 'skipped'/);
+});
+
 test('WIRD-28 uses the exact bundle from the live readiness summary in both capture paths', () => {
   assert.ok(workflow.includes('artifacts/live-production-readiness/summary.json'))
   assert.ok(workflow.includes('expectedSha'))
@@ -688,9 +703,9 @@ test('every main-targeting PR runs live-production-qa while an unapproved branch
   assert.ok(workflow.includes("EXPECTED_DEPLOYED_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.workflow_run.head_sha || github.sha }}"),
     'PR live-bundle verification must compare against the deployed base SHA, never an empty push/workflow_run fallback');
   assert.ok(workflow.includes("process.env.PRODUCTION_WRITE_OPT_IN === 'false'") &&
-    workflow.includes("process.env.PUBLIC_PLANS_CACHE_OUTCOME === 'skipped'") &&
-    workflow.includes("process.env.UI_UX_CACHE_REQUIRED === 'false'"),
-    'workflow-only QA must prove production writes are locked and cache retry is explicitly out of scope');
+    workflow.includes("process.env.PUBLIC_PLANS_CACHE_OUTCOME === 'success'") &&
+    workflow.includes("VERIFY_PUBLIC_PLANS_EMPTY_SOURCE: 'true'"),
+    'workflow-only QA must prove production writes are locked and live stale-cache/RPC-failure/empty-source checks succeed');
   const credentialLines = workflow.split(String.fromCharCode(10)).filter(line =>
     /LIVE_DEMO_(STUDENT|TEACHER|ADMIN)_(EMAIL|PASSWORD):/.test(line) && line.includes('secrets.'));
   assert.ok(credentialLines.length > 0 && credentialLines.every(line =>
@@ -869,8 +884,7 @@ test('workflow-only lane retains the exact read-only evidence requirements', () 
     "process.env.LIVE_READINESS_OUTCOME === 'success'",
     "process.env.PR_PREVIEW_OUTCOME === 'success'",
     "process.env.PUBLIC_PLANS_OUTCOME === 'success'",
-    "process.env.PUBLIC_PLANS_CACHE_OUTCOME === 'skipped'",
-    "process.env.UI_UX_CACHE_REQUIRED === 'false'",
+    "process.env.PUBLIC_PLANS_CACHE_OUTCOME === 'success'",
     "process.env.WIRD14_28_NATURAL_REQUIRED === 'false'",
     "process.env.WIRD17_18_READINESS_REQUIRED === 'false'"
   ]) assert.ok(workflow.includes(marker), 'workflow-only gate must retain ' + marker);
