@@ -36,7 +36,7 @@ try{
  const assetCache='wird-shell-'+release+'-assets';
  const builtWorkerPath=path.resolve('dist/sw.js');
  const builtWorker=fs.readFileSync(builtWorkerPath,'utf8');
- const currentReleaseLine="const BUILD_RELEASE='"+release+"';";
+ const currentReleaseLine='const BUILD_RELEASE='+JSON.stringify(release)+';';
  assert.ok(builtWorker.includes(currentReleaseLine),'the built service worker bytes must contain the exact same release SHA as index.html');
  const manifestHref=await page.locator('link[rel="manifest"]').getAttribute('href');assert.equal(manifestHref,'/manifest.webmanifest');
  const manifest=await page.evaluate(async href=>await (await fetch(href)).json(),manifestHref);assert.equal(manifest.display,'standalone');assert.ok(manifest.icons.some(icon=>icon.src==='/pwa-icon.svg'));
@@ -48,7 +48,7 @@ try{
  // Simulate a real service-worker upgrade with different script bytes, not a query-only URL change.
  const nextRelease=release==='b'.repeat(40)?'a'.repeat(40):'b'.repeat(40);
  const nextWorkerPath=path.resolve('dist/sw-next.js');generatedWorkerPath=nextWorkerPath;
- const nextWorkerSource=builtWorker.replace(currentReleaseLine,"const BUILD_RELEASE='"+nextRelease+"';");
+ const nextWorkerSource=builtWorker.replace(currentReleaseLine,'const BUILD_RELEASE='+JSON.stringify(nextRelease)+';');
  assert.notEqual(nextWorkerSource,builtWorker,'the simulated next release must change service-worker script bytes');
  fs.writeFileSync(nextWorkerPath,nextWorkerSource);
  const waitForScript=async(scriptPath)=>page.evaluate(async(path)=>{
