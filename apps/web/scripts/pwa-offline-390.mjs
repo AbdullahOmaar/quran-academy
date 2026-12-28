@@ -7,8 +7,13 @@ const out=path.resolve('artifacts/pwa-offline-390');fs.mkdirSync(out,{recursive:
 const browser=await chromium.launch({headless:true});
 try{
  const swSource=fs.readFileSync(new URL('../public/sw.js',import.meta.url),'utf8');
- assert.match(swSource,/wird-shell-v2/,'A new PWA release must invalidate the previous shell and asset caches.');
- assert.match(swSource,/key\.startsWith\('wird-'\)/,'Service worker activation must remove old Wird caches.');
+ const mainSource=fs.readFileSync(new URL('../src/main.tsx',import.meta.url),'utf8');
+ assert.match(swSource,/searchParams\\.get\\('release'\\)/,'the cache namespace must be derived from the exact service-worker release URL');
+ assert.match(swSource,/CACHE_PREFIX='wird-shell-'\\+RELEASE/,'each deployed build must receive an isolated shell/assets cache namespace');
+ assert.match(swSource,/key\\.startsWith\\('wird-'\\)/,'service-worker activation must remove all prior Wird release caches');
+ assert.match(mainSource,/meta\\[name="wird-build-commit"\\]/,'the app must read the build SHA injected into index.html');
+ assert.match(mainSource,/register\\(\\`\\/sw\\.js\\?release=\\$\\{encodeURIComponent\\(release\\)\\}\\`/,'the service worker URL must change with the exact build SHA');
+ assert.match(mainSource,/updateViaCache:'none'/,'service-worker script updates must bypass the browser HTTP cache');
 
  // Simulate the failure mode reported by visitors: the HTML loads but the app JavaScript does not.
  const brokenContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
@@ -24,33 +29,54 @@ try{
  const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});
  const page=await context.newPage();
  await page.goto(origin,{waitUntil:'networkidle'});
+ const release=await page.locator('meta[name="wird-build-commit"]').getAttribute('content');
+ assert.match(release,/^[a-f0-9]{7,40}$/i,'the build must expose its exact commit SHA');
+ const shellCache='wird-shell-'+release+'-shell';
+ const assetCache='wird-shell-'+release+'-assets';
  const manifestHref=await page.locator('link[rel="manifest"]').getAttribute('href');assert.equal(manifestHref,'/manifest.webmanifest');
  const manifest=await page.evaluate(async href=>await (await fetch(href)).json(),manifestHref);assert.equal(manifest.display,'standalone');assert.ok(manifest.icons.some(icon=>icon.src==='/pwa-icon.svg'));
  const icon=await page.request.get(origin+'/pwa-icon.svg');assert.equal(icon.status(),200);
- await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{timeout:10000});
- await page.waitForFunction(async()=>{const keys=await caches.keys();return keys.includes('wird-shell-v2-shell')},{timeout:10000});
- const cacheState=await page.evaluate(async()=>({keys:await caches.keys(),urls:(await caches.open('wird-shell-v2-shell')).keys().then(requests=>requests.map(request=>request.url))}));
- assert.ok(cacheState.keys.includes('wird-shell-v2-shell'));
- assert.ok(!cacheState.keys.includes('wird-shell-v1-shell')&&!cacheState.keys.includes('wird-shell-v1-assets'),'Old PWA caches must be removed after the v2 worker activates.');
+ await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),null,{timeout:10000});
+ await page.waitForFunction(name=>caches.keys().then(keys=>keys.includes(name)),shellCache,{timeout:10000});
+ await page.evaluate(async(names)=>{await (await caches.open(names[0])).put('/previous-shell-marker',new Response('old shell'));await (await caches.open(names[1])).put('/previous-assets-marker',new Response('old assets'))},['wird-shell-previous-release-shell','wird-shell-previous-release-assets']);
+
+ // Register a different exact release to exercise the real activate/cleanup path, then restore this build's release.
+ const nextRelease=release==='b'.repeat(40)?'a'.repeat(40):'b'.repeat(40);
+ const waitForRelease=async(next)=>page.evaluate(async(release)=>{
+  const registration=await navigator.serviceWorker.register('/sw.js?release='+release,{scope:'/',updateViaCache:'none'});
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(new Error('service worker release did not activate: '+release)),15000);
+   const check=()=>{if(registration.active?.scriptURL.includes(release)&&navigator.serviceWorker.controller?.scriptURL.includes(release)){clearTimeout(timer);resolve()}};
+   registration.addEventListener('updatefound',()=>registration.installing?.addEventListener('statechange',check));
+   navigator.serviceWorker.addEventListener('controllerchange',check);
+   check();
+  });
+ },next);
+ await waitForRelease(nextRelease);
+ const upgradedKeys=await page.evaluate(()=>caches.keys());
+ assert.ok(!upgradedKeys.includes('wird-shell-previous-release-shell')&&!upgradedKeys.includes('wird-shell-previous-release-assets'),'new release activation must delete previous shell and asset caches');
+ await waitForRelease(release);
+ await page.waitForFunction(value=>navigator.serviceWorker.controller?.scriptURL.includes(value),release,{timeout:15000});
+ const cacheState=await page.evaluate(async(name)=>({keys:await caches.keys(),urls:(await caches.open(name)).keys().then(requests=>requests.map(request=>request.url))}),shellCache);
+ assert.ok(cacheState.keys.includes(shellCache),'the exact current release shell cache must be active');
+ assert.ok(cacheState.urls.some(url=>url.endsWith('/index.html')));
+ assert.ok(!cacheState.keys.some(key=>key.startsWith('wird-shell-')&&key!==shellCache&&key!==assetCache),'no prior release cache may survive activation');
  const cached=await page.evaluate(async()=>{const result=[];for(const key of await caches.keys()){const cache=await caches.open(key);for(const request of await cache.keys())result.push(request.url)}return result});
- assert.ok(cached.some(url=>url.endsWith('/index.html')));
- assert.ok(cached.every(url=>!/(\/auth\/|\/rest\/|\/storage\/|\/functions\/|\/realtime\/)/.test(url)));
+ assert.ok(cached.every(url=>!/(\\/auth\\/|\\/rest\\/|\\/storage\\/|\\/functions\\/|\\/realtime\\/|\\/graphql\\/)/.test(url)));
  await page.screenshot({path:path.join(out,'online-390.png'),fullPage:true});
  await context.setOffline(true);
- await page.evaluate(async()=>{const cache=await caches.open('wird-shell-v2-shell');await cache.delete('/index.html')});
+ await page.evaluate(async(name)=>{const cache=await caches.open(name);await cache.delete('/index.html')},shellCache);
  const offline=await context.newPage();
  await offline.goto(origin+'/offline-check',{waitUntil:'domcontentloaded'});
  await offline.getByRole('heading',{name:'أنت غير متصل بالإنترنت'}).waitFor({timeout:10000});
  await offline.screenshot({path:path.join(out,'offline-390.png'),fullPage:true});
  await offline.locator('#retry').waitFor({state:'visible'});
- // End the offline browser context completely before asserting recovery. This avoids carrying
- // Chromium's emulated offline state or an in-flight service-worker navigation into the check.
  await context.close();
  const recoveredContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});
  const recovered=await recoveredContext.newPage();
  await recovered.goto(origin+'/',{waitUntil:'domcontentloaded'});
  await recovered.waitForFunction(()=>document.title.includes('وِرد أكاديمي')&&document.querySelector('#root')&&document.querySelector('#root').childElementCount>0,{timeout:15000});
  await recovered.screenshot({path:path.join(out,'restored-390.png'),fullPage:true});
- console.log('PASS: PWA v2 cache invalidation, blank-boot recovery, manifest/icon, cache privacy, offline fallback and online recovery at 390px.');
+ console.log('PASS: exact-release PWA cache rollover, blank-boot recovery, manifest/icon, cache privacy, offline fallback and online recovery at 390px.');
  await recoveredContext.close();
 }finally{await browser.close()}
