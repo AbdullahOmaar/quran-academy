@@ -1,10 +1,10 @@
 export function dedupePostponementRequests(rows) {
- const seen=new Set()
- return rows.slice().sort((a,b)=>{const x=Date.parse(a.createdAt||''),y=Date.parse(b.createdAt||'');return isNaN(x)-isNaN(y)||y-x}).filter(r=>{
+ const ids=new Set(),pending=new Set()
+ return rows.slice().sort((a,b)=>{const x=Date.parse(typeof a.createdAt==='string'?a.createdAt:''),y=Date.parse(typeof b.createdAt==='string'?b.createdAt:'');return (Number.isFinite(y)?y:-Infinity)-(Number.isFinite(x)?x:-Infinity)}).filter(r=>{
   const id=r.id?.trim(),s=r.sessionId?.trim(),u=r.studentId?.trim()||r.student?.trim().toLowerCase()
-  if(id&&seen.has('i'+id))return false
-  if(id)seen.add('i'+id)
-  if(r.status==='pending'&&s&&u){const k='p'+s+':'+u;if(seen.has(k))return false;seen.add(k)}
+  if(id&&ids.has(id))return false
+  if(id)ids.add(id)
+  if(r.status==='pending'&&s&&u){const k=s+':'+u;if(pending.has(k))return false;pending.add(k)}
   return true
  })
 }
