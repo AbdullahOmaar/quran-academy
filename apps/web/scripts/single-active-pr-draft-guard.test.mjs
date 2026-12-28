@@ -101,3 +101,19 @@ test('the post-449 audit branch gets local display-only role access in candidate
   assert.doesNotMatch(preview, /LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/)
   assert.doesNotMatch(preview, /LIVE_DEMO_ALLOW_PRODUCTION_WRITES:/)
 })
+
+
+test('the post-449 audit branch enables only local quick-access demo capture, not live authentication', () => {
+  const liveQa = read('../../../.github/workflows/live-production-role-mushaf.yml')
+  const detectorStart = liveQa.indexOf('name: Detect the owner-approved UI/UX-only batch')
+  const detectorEnd = liveQa.indexOf('name: Wait for exact production commit and bundle, capture home and login', detectorStart)
+  const detector = liveQa.slice(detectorStart, detectorEnd)
+  assert.ok(detector.includes('if [ "$PR_HEAD_REF" = "qa/wird-post449-guard-live-readback-2026-12-28" ]; then wird_quick_access=true; fi'))
+  const quickStart = liveQa.indexOf('name: Capture live production quick-access demo states at 390px')
+  const quickEnd = liveQa.indexOf('name: Capture WIRD-17 live teacher waiting state via quick access', quickStart)
+  const quickSteps = liveQa.slice(quickStart, quickEnd)
+  assert.ok(quickSteps.includes("VISUAL_DEMO_ONLY: 'true'"))
+  assert.ok(quickSteps.includes('http://127.0.0.1:4173'))
+  assert.doesNotMatch(quickSteps, /LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/)
+  assert.doesNotMatch(detector, /WIRD_AUTH_READS_APPROVED_BRANCH.*qa\\/wird-post449-live-readback/)
+})
