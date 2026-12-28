@@ -393,7 +393,7 @@ test('post-deploy public verification never logs in or injects a demo session', 
   assert.ok(workflow.includes('(authProofValid || previewAuthProofValid)'), 'the strict authenticated proof remains intact; the UI-only path requires a separate full visual proof');
   assert.ok(workflow.includes('candidate_preview_ui_proof: previewAuthProofValid'), 'the final evidence summary distinguishes preview proof from authenticated sessions');
   assert.ok(workflow.includes('owner_blocked_candidate_preview_visual_proof_passed'), 'no-production-login policy remains explicit in the outcome');
-  assert.ok(workflow.includes("PR_HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || '' }}"));
+  assert.ok(workflow.includes("PR_HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}"));
   assert.ok(workflow.includes("CANDIDATE_PREVIEW_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || '' }}"));
 
 })
