@@ -42,3 +42,10 @@ test('the public readiness artifact explicitly records no authentication and zer
   assert.ok(script.includes('readOnlyPublicPlansRpcCalls'), 'read-only public plans RPC calls are reported separately from mutations')
   assert.ok(workflow.includes("VERIFY_LIVE_QUICK_ACCESS: 'false'"), 'public quick-access inspection must never activate a role or sign in')
 })
+
+
+test('production Home verifies the approved Arabic hero phrase at both live viewport widths', () => {
+  assert.ok(script.includes('رحلتك مع القرآن تبدأ بوِرد'), 'live Home must assert the exact approved Arabic hero text');
+  assert.ok(script.includes('approvedHeroPhrase'), 'the exact hero phrase must be normalized and checked in the live page');
+  assert.ok(script.includes('Public Home hero did not match the approved Arabic phrase'), 'a mismatch must fail live QA');
+});
