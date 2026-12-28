@@ -2,7 +2,7 @@ import { readLanguage } from '../i18n'
 import { formatTime } from './formatters'
 import { academyLocalDateTimeToUtc } from './timezone'
 export function dedupePostponementRequests<T extends {id:string;sessionId:string;student:string;studentId?:string;status:string}>(rows:T[]):T[]{
- const ids=new Set(),pairs=new Set()
+ const ids=new Set,pairs=new Set
  return rows.filter(r=>{const id=r.id.trim(),session=r.sessionId.trim(),student=r.studentId?.trim()||r.student.trim().toLowerCase(),pair=r.status==='pending'&&session&&student&&session+'\0'+student;return !(id&&ids.has(id)||pair&&pairs.has(pair))&&ids.add(id)&&pairs.add(pair)})
 }
 
