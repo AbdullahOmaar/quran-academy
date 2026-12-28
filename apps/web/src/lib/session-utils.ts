@@ -33,11 +33,10 @@ export function academyTodayKey(timezone?:string){
  try{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=(type:string)=>parts.find(item=>item.type===type)?.value||'';const value=part('year')+'-'+part('month')+'-'+part('day');return /^\d{4}-\d{2}-\d{2}$/.test(value)?value:''}catch{return ''}
 }
 export function dedupePostponementRequests<T extends {id:string;sessionId:string;student:string;studentId?:string;status:string;createdAt:string}>(rows:T[]):T[]{
- const seen=Object.create(null)
+ const seen=new Set<string>()
  return rows.slice().sort((a,b)=>{const x=Date.parse(a.createdAt),y=Date.parse(b.createdAt);return +isNaN(x)-+isNaN(y)||y-x}).filter(r=>{
-  const id=r.id.trim(),s=r.sessionId.trim(),u=r.studentId?.trim()||r.student.trim().toLowerCase(),k=r.status==='pending'&&s&&u&&s+':'+u,i='i'+id,p='p'+k
-  if(id&&seen[i]||k&&seen[p])return false
-  return seen[i]=seen[p]=1
+  const id=r.id.trim(),s=r.sessionId.trim(),u=r.studentId?.trim()||r.student.trim().toLowerCase(),k=r.status==='pending'&&s&&u&&s+':'+u
+  return !(id&&seen.has(id)||k&&seen.has(k))&&(id&&seen.add(id),k&&seen.add(k),true)
  })
 }
 
