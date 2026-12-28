@@ -42,3 +42,9 @@ Status: inspection and plan committed before implementation.
 - Required PR checks must all be terminal SUCCESS on one exact final head: validate, GitGuardian Security Checks, live-production-qa, PR build and push build. SKIPPED/cancelled/pending/absent is not pass.
 - Post exact-head evidence. Keep the PR Draft until Boss independently posts PASS on that exact SHA.
 - No Ready/merge before Boss PASS. After any authorized merge, verify merge SHA, delete branch, verify automatic deployment and exact live read-only proof.
+
+
+## Implementation adjustment after first CI diagnosis
+
+- The first push-build failed at the unchanged WIRD-068 initial JavaScript gzip budget: 210,405 bytes against the existing 210,000-byte cap. The regression came from importing the combined triage module into the initial application bundle, which also pulled its lazy inbox-search implementation forward.
+- Do not raise the budget or weaken its check. Split deduplication into a small dedicated pure module so the teacher inbox ordering/search helper stays lazy-loaded; keep the typed forwarding export and focused tests. Re-run the normal checks on the amended head and inspect the exact logs again if any check remains red.
