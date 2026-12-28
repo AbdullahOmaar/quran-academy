@@ -6,7 +6,7 @@ type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:stri
 type PostponementRequest = {id:string;sessionId:string;student:string;studentId?:string;sessionTitle:string;originalDate:string;originalTime:string;proposedDate:string;proposedTime:string;reason:string;status:'pending'|'approved'|'rejected';reviewNote:string;createdAt:string}
 const uiText=(ar:string,en:string)=>readLanguage()==='en'?en:ar
 function isValidDateOnly(value:string){if(value.length!==10||value[4]!=='-'||value[7]!=='-')return false;const date=new Date(value+'T12:00:00Z');return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value}
-function isValidDateOnly(value:string){if(value.length!==10||value[4]!=='-'||value[7]!=='-')return false;const date=new Date(value+'T12:00:00Z');return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value}
+
 function sessionDateLabel(date:string){return new Date(date+'T12:00:00Z').toLocaleDateString(readLanguage()==='en'?'en-US':'ar-EG',{day:'numeric',month:'long',timeZone:'UTC'})}
 
 export const weekDays=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];

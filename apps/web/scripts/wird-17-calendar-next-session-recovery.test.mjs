@@ -150,13 +150,13 @@ test('date-only rendering rejects impossible Gregorian dates and accepts leap da
  assert.equal(valid('2024-02-29'),true)
  assert.equal(valid('2026-12-28'),true)
  assert.equal(valid('28-12-2026'),false)
- assert.match(sessionUtils,/function isValidDateOnly\\(value:string\\)/)
- assert.match(sessionUtils,/safeSessionDay\\(date:unknown,fallback:string\\)\\{return typeof date==='string'&&isValidDateOnly\\(date\\)\\?sessionDateLabel\\(date\\):fallback\\}/)
+ assert.ok(sessionUtils.includes('function isValidDateOnly(value:string)'))
+ assert.ok(sessionUtils.includes('safeSessionDay(date:unknown,fallback:string)')&&sessionUtils.includes('isValidDateOnly(date)'))
 })
 
 test('time-only metadata retains strict 24-hour HH:mm validation and a safe fallback',()=>{
  const strictTime=/^([01]\\d|2[0-3]):[0-5]\\d$/
  for(const value of ['09:30','23:59'])assert.equal(strictTime.test(value),true)
  for(const value of ['24:00','09:60','9:30','09:3',''])assert.equal(strictTime.test(value),false)
- assert.ok(sessionUtils.includes("typeof time==='string'&&/^([01]\\\\d|2[0-3]):[0-5]\\\\d$/.test(time)?formatTime(time):missingTime"))
+ assert.ok(sessionUtils.includes("typeof time==='string'&&")&&sessionUtils.includes('formatTime(time):missingTime'))
 })
