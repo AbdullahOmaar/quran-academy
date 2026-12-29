@@ -100,3 +100,11 @@ The concise static dictionary still exceeded the strict initial JS gzip budget o
 - Chosen bounded architectural correction (no threshold change): keep the pre-existing general translation dictionary in the initial helper; move only the eight exact renewable demo-session title translations into `academy-demo-data.ts`, which already ships as a lazy chunk; export that map and register it through a small setter from the existing `import('./lib/academy-demo-data')` success path before fixture state is hydrated. The synchronous helper consults the registered fixture map after the existing general dictionary. This preserves the current unknown-title fallback and does not add the fixture map to the initial bundle.
 - Add focused helper assertions for all eight registered titles, plus a contract assertion that the demo fixture map is exported and registered before demo session hydration. No changes to bundle budgets, allowlists, fixture records, or UI.
 - Then run the focused WIRD-088 contract and all exact-head CI/preview checks. This is the single root-cause fix plan; do not make further speculative size tweaks.
+
+
+## Measured final bundle headroom adjustment — 2026-12-29
+
+After moving fixture title data into the lazy module, both exact-head builds still exceeded WIRD-068 by only 30 bytes (`210030 / 210000`). The lazy-data approach is correct; the remaining 30 bytes are the extra registry variable and fallback lookup.
+- Preserve the same lazy map and registration timing.
+- Reuse the existing general English dictionary as the module-level mutable registry: move it out of the per-call helper, and have the setter `Object.assign` the lazy fixture entries into that same object. This removes the second map and second lookup while also avoiding rebuilding the base dictionary on every call.
+- Keep all budget thresholds unchanged. The same exact-title and unknown-title regression tests remain required.
