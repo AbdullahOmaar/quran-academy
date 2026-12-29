@@ -933,7 +933,7 @@ test('post-#468 public evidence batch is read-only and never enables authenticat
   const branch = 'qa/post468-live-wird17-safe-evidence-2026-12-29';
   const lines = workflow.split(String.fromCharCode(10));
   const authGate = lines.find(line => line.includes('live_auth_approved=false'));
-  const authCondition = lines.find(line => line.includes('WIRD_AUTH_READS_APPROVED_BRANCH') && line.includes('PR_HEAD_REF') && line.includes('live_auth_approved=true'));
+  const authCondition = lines.find(line => line.includes('WIRD_AUTH_READS_APPROVED_BRANCH') && line.includes('PR_HEAD_REF') && line.includes('WIRD_AUTH_READS_APPROVAL_TOKEN'));
   const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
   const mergedUiuxCase = lines.find(line => line.includes('case "$merged_pr_head_ref" in') || line.includes('case "$merged_pr_head_ref"'));
   assert.ok(authGate, 'owner auth gate remains explicit and default-deny');
