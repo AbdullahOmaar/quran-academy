@@ -950,7 +950,7 @@ test('post-#468 public evidence batch is read-only and never enables authenticat
 
 test('post-#469 WIRD-14 retry continuity PR remains UI/UX-only and never opts into authenticated lifecycle evidence', () => {
   const branch = 'fix/wird-14-retry-last-known-learning-2026-12-29';
-  const lines = workflow.split('\\n');
+  const lines = workflow.split(String.fromCharCode(10));
   const authGuard = lines.find(line => line.includes('live_auth_approved=true'));
   const mergedClassifier = lines.find(line => line.includes('merged_uiux_review_pr='));
   const mergedUiUxCase = lines.find(line => line.includes('case "$merged_pr_head_ref" in') && line.includes(branch));
