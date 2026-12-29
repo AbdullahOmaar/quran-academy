@@ -105,10 +105,11 @@ jobs:
           wird28_postdeploy=false
           wird14_28_natural=false
           wird17_18_readonly=false
+          # WIRD-14 origin-provenance batch: owner-marked workflow-only read-only QA; never enable authenticated role credentials for this branch.
           # Fail closed: a PR gets authenticated read-only credentials only when owner settings
           # name this exact head branch, record an approval reference, and enable the approval secret.
           live_auth_approved=false
-          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$WIRD_AUTH_READS_APPROVED_BRANCH" ] && [ "$PR_HEAD_REF" = "$WIRD_AUTH_READS_APPROVED_BRANCH" ] && [ "$PR_HEAD_REF" != "feat/wird-17-18-schedule-readiness-2026-12-26" ] && [ "$PR_HEAD_REF" != "qa/post468-live-wird17-safe-evidence-2026-12-29" ] && [ "$PR_HEAD_REF" != "fix/wird-14-retry-last-known-learning-2026-12-29" ] && [ "$PR_HEAD_REF" != "fix/wird-14-28-natural-error-provenance-2026-12-28" ] && [ "$PR_HEAD_REF" != "fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28" ] && [ -n "$WIRD_AUTH_READS_APPROVAL_REFERENCE" ] && [ "$WIRD_AUTH_READS_APPROVAL_TOKEN" = "true" ]; then
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$WIRD_AUTH_READS_APPROVED_BRANCH" ] && [ "$PR_HEAD_REF" = "$WIRD_AUTH_READS_APPROVED_BRANCH" ] && [ "$PR_HEAD_REF" != "feat/wird-17-18-schedule-readiness-2026-12-26" ] && [ "$PR_HEAD_REF" != "qa/post468-live-wird17-safe-evidence-2026-12-29" ] && [ "$PR_HEAD_REF" != "fix/wird-14-retry-last-known-learning-2026-12-29" ] && [ "$PR_HEAD_REF" != "fix/wird-14-28-natural-error-provenance-2026-12-28" ] && [ "$PR_HEAD_REF" != "fix/wird-14-natural-origin-boundary-2026-12-29" ] && [ "$PR_HEAD_REF" != "fix/wird-18-single-source-dedupe-write-allowlist-2026-12-28" ] && [ -n "$WIRD_AUTH_READS_APPROVAL_REFERENCE" ] && [ "$WIRD_AUTH_READS_APPROVAL_TOKEN" = "true" ]; then
             live_auth_approved=true
           fi
           if [ "$production_write_opt_in" = "true" ]; then
