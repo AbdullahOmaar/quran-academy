@@ -5,7 +5,7 @@ import test from 'node:test';
 const source=readFileSync(new URL('../src/lib/session-utils.ts',import.meta.url),'utf8');
 
 test('persisted session start and end use the strict explicit-zone instant parser',()=>{
-  assert.match(source,/import \{ parseStrictPersistedInstant \} from '\.\/strict-persisted-instant\.mjs'/);
+  assert.match(source,/import \{ academyLocalDateTimeToUtc, parseStrictPersistedInstant \} from '\.\/timezone'/);
   assert.match(source,/const persisted=parseStrictPersistedInstant\(session\.startsAt\);return persisted!==null\?persisted:academyDateTimeEpoch\(session\.date,session\.time,session\.academyTimezone\)/);
   assert.match(source,/const persisted=parseStrictPersistedInstant\(session\.endsAt\);if\(persisted!==null\)return persisted;const start=sessionStartEpoch\(session\)/);
   assert.doesNotMatch(source,/Date\.parse\(session\.(?:startsAt|endsAt)/);
