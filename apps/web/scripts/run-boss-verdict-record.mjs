@@ -5,6 +5,8 @@ const repository = process.env.GITHUB_REPOSITORY;
 const prNumber = Number(process.env.PR_NUMBER);
 const apiBase = "https://api.github.com";
 const checkName = "Boss verdict record";
+const mode = process.env.MODE || "evaluate";
+if (!["evaluate", "gate"].includes(mode)) throw new Error(`Unsupported MODE: ${mode}`);
 
 if (!token || !repository || !Number.isInteger(prNumber) || prNumber <= 0) {
   throw new Error("GITHUB_TOKEN, GITHUB_REPOSITORY and a valid PR_NUMBER are required.");
@@ -50,67 +52,69 @@ for (let page = 1; page <= 100; page += 1) {
 
 const owner = repository.split("/")[0];
 const verdict = evaluateBossVerdict({ comments, owner, prNumber, headSha });
-const externalId = `wird-boss-verdict:pr:${prNumber}:sha:${headSha}`;
-const conclusion = verdict.passed ? "success" : "failure";
-const summary = [
-  verdict.summary,
-  "",
-  `PR: #${prNumber}`,
-  `Current head: ${headSha}`,
-  `Eligible author: ${owner} with author_association=OWNER`,
-  verdict.commentUrl ? `Verdict comment: ${verdict.commentUrl}` : "Verdict comment: none",
-  "",
-  "This check binds a written owner verdict to the current head. It does not establish reviewer independence.",
-].join("\n");
+if (mode === "gate") {
+  const externalId = `wird-boss-verdict:pr:${prNumber}:sha:${headSha}`;
+  const conclusion = verdict.passed ? "success" : "failure";
+  const summary = [
+    verdict.summary,
+    "",
+    `PR: #${prNumber}`,
+    `Current head: ${headSha}`,
+    `Eligible author: ${owner} with author_association=OWNER`,
+    verdict.commentUrl ? `Verdict comment: ${verdict.commentUrl}` : "Verdict comment: none",
+    "",
+    "This check binds a written owner verdict to the current head. It does not establish reviewer independence.",
+  ].join("\\n");
+  const output = {
+    title: verdict.passed ? "Exact-head Boss PASS recorded" : `Boss PASS required (${verdict.reason})`,
+    summary,
+  };
+  const checkList = await api(`/repos/${repository}/commits/${headSha}/check-runs?check_name=${encodeURIComponent(checkName)}&per_page=100`);
+  const existing = (checkList.check_runs || []).find((run) => run.external_id === externalId);
+  if (existing) {
+    await api(`/repos/${repository}/check-runs/${existing.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        name: checkName,
+        status: "completed",
+        conclusion,
+        completed_at: new Date().toISOString(),
+        details_url: pr.html_url,
+        output,
+      }),
+    });
+    console.log(`Updated check run ${existing.id} for ${headSha}: ${conclusion}`);
+  } else {
+    const created = await api(`/repos/${repository}/check-runs`, {
+      method: "POST",
+      body: JSON.stringify({
+        name: checkName,
+        head_sha: headSha,
+        external_id: externalId,
+        status: "completed",
+        conclusion,
+        completed_at: new Date().toISOString(),
+        details_url: pr.html_url,
+        output,
+      }),
+    });
+    console.log(`Created check run ${created.id} for ${headSha}: ${conclusion}`);
+  }
 
-const output = {
-  title: verdict.passed ? "Exact-head Boss PASS recorded" : `Boss PASS required (${verdict.reason})`,
-  summary,
-};
-const checkList = await api(`/repos/${repository}/commits/${headSha}/check-runs?check_name=${encodeURIComponent(checkName)}&per_page=100`);
-const existing = (checkList.check_runs || []).find((run) => run.external_id === externalId);
-if (existing) {
-  await api(`/repos/${repository}/check-runs/${existing.id}`, {
-    method: "PATCH",
-    body: JSON.stringify({
-      name: checkName,
-      status: "completed",
-      conclusion,
-      completed_at: new Date().toISOString(),
-      details_url: pr.html_url,
-      output,
-    }),
-  });
-  console.log(`Updated check run ${existing.id} for ${headSha}: ${conclusion}`);
+  if (!verdict.passed && pr.draft === false) {
+    const mutation = `mutation($pullRequestId: ID!) {
+      convertPullRequestToDraft(input: {pullRequestId: $pullRequestId}) {
+        pullRequest { isDraft }
+      }
+    }`;
+    await api("/graphql", {
+      method: "POST",
+      body: JSON.stringify({ query: mutation, variables: { pullRequestId: pr.node_id } }),
+    });
+    console.log(`PR #${prNumber} returned to Draft because no exact-head PASS exists.`);
+  }
 } else {
-  const created = await api(`/repos/${repository}/check-runs`, {
-    method: "POST",
-    body: JSON.stringify({
-      name: checkName,
-      head_sha: headSha,
-      external_id: externalId,
-      status: "completed",
-      conclusion,
-      completed_at: new Date().toISOString(),
-      details_url: pr.html_url,
-      output,
-    }),
-  });
-  console.log(`Created check run ${created.id} for ${headSha}: ${conclusion}`);
+  console.log("Read-only bootstrap mode: no check-run or PR-state mutation attempted.");
 }
-
-if (!verdict.passed && pr.draft === false) {
-  const mutation = `mutation($pullRequestId: ID!) {
-    convertPullRequestToDraft(input: {pullRequestId: $pullRequestId}) {
-      pullRequest { isDraft }
-    }
-  }`;
-  await api("/graphql", {
-    method: "POST",
-    body: JSON.stringify({ query: mutation, variables: { pullRequestId: pr.node_id } }),
-  });
-  console.log(`PR #${prNumber} returned to Draft because no exact-head PASS exists.`);
-}
-
 console.log(JSON.stringify({ prNumber, headSha, passed: verdict.passed, reason: verdict.reason, checkName }));
 if (!verdict.passed) process.exitCode = 1;

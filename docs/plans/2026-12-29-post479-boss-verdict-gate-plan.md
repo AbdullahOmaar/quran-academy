@@ -54,12 +54,12 @@ No application, UI, pricing, landing-page, Supabase, migration, schema, RLS, dep
 
 ## CI behavior and retry / no-deadlock design
 
-- `pull_request` opened/synchronize/reopened/ready_for_review events and `issue_comment` created/edited events all enter the same per-PR concurrency group with cancellation disabled.
-- Every run fetches the current PR metadata and paginates current issue comments. The check run is created/updated on the current full head SHA using a stable per-PR external ID; old check runs remain attached to old SHAs and cannot satisfy the new head.
-- The issue-comment event is the automatic wake-up after Boss posts or edits the verdict marker; it does not wait for another push. The latest owner comment is always evaluated, so editing away the marker invalidates the prior decision. A synchronize event independently re-evaluates after every new push.
+- `pull_request` events run a read-only bootstrap evaluator from the PR head. Once this workflow is on the default branch, `pull_request_target` events run the trusted-base evaluator and publish the authoritative check. `issue_comment` created/edited and manual dispatch re-evaluate from trusted main.
+- Every evaluator fetches current PR metadata and paginates current issue comments. The trusted workflow creates/updates the check run on the current full head SHA using a stable per-PR external ID; old check runs remain attached to old SHAs and cannot satisfy the new head. The PR-local bootstrap job has read-only permissions and does not create or mutate checks.
+- The issue-comment event is the automatic wake-up after Boss posts or edits the verdict marker; it does not wait for another push. The latest owner comment is always evaluated, so editing away the marker invalidates the prior decision. A synchronize event independently re-evaluates after every new push. Because GitHub only runs `issue_comment` workflows from the default branch, this first PR has a bootstrap limitation: after its verdict is posted, manually use **Re-run jobs** on its failed read-only bootstrap workflow. After this workflow merges, comment-triggered refresh is automatic for subsequent PRs.
 - `workflow_dispatch` with a PR number is the manual recovery path if GitHub Actions has a transient failure. Re-running the failed workflow run is also safe because evaluation is idempotent and updates the same check run for that PR/SHA.
 - Invalid/missing verdicts produce a failing `Boss verdict record` check. If the PR is Ready, the workflow converts it back to Draft. A valid verdict only makes the check green; it never marks the PR Ready.
-- The workflow checks out trusted `main` code only and does not execute PR-controlled scripts. No secrets are added to source; the ephemeral GitHub token is provided by Actions with scoped permissions.
+- The privileged `pull_request_target` and `issue_comment` jobs check out trusted `main` only and do not execute PR-controlled scripts. The PR-local bootstrap job executes PR code only with read-only token permissions. No secrets are added to source; the ephemeral GitHub token is scoped per job.
 
 ## Validation and acceptance
 

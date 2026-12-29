@@ -50,16 +50,17 @@ A Boss decision must be a top-level PR conversation comment containing exactly o
 Workflow: `.github/workflows/boss-verdict-record.yml`
 
 Triggers:
-- PR opened, synchronize, reopened, and ready-for-review.
-- PR conversation comment created or edited.
+- `pull_request` opened/synchronize/reopened/ready-for-review: read-only bootstrap check on PR head.
+- `pull_request_target` opened/synchronize/reopened/ready-for-review: trusted-base check-run and Draft guard (active once workflow is on default branch).
+- PR conversation comment created or edited: trusted-base re-evaluation and check-run refresh (active once workflow is on default branch).
 - Manual `workflow_dispatch` with `pr_number`.
 
 Behavior:
 - All events for one PR share a non-cancelling concurrency group.
-- Each run checks out trusted `main` only; it never executes PR-controlled scripts.
+- Privileged jobs check out trusted `main` only and never execute PR-controlled scripts. The PR-local bootstrap job uses PR-head code only with read-only permissions.
 - It fetches current PR metadata and paginated issue comments, evaluates the latest owner comment, then creates or updates the `Boss verdict record` check run on the exact current SHA.
 - Missing or mismatched PASS produces a failing check. If the PR is Ready, the workflow converts it back to Draft. A valid PASS only makes the check green; it never marks the PR Ready.
-- Posting/editing the Boss verdict triggers `issue_comment` automatically, so no new push is needed to wake the gate. A new push triggers `synchronize` and re-evaluates the new head.
+- After this workflow is merged to the default branch, posting/editing the Boss verdict triggers `issue_comment` automatically, so no new push is needed to wake the gate. A new push triggers `synchronize` and re-evaluates the new head. Bootstrap exception for PR #480 itself: GitHub does not trigger `issue_comment` workflows until the workflow exists on the default branch, so after the Boss comment on #480 the owner must use **Re-run jobs** on the failed `Boss verdict record (bootstrap)` run; that rerun reads the latest comments and current PR head.
 - If a GitHub Actions run fails transiently, use the run's **Re-run jobs** action or dispatch `Boss verdict record` manually with the PR number. Re-evaluation is idempotent: it updates the same check run for that PR/SHA instead of creating an unbounded series of duplicates.
 
 ## 5. Test results
@@ -85,7 +86,7 @@ Additional passing tests:
 - Later ordinary owner comment without marker invalidates an earlier PASS.
 - Edited latest owner comment is ordered by `updated_at`.
 
-Node syntax checks passed for evaluator, runner and test files. The workflow YAML parsed locally; the authoritative GitHub Actions workflow validation and execution remain the PR checks, not this local parser.
+Node syntax checks passed for evaluator, runner and test files. The first PR run exposed a bootstrap checkout defect: it checked out main, where the new test script did not yet exist. The log was inspected; the workflow was redesigned into a read-only PR-head bootstrap job and trusted-main privileged jobs (`pull_request_target` / `issue_comment`). The corrected exact-head run is the acceptance evidence. The workflow YAML parsed locally; GitHub Actions validation remains authoritative.
 
 ## 6. Independence and settings limits
 
