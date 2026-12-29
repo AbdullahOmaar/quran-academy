@@ -29,12 +29,23 @@ test('a same-path response from a foreign origin is not backend evidence', () =>
   assert.deepEqual(evidence.transportFailures, [])
 })
 
-test('missing, malformed, or non-HTTP trusted origins fail closed', () => {
+test('missing, malformed, non-HTTPS, and non-origin trust configuration fail closed', () => {
   const responses = [{ origin: supabaseOrigin, method: 'GET', path: '/rest/v1/learning_plans', status: 503 }]
   for (const invalidOrigin of ['', 'not a url', 'file:///tmp/project']) {
     const evidence = classifyNaturalBackendErrorEvidence(responses, [], [rpc], invalidOrigin)
     assert.equal(evidence.hasBackendFailure, false)
     assert.deepEqual(evidence.backendErrorResponses, [])
+  }
+  for (const insecureOrigin of ['http://project.supabase.co', 'http://127.0.0.1:54321', 'http://localhost:54321']) {
+    const insecureEvidence = classifyNaturalBackendErrorEvidence([
+      { origin: insecureOrigin, method: 'GET', path: '/rest/v1/learning_plans', status: 503 },
+    ], [], [rpc], insecureOrigin)
+    assert.equal(insecureEvidence.hasBackendFailure, false)
+    assert.deepEqual(insecureEvidence.backendErrorResponses, [])
+  }
+  for (const nonOrigin of ['https://project.supabase.co/rest/v1', 'https://project.supabase.co?debug=1', 'https://user:pass@project.supabase.co']) {
+    const nonOriginEvidence = classifyNaturalBackendErrorEvidence(responses, [], [rpc], nonOrigin)
+    assert.equal(nonOriginEvidence.hasBackendFailure, false)
   }
   const missingOrigin = classifyNaturalBackendErrorEvidence([
     { method: 'GET', path: '/rest/v1/learning_plans', status: 503 },
