@@ -450,3 +450,14 @@ The post-#381 readback carries an aggregate of 20/6/3, but its item-level notes 
 - لم يُنشأ أو يُعدّل أو يُحذف طلب تأجيل؛ لا مصادقة، لا LIVE_DEMO، لا كتابة إنتاج، لا Supabase mutation، لا schema/RLS/migration/secrets أو cleanup.
 - نُسك يظل `not_signed_off`، واللاندنج والباقات وBottom Sheets دون تغيير. #200 مؤجل ولم يُلمس.
 - التالي للتحضير فقط: WIRD-17 ينتظر جلسة حقيقية معيّنة من المالك؛ لا إنشاء جلسة بديلة.
+
+
+
+## متابعة ما بعد #491 — تحقق حي وتقدم WIRD-14 (2026-12-29، PR #492)
+
+- #491 squash-merged إلى main `8648c502f50f4aaabd9d6f66ae2cbc4e85ad69aa`. PR #200 المؤجل هو الوحيد المفتوح ولم يُلمس.
+- Live-production-qa في PR #492، run [52557069292](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52557069292)، تحقق من الإنتاج على SHA نفسه: `/version.json` SHA مطابق، bundle `/assets/index-BaMok3s7.js` HTTP 200، Home و`/login` عند 390/1440، RTL، widths بلا overflow، الهيرو المعتمد، والباقات المقروءة ديناميكيًا 8/40 و12/55 و16/70. الأدوار الثلاثة visibility-only بلا دخول أو ضغط؛ rawBackendError=false، console/runtime errors فارغة، وكتابات/حذف الإنتاج وSupabase mutations = صفر. `strictConsoleErrors=false` ولا ندعي strict-console PASS.
+- **تقدم WIRD-14:** candidate preview audit نجح على الرأس الأولي لـ#492 `12d6b5cf094b286a520a41a7f60b167d9334ef5d`، artifact [18159497299](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52557069292/artifacts/18159497299). ست لقطات/JSON للطالب والمعلم والأدمن عند 390 و1440؛ أربعة disclosures لكل دور اختُبرت فتحًا/إغلاقًا واستعادة؛ خلوص آخر محتوى عن bottom nav في 390: 39.67/40.19/39.55px؛ عرض 1440 بلا overflow؛ صفر runtime errors أو mutating requests. كل النتائج `demo_ui_only_BLOCKED_OWNER` و`candidate-preview-ui-only` وليست مصادقة إنتاج.
+- الخطوة الطبيعية المصادقة لـWIRD-14/WIRD-28 كانت SKIPPED؛ لم يُرصد backend error طبيعي. لذا WIRD-14 تبقى PARTIAL، ولا ترقية. يجب إعادة تشغيل audit على رأس #492 النهائي بعد تحديث هذا السجل.
+- WIRD-18 تبقى PARTIAL حتى يثبت طلب تأجيل حي كامل وقرار/دورة حياة محفوظة. خريطة الأدلة تظل **20 PROVEN / 7 PARTIAL / 2 BLOCKED**.
+- نُسك يظل `not_signed_off`، واللاندنج لم تتغير، والباقات ديناميكية ومقروءة فقط، لا أسرار أو auth أو production writes/deletes أو Supabase mutations. #200 مؤجل ولم يُلمس.
