@@ -1252,8 +1252,7 @@ function AdminReports({people,sessions,attendance,assessments,invoices,demoSessi
  </>
 }
 
-/** @param {boolean} booting @param {User|null} user @param {Role} role */
-const resolveAuthRoute=(booting,user,role)=>booting?'loading':!user?.id?'login':user.role!==role?'role-home':'render';
+const resolveAuthRoute=(booting:boolean,user:User|null,role:Role):'loading'|'login'|'role-home'|'render'=>booting?'loading':!user?.id?'login':user.role!==role?'role-home':'render';
 
 function RoleRoute({user,role,booting,render}:{user:User|null;role:Role;booting:boolean;render:(authenticatedUser:User)=>ReactNode}){
  const routeDecision=resolveAuthRoute(booting,user,role);
