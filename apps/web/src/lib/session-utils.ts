@@ -2,7 +2,7 @@ import { readLanguage } from '../i18n'
 import { formatTime } from './formatters'
 import { academyLocalDateTimeToUtc, parseStrictPersistedInstant } from './timezone'
 
-const sessionTextEnglish:Record<string,string>={
+export const sessionTextEnglish:Record<string,string>={
   'حفظ ومراجعة سورة البقرة':'Memorization and review of Surah Al-Baqarah',
   'مراجعة جزء عمّ':'Review of Juz Amma',
   'تصحيح التلاوة وأحكام النون الساكنة':'Quran recitation and Noon Sakinah rules',
@@ -15,7 +15,6 @@ const sessionTextEnglish:Record<string,string>={
   'يوسف محمد':'Youssef Mohamed','مريم علي':'Mariam Ali','عمر خالد':'Omar Khaled','خالد سمير':'Khaled Samir','سارة محمود':'Sara Mahmoud',
   'الشيخ أحمد عبد الرحمن':'Sheikh Ahmed Abdelrahman','الأستاذة مريم خالد':'Ms. Mariam Khaled','الشيخ حسن علي':'Sheikh Hassan Ali'
  };
-export function setDemoSessionTextTranslations(values:Record<string,string>){Object.assign(sessionTextEnglish,values)}
 
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}
 const uiText=(ar:string,en:string)=>readLanguage()==='en'?en:ar
