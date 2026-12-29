@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { isProductionWriteAllowed, LOCAL_PREVIEW_BRANCH_PREFIXES } from './production-write-allowlist.mjs'
 import './live-qa-classifier-audit.test.mjs'
 import './pr-body-change-claim.test.mjs'
+import { classifyWorkflowOnlyPr, WORKFLOW_ONLY_MARKER } from './workflow-only-pr-classifier.mjs'
 
 const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
 const buildWorkflow = readFileSync(new URL('../../../.github/workflows/typescript-build.yml', import.meta.url), 'utf8')
@@ -978,3 +979,25 @@ test('WIRD-18 date-presentation branch stays read-only in PR and exact-SHA post-
  assert.ok(workflow.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'"))
  assert.ok(workflow.includes('ui_ux_only=true'))
 })
+
+
+test('WIRD-14 trusted-origin batch is owner-marked workflow-only and cannot receive live role credentials',()=>{
+ const branch='fix/wird-14-natural-origin-boundary-2026-12-29';
+ const decision=classifyWorkflowOnlyPr({
+  eventName:'pull_request',
+  authorLogin:'AbdullahOmaar',
+  repositoryOwner:'AbdullahOmaar',
+  authorAssociation:'OWNER',
+  body:WORKFLOW_ONLY_MARKER,
+  changedFiles:[
+   '.github/workflows/live-production-role-mushaf.yml',
+   'apps/web/scripts/natural-live-error-evidence.test.mjs',
+   'apps/web/scripts/wird-14-28-natural-live-state-audit.mjs',
+   'docs/plans/2026-12-29-wird14-origin-boundary-and-post473-proof.md'
+  ]
+ });
+ assert.deepEqual(decision,{eligible:true,reason:'owner_marked_workflow_only'});
+ assert.ok(workflow.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'the exact branch is explicitly excluded from authenticated live role credentials');
+ assert.ok(workflow.includes("steps.batch_mode.outputs.workflow_only_batch == 'true'"),'workflow-only batches use the bounded public read-only proof lane');
+ assert.ok(workflow.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES: ${{ vars.PRODUCTION_WRITE_ALLOWED_BRANCHES }}'),'production writes remain behind the independent owner allowlist');
+});
