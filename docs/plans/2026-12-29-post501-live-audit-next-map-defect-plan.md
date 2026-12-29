@@ -113,3 +113,12 @@ After moving fixture title data into the lazy module, both exact-head builds sti
 ## Correction to registry refactor — 2026-12-29
 
 The first attempt to move the dictionary to module scope introduced a malformed duplicate `export` and truncated adjacent helper exports because the scripted splice used a stale character offset after inserting the registry block. Both push and PR TypeScript checks correctly caught it (`TS2305`, `TS1030`). Restore the complete helper from the immediately preceding valid commit and apply the refactor using exact block replacements, not offset slicing. Keep all other files and the planned behavior unchanged; then rerun exact-head builds and preview.
+
+
+## Final measured initial-chunk reduction — 2026-12-29
+
+The corrected shared-map refactor type-checks, but both push and PR builds still report `210024 / 210000` (24 bytes over). The remaining avoidable initial-chunk cost is the setter import and explicit setter call in `App.tsx`.
+- Keep the setter and base dictionary in `session-utils.ts`.
+- Let the lazy `academy-demo-data.ts` fixture module import the setter and register its own exported map as a module-initialization side effect. The module is dynamically imported before fixture data is consumed, and its dependency is already shared with the app.
+- Remove the setter import/call from `App.tsx`. This moves the registration call into the lazy fixture chunk and removes it from the initial app chunk, without changing timing or translation behavior.
+- Test the lazy module's import/registration contract and retain the helper's eight exact mapping assertions. Do not alter the WIRD-068 budget.
