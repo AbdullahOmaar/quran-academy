@@ -23,7 +23,7 @@ export function parseStrictPersistedInstant(value:unknown):number|null{
  if(!match)return null
  try{validateDateOnly(match[1])}catch{return null}
  const epoch=Date.parse(value)
- return Number.isFinite(epoch)?epoch:null
+ return isNaN(epoch)?null:epoch
 }
 
 export function addAcademyCalendarDays(value:string,days:number):string{
