@@ -49,8 +49,8 @@ export function countUnreadNotifications(
   user: NotificationBadgeUser,
   syncReady: boolean
 ): number {
-  if (!syncReady) return 0;
+  if(!syncReady)return 0;
 
   return filterNotificationsForAccount(notifications, user)
-    .filter(item => !(item.readBy || []).includes(user.id)).length;
+    .filter(item => !(item.readBy||[]).includes(user.id)).length;
 }
