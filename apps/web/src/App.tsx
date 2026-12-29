@@ -17,7 +17,6 @@ import { signInAcademy, signOutAcademy, clearAcademySessionForLocalDemo, SyncInd
 import { PROFILE_MEDIA_ACCEPT, validateProfileMediaFile } from './lib/profile-media-validation.mjs'
 import { loadAcademyTeacherAvailability, saveAcademyTeacherAvailability } from './lib/teacher-availability'
 import { subscribeWorkspaceRefresh } from './lib/workspace-refresh'
-import { resolveAuthRoute } from './lib/auth-route-guard.mjs'
 import { createAcademyPostponementRequest, decideAcademyPostponementRequest, loadAcademyPostponements } from './lib/sync-postponements'
 import { Link, Navigate, Outlet, Route, Routes, useNavigate, useSearchParams, useLocation, useOutletContext } from 'react-router-dom'
 import { readLanguage, translate, type Language } from './i18n'
@@ -1252,6 +1251,9 @@ function AdminReports({people,sessions,attendance,assessments,invoices,demoSessi
  {!cloudMode&&<p className="form-hint">{uiText('تصدير PDF متاح فقط بعد تحميل تقرير سحابي موثق.','PDF export is available only after an authenticated cloud report loads.')}</p>}
  </>
 }
+
+/** @param {boolean} booting @param {User|null} user @param {Role} role */
+const resolveAuthRoute=(booting,user,role)=>booting?'loading':!user?.id?'login':user.role!==role?'role-home':'render';
 
 function RoleRoute({user,role,booting,render}:{user:User|null;role:Role;booting:boolean;render:(authenticatedUser:User)=>ReactNode}){
  const routeDecision=resolveAuthRoute(booting,user,role);
