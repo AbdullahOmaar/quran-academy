@@ -1252,16 +1252,7 @@ function AdminReports({people,sessions,attendance,assessments,invoices,demoSessi
  </>
 }
 
-const resolveAuthRoute=(booting:boolean,user:User|null,role:Role):'loading'|'login'|'role-home'|'render'=>booting?'loading':!user?.id?'login':user.role!==role?'role-home':'render';
-
-function RoleRoute({user,role,booting,render}:{user:User|null;role:Role;booting:boolean;render:(authenticatedUser:User)=>ReactNode}){
- const routeDecision=resolveAuthRoute(booting,user,role);
- if(routeDecision==='loading')return <AcademyLoader visible={true}/>;
- if(routeDecision==='login')return <Navigate to="/login" replace/>;
- if(routeDecision==='role-home'&&user?.id)return <Navigate to={roleHomes[user.role]} replace/>;
- if(!user?.id)return <Navigate to="/login" replace/>;
- return <>{render(user)}</>;
-}
+function RoleRoute({user,role,booting,render}:{user:User|null;role:Role;booting:boolean;render:(authenticatedUser:User)=>ReactNode}){if(booting)return <AcademyLoader visible={true}/>;if(!user?.id)return <Navigate to="/login" replace/>;if(user.role!==role)return <Navigate to={roleHomes[user.role]} replace/>;return <>{render(user)}</>}
 function RoleOutlet({render}:{render:(authenticatedUser:User)=>ReactNode}){const authenticatedUser=useOutletContext<User>();return <>{render(authenticatedUser)}</>}
 
 function AcademyLoader({visible}:{visible:boolean}){
