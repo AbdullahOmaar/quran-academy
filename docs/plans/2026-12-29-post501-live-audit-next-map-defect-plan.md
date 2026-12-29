@@ -56,3 +56,14 @@ Scope: one grouped read-only release/evidence and defect-audit batch; one Draft 
 - PR validate, GitGuardian, both TypeScript builds, live-production-qa and any required project checks must be terminal SUCCESS on the same immutable final PR head. SKIPPED is never PASS.
 - If a source fix is made, its focused regression test must demonstrate the defect boundary and the complete `npm run check` must pass. No assertion weakening or rerun-as-fix.
 - Publish one complete exact-head evidence comment only after all checks and artifacts are final. Keep PR Draft and stop for Boss's trusted exact-head PASS/CHANGES_REQUESTED. No Ready transition, self-merge, or branch deletion.
+
+
+## Audit finding before runtime implementation — 2026-12-29
+
+Focused source review found one concrete user-visible defect in `apps/web/src/lib/session-utils.ts`:
+- `safeSessionText` intends to detect Arabic text in English mode and map known Arabic session titles/names to their English labels.
+- The current regex literal is `/[\\\\u0600-\\\\u06FF]/u` in source (two backslashes before each `u`). A direct Node reproduction confirms it does not match Arabic characters; it matches a literal `u` instead. Consequently, the translation dictionary is bypassed for Arabic session titles/names in English mode.
+- The helper is used in actual teacher home/today summaries, teacher postponement triage, admin operations summaries, and schedule waiting states. This is not a hypothetical test-only mismatch.
+- Minimal fix: correct the character class to the Unicode Arabic range `/[\\u0600-\\u06FF]/u`, preserving the existing translation map and all other sanitization/fallback behavior.
+- Regression: extend the existing `apps/web/scripts/wird-088-092-contract.test.mjs` runtime compilation of the actual `session-utils.ts` helper and assert known Arabic class titles and names return their English mappings when `readLanguage()` is English. Include an unknown Arabic title assertion to preserve safe fallback behavior.
+- No additional product surface or new test harness is needed. After this plan amendment, implement the minimal fix and run the focused test plus the complete existing `npm run check`/build gates on the final exact head.
