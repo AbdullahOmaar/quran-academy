@@ -60,7 +60,7 @@ export function safeSessionText(value:unknown,fallback:string){
  // Keep the human title, never expose the implementation identifier in cards or calendars.
  const text=raw.replace(/\s*[—–|·-]\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,'').trim();
  if(!text)return fallback;
- if(readLanguage()!=='en'||!/[\\u0600-\\u06FF]/u.test(text))return text;
+ if(readLanguage()!=='en'||!/[\u0600-\u06FF]/u.test(text))return text;
  const english:Record<string,string>={
   'حفظ ومراجعة سورة البقرة':'Memorization and review of Surah Al-Baqarah',
   'مراجعة جزء عمّ':'Review of Juz Amma',
