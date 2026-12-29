@@ -50,7 +50,7 @@ export async function loadAcademyPlans(activeOnly=false):Promise<AcademyPlan[]>{
  if(activeOnly){
   const publicPlans=plans.filter(plan=>plan.price>0&&/^[A-Z]{3}$/.test(plan.currency));
   if(publicPlans.length===0)throw new Error('The public admin-managed plan catalogue has no valid active rows.');
-  return publicPlans;
+  return publicPlans.sort((a,b)=>a.sortOrder-b.sortOrder||a.id.localeCompare(b.id));
  }
  return plans;
 }
