@@ -25,7 +25,7 @@ export function isNotificationForAccount(
     return recipientUserId === user.id || (
       typeof recipientEmail === 'string' &&
       user.email.trim().length > 0 &&
-      recipientEmail.trim().toLowerCase() === user.email.trim().toLowerCase()
+      recipientEmail.trim().toLowerCase()===user.email.trim().toLowerCase()
     );
   }
 
