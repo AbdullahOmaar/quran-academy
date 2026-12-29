@@ -107,6 +107,7 @@ test('each insight section is guarded by the sources it actually depends on', as
   assert.match(loop, /if\(active\)\{setDays\(rows\);loadedPlanDaysFor\.current=selectionKey;setPlanDaysLoadState\('ready'\)\}/)
   assert.match(loop, /if\(active\)\{setPlanDaysLoadState\('unavailable'\)/)
   assert.match(loop, /sourceAvailability=\{learningInsightsSources\}/)
+  assert.match(loop, /identityChanged\?\{plans:false,assessments:false,errors:false\}:learningInsightsSources/)
   assert.match(loop, /daysLoadState=\{planDaysLoadState\}/)
   assert.match(loop, /if\(!retrySnapshot\.sourceAvailability\.plans\)\{setPlans\(\[\]\);setSelectedPlan\(''\)\}/)
 })
