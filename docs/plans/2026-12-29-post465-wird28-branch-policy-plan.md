@@ -10,16 +10,16 @@ PR واحد Draft فقط؛ لا Ready ولا دمج ذاتي.
 3. توحيد بادئات الفروع في مصدر واحد مشترك بين فحص preview workflow وproduction-write-allowlist، مع اختبار سلبي على بادئة غير معتمدة يثبت رفضها فعليًا، واختبار case variants وعدم تجاوز منع الكتابة.
 
 ## الملفات المتوقعة
-- `.github/scripts/branch-prefix-policy.mjs` — المصدر الوحيد للبادئات والتحقق.
-- `.github/workflows/live-production-role-mushaf.yml` — استبدال case list المتكررة بفحص CLI مشترك؛ إبقاء same-repo/main/fail-closed قبل أي أسرار.
-- `apps/web/scripts/production-write-allowlist.mjs` — استيراد المصدر المشترك دون تغيير قاعدة deny-first / exact positive allowlist.
+- ``apps/web/scripts/production-write-allowlist.mjs` — المصدر الوحيد للبادئات؛ فحص workflow يستورد نسخة هذا الملف من `pull_request.base.sha` الموثوق.
+- `.github/workflows/live-production-role-mushaf.yml` — تحميل الملف من SHA القاعدة إلى مسار منفصل بعد same-repo/main guard، ثم استخدام قائمة البادئات منه قبل أي أسرار؛ لا تنفيذ لنسخة candidate.
+- `apps/web/scripts/production-write-allowlist.mjs` — يحتفظ بمصدر القائمة ويطبق نفس الدالة على deny-first / exact positive allowlist.
 - `apps/web/scripts/production-write-allowlist.test.mjs` و`apps/web/scripts/live-production-role-mushaf-workflow.test.mjs` — اختبارات contract سلبية وإثبات أن workflow يستدعي المصدر نفسه.
 - `docs/plans/2026-12-29-post465-wird28-branch-policy-plan.md` وملحق أدلة post-#465/WIRD-28.
 
 ## الفحوص
 - اختبارات policy والـworkflow contract، وTypeScript build/check ×2، validate/body guard، GitGuardian، preview eligibility، live-production-qa على الرأس النهائي نفسه.
 - دليل حي pinned إلى `version.json` SHA والباندل الفعلي، 390/1440. لا نحتسب preview كدليل إنتاج.
-- اختبار رفض بادئة غير معتمدة فعليًا عبر نفس CLI الذي يستعمله workflow، إضافة إلى رفض case variants واختبار denylist الإنتاجية.
+- اختبار رفض بادئة غير معتمدة عبر نفس القائمة المستوردة من المصدر المشترك، مع إثبات أن case variants تظل ممنوعة من production writes.
 - WIRD-28: فقط GET/قراءة عبر جلسة مصرح بها إن توفرت؛ وإلا توثيق عدم إتاحة الدليل دون محاولة تجاوز بوابة المالك.
 
 ## حدود الأمان والنطاق
