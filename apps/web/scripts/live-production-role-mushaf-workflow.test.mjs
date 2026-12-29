@@ -981,7 +981,7 @@ test('WIRD-18 date-presentation branch stays read-only in PR and exact-SHA post-
 })
 
 
-test('WIRD-14 read-only evidence batch classifies the complete changed-file set and cannot receive live role credentials',()=>{
+test('WIRD-14 read-only evidence batch classifies the complete eight-file diff and cannot receive live role credentials',()=>{
  const branch='fix/wird-14-natural-origin-boundary-2026-12-29';
  const decision=classifyWorkflowOnlyPr({
   eventName:'pull_request',
@@ -991,8 +991,11 @@ test('WIRD-14 read-only evidence batch classifies the complete changed-file set 
   body:WORKFLOW_ONLY_MARKER,
   changedFiles:[
    '.github/workflows/live-production-role-mushaf.yml',
+   'apps/web/scripts/live-production-role-mushaf-workflow.test.mjs',
    'apps/web/scripts/natural-live-error-evidence.test.mjs',
+   'apps/web/scripts/wird-14-28-natural-live-state-audit-contract.test.mjs',
    'apps/web/scripts/wird-14-28-natural-live-state-audit.mjs',
+   'apps/web/scripts/workflow-only-pr-classifier.mjs',
    'apps/web/src/lib/natural-live-error-evidence.mjs',
    'docs/plans/2026-12-29-wird14-origin-boundary-and-post473-proof.md'
   ]
