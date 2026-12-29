@@ -793,7 +793,7 @@ test('preview eligibility executes the trusted shared branch policy fail-closed 
   assert.ok(start >= 0 && end > start, 'preflight is declared before live-production-qa')
   const job = workflow.slice(start, end)
   assert.ok(job.includes('permissions:\n      contents: read'), 'preflight has only read access')
-  assert.doesNotMatch(job, /secrets\\.|GH_TOKEN/, 'preflight cannot access secrets or a write token')
+  assert.doesNotMatch(job, /secrets\.|GH_TOKEN/, 'preflight cannot access secrets or a write token')
   assert.ok(job.includes('ref: ${{ github.event.pull_request.head.sha }}'), 'bootstrap policy is checked out only after same-repository guard')
   assert.ok(job.includes('sparse-checkout: .github/scripts/branch-prefix-policy.mjs'))
   assert.ok(job.includes('persist-credentials: false'))
