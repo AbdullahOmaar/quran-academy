@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const component=readFileSync(new URL('../src/TeacherPostponementTriage.tsx',import.meta.url),'utf8')
+const declaration=readFileSync(new URL('../src/lib/teacher-postponement-triage.d.mts',import.meta.url),'utf8')
 const workflow=readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml',import.meta.url),'utf8')
 
 test('teacher postponement inbox exposes accessible search, clear action and explicit no-match state',()=>{
@@ -32,4 +33,15 @@ test('App imports and ships the directly tested canonical postponement dedupe ut
  assert.doesNotMatch(sessionUtils,/dedupePostponementRequests/)
  assert.match(app,/import dedupePostponementRequests from '\.\/lib\/postponement-dedupe\.mjs'/)
  assert.match(app,/dedupePostponementRequests\(postponements\.filter\(r=>personReferenceMatches/)
+})
+
+test('postponement date labels use the shared fail-closed formatter for both stored dates',()=>{
+ assert.match(component,/formatPostponementDate/)
+ assert.ok(component.includes("import { readLanguage } from './i18n'"))
+ assert.match(component,/formatPostponementDate\(request\.originalDate,readLanguage\(\)\)/)
+ assert.match(component,/formatPostponementDate\(request\.proposedDate,readLanguage\(\)\)/)
+ assert.doesNotMatch(component,/new Date\(value\+'T12:00:00'\)/)
+})
+test('the pure date formatter is declared for TypeScript consumers',()=>{
+ assert.match(declaration,/formatPostponementDate\(\s*value: unknown,\s*language\?: 'ar' \| 'en'/)
 })

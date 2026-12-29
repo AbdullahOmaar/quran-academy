@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { filterAndPrioritizePostponements } from '../src/lib/teacher-postponement-triage.mjs'
+import { filterAndPrioritizePostponements, formatPostponementDate } from '../src/lib/teacher-postponement-triage.mjs'
 
 const workspaceSync=readFileSync(new URL('../src/lib/sync.tsx',import.meta.url),'utf8')
 const dedupePostponementRequests = (await import('../src/lib/postponement-dedupe.mjs')).default
@@ -129,4 +129,28 @@ test('request-ID and pending identity namespaces cannot collide',()=>{
  assert.deepEqual(dedupePostponementRequests(rows).map(row=>row.id),[
   '-session:student','pending-request'
  ])
+})
+
+test('postponement date formatting is locale-aware and timezone-stable',()=>{
+ const english=formatPostponementDate('2024-02-29','en')
+ const arabic=formatPostponementDate('2024-02-29','ar')
+ assert.match(english,/February/)
+ assert.match(english,/29/)
+ assert.ok(arabic.length>0)
+ assert.notEqual(arabic,'التاريخ غير متاح')
+ assert.doesNotMatch(english,/Invalid Date/)
+ assert.doesNotMatch(arabic,/Invalid Date/)
+})
+
+test('malformed, impossible, blank and non-string postponement dates use a safe localized fallback',()=>{
+ const invalid=[null,undefined,42,'',' ','not-a-date','2026-02-30','2026-13-01','2025-02-29','28-12-2026','2026-2-3']
+ for(const value of invalid){
+  assert.equal(formatPostponementDate(value,'ar'),'التاريخ غير متاح')
+  assert.equal(formatPostponementDate(value,'en'),'Date unavailable')
+ }
+})
+
+test('leap-day validation accepts only real Gregorian leap dates',()=>{
+ assert.notEqual(formatPostponementDate('2024-02-29','en'),'Date unavailable')
+ assert.equal(formatPostponementDate('2025-02-29','en'),'Date unavailable')
 })

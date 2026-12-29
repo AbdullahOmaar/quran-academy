@@ -965,3 +965,16 @@ test('post-#469 WIRD-14 retry continuity PR remains UI/UX-only and never opts in
   assert.ok(strictProductionStep.includes("VERIFY_LIVE_CONSOLE_ERRORS: 'true'"), 'the exact-production run must enforce a strict zero-console-error gate');
   assert.ok(!workflow.includes('if [ "$PR_HEAD_REF" = "' + branch + '" ]; then wird17_18_readonly=true'), 'do not enable WIRD-17/18 authenticated readiness');
 });
+
+test('WIRD-18 date-presentation branch stays read-only in PR and exact-SHA post-deploy QA',()=>{
+ const branch='fix/wird-18-safe-postponement-date-display-2026-12-29'
+ assert.ok(LOCAL_PREVIEW_BRANCH_PREFIXES.some(prefix=>branch.startsWith(prefix)))
+ assert.equal(isProductionWriteAllowed({eventName:'pull_request',branch,allowlistedBranches:branch,approvalReference:'not-approved',optInSecret:'true'}),false)
+ const lines=workflow.split(String.fromCharCode(10))
+ const mergedResolver=lines.find(line=>line.includes('merged_uiux_review_pr='))
+ assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'),'the exact merged PR branch is resolved as UI/UX-only')
+ const postdeployCase=lines.findIndex((line,index)=>line.includes('case "$merged_pr_head_ref" in')&&lines.slice(index,index+8).some(candidate=>candidate.includes(branch))&&lines.slice(index,index+8).some(candidate=>candidate.includes('ui_ux_only=true')))
+ assert.ok(postdeployCase>=0,'the exact post-deploy case forces ui_ux_only=true')
+ assert.ok(workflow.includes("if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'"))
+ assert.ok(workflow.includes('ui_ux_only=true'))
+})

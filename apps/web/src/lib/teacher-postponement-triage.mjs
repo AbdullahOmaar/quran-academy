@@ -12,6 +12,26 @@ const timestampOf = value => {
 }
 
 /**
+ * Format a persisted postponement date without allowing malformed metadata
+ * to leak "Invalid Date" into the teacher inbox.
+ * @param {unknown} value
+ * @param {'ar'|'en'} language
+ */
+export function formatPostponementDate(value, language = 'ar') {
+  const unavailable = language === 'en' ? 'Date unavailable' : 'التاريخ غير متاح'
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return unavailable
+
+  const date = new Date(value + 'T12:00:00Z')
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) return unavailable
+
+  return date.toLocaleDateString(language === 'en' ? 'en-US' : 'ar-EG', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC'
+  })
+}
+
+/**
  * Filter a teacher's postponement inbox and prioritize requests needing attention.
  * Pending requests come first, oldest valid pending first; reviewed requests follow
  * newest valid first. Malformed timestamps sort last within their status group.
@@ -49,4 +69,3 @@ export function filterAndPrioritizePostponements(requests, status = 'all', query
     })
     .map(({ request }) => request)
 }
-
