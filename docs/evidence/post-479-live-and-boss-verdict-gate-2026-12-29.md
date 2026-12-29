@@ -1,0 +1,103 @@
+# Post-#479 live proof and Boss verdict-record gate
+
+Date: 2026-12-29 (EET)
+Repository: `AbdullahOmaar/quran-academy`
+Production/main SHA: `16056a63b7a6c368b5403cc9807e56cb8136d1e7`
+Merged PR: [#479](https://github.com/AbdullahOmaar/quran-academy/pull/479)
+Gate branch: `feat/boss-verdict-record-gate-2026-12-29`
+
+## 1. Post-#479 merge and deployment
+
+- Boss verdict: PASS on PR #479's exact reviewed head `9f53fdbc` (per owner-provided merge record).
+- Squash merge: 2026-12-29 09:17:32 EET; resulting `main` SHA: `16056a63b7a6c368b5403cc9807e56cb8136d1e7`.
+- Branch deleted after merge (per owner-provided merge record).
+- Independent GitHub branch read confirmed `main` at the full SHA above.
+- Cloudflare deploy run [52471491487](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52471491487): SUCCESS on the exact main SHA. Its job log shows Cloudflare accepted the build trigger; this alone is not treated as live proof.
+- Post-deploy live read-only run [52471522546](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52471522546): SUCCESS on the exact main SHA; `live-filled-demo` job completed all steps.
+
+## 2. Live production observations
+
+Source: exact-main Actions job log and artifact [live-public-readiness-390-1440](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52471522546/artifacts/18124595626) (artifact ID `18124595626`).
+
+- `version.json`: version `2.0.0`; `expectedSha` and `deployedSha` both equal `16056a63b7a6c368b5403cc9807e56cb8136d1e7`.
+- Live bundle `/assets/index-D--jf9YD.js`: HTTP 200. Bundle-parity log reports exact path parity and matching local/live SHA-256 `c04a224aca5606fa0747a9c1d668984c71dc0e79aa6f61cc515305bd56f70528`.
+- Home `/` and `/login` were directly captured at 390px and 1440px (four captures). Arabic/RTL root metadata and viewport/document/body widths matched each target width.
+- Approved Home hero remained `رحلتك مع القرآن تبدأ بوِرد`; Home and Login public checks reported `rawBackendError=false`.
+- Three active admin-managed plans were read at both widths: 8 sessions / 40 USD, 12 sessions / 55 USD, 16 sessions / 70 USD. No plan or price was edited.
+- Three quick-access role buttons were visible at both widths; visibility only. No button was activated, no role route authenticated.
+- Readiness proof reported `authentication=none`, `productionWrites=0`, `productionDeletes=0`, `supabaseMutations=[]`. Two POSTs were read-only `public_academy_plans` RPC reads.
+- Public Home mascot count was zero. This batch did not change landing-page code or assets.
+- The readiness JSON reported `consoleErrors=[]` and `runtimeErrors=[]`, but `strictConsoleErrors=false`. Therefore this is **not** a strict-console pass. The separate price-freshness fixture deliberately blocks simulated RPC requests (including `net::ERR_FAILED`) to test stale-cache rejection; these were test interceptions, not production writes.
+- Additional artifact: [live-public-price-freshness-390-1440](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52471522546/artifacts/18122519246).
+
+Classification: the main SHA and deploy result were read from GitHub Actions; the Home/Login/plan/version/bundle observations were live-observed by the successful production Playwright workflow. No claim is made about authenticated role paths.
+
+## 3. Verdict record contract
+
+A Boss decision must be a top-level PR conversation comment containing exactly one standalone line:
+
+```text
+<!-- WIRD-BOSS-VERDICT: v1 pr=PR_NUMBER sha=FULL_40_CHAR_HEAD_SHA decision=PASS -->
+```
+
+- Eligible author: GitHub login `AbdullahOmaar` and `author_association=OWNER`.
+- The **latest owner-authored top-level PR comment** is authoritative, ordered by `updated_at`, then `created_at`, then comment ID. It must contain exactly one valid marker line. A later ordinary owner comment without a marker, malformed marker, wrong PR number, `CHANGES_REQUESTED`, or stale SHA fails closed. Older PASS comments cannot silently revive after a later owner comment/edit.
+- The evaluator fetches the PR from GitHub at runtime and compares the full 40-character marker SHA to the fetched current head; it does not trust an event payload SHA or PR-body text.
+- Every PR head gets a stable external check-run ID. A new push is evaluated against the new current SHA; an old green check remains attached to the old SHA and cannot satisfy the new head.
+
+## 4. Automatic execution and retry
+
+Workflow: `.github/workflows/boss-verdict-record.yml`
+
+Triggers:
+- PR opened, synchronize, reopened, and ready-for-review.
+- PR conversation comment created or edited.
+- Manual `workflow_dispatch` with `pr_number`.
+
+Behavior:
+- All events for one PR share a non-cancelling concurrency group.
+- Each run checks out trusted `main` only; it never executes PR-controlled scripts.
+- It fetches current PR metadata and paginated issue comments, evaluates the latest owner comment, then creates or updates the `Boss verdict record` check run on the exact current SHA.
+- Missing or mismatched PASS produces a failing check. If the PR is Ready, the workflow converts it back to Draft. A valid PASS only makes the check green; it never marks the PR Ready.
+- Posting/editing the Boss verdict triggers `issue_comment` automatically, so no new push is needed to wake the gate. A new push triggers `synchronize` and re-evaluates the new head.
+- If a GitHub Actions run fails transiently, use the run's **Re-run jobs** action or dispatch `Boss verdict record` manually with the PR number. Re-evaluation is idempotent: it updates the same check run for that PR/SHA instead of creating an unbounded series of duplicates.
+
+## 5. Test results
+
+Local Node 22 test command:
+
+```bash
+node --test apps/web/scripts/boss-verdict-record.test.mjs
+```
+
+Result: **8 tests passed, 0 failed**.
+
+| Required case | Expected | Result |
+|---|---|---|
+| No verdict comment | Fail closed | PASS |
+| Verdict names old/wrong head SHA | Fail closed | PASS |
+| Exact PR + full current SHA + owner PASS | Accept | PASS |
+
+Additional passing tests:
+- Later stale verdict supersedes earlier exact-head PASS.
+- Non-owner marker is ignored.
+- Wrong PR number and non-PASS decision fail.
+- Later ordinary owner comment without marker invalidates an earlier PASS.
+- Edited latest owner comment is ordered by `updated_at`.
+
+Node syntax checks passed for evaluator, runner and test files. The workflow YAML parsed locally; the authoritative GitHub Actions workflow validation and execution remain the PR checks, not this local parser.
+
+## 6. Independence and settings limits
+
+- The current verdict author identity is the same `AbdullahOmaar` repository-owner account. This gate proves **binding of a written verdict to the exact current PR head**, not independent review or separation of duties.
+- A dedicated QA account is still an explicit owner decision. This PR does not create an account, grant permissions, or claim independence.
+- Preflight repository metadata marked `main` protected but reported `required_status_checks.enforcement_level=off` and empty required-check contexts. The detailed branch-protection endpoint returned 403 to the connected GitHub integration. This PR adds a failing check and Draft-return automation; it does **not** claim to have configured the GitHub branch-protection required-check setting. If strict server-side required-check enforcement is desired, the owner must add `Boss verdict record` to required status checks in GitHub settings.
+
+## 7. Fixed boundaries
+
+- WIRD-14 and WIRD-17 remain PARTIAL; evidence map remains 20 PROVEN / 7 PARTIAL / 2 BLOCKED.
+- Nusuk remains `not_signed_off`.
+- #200, #06, #07, #11, #438 and #439 remain outside scope and untouched.
+- No production authentication, writes, deletes, Supabase mutations, schema/RLS/migrations, secrets, package/price edits, or cleanup.
+- No application, UI, landing-page, public mascot, or pricing code changed.
+- No Ready transition, no assistant PASS, and no self-merge.

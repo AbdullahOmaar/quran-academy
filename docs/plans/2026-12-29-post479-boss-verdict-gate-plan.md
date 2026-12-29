@@ -11,8 +11,8 @@ Scope: one PR containing read-only post-#479 release evidence and a CI verdict-r
 - PR #479 was reported PASS by Boss on exact head `9f53fdbc`, squash-merged at 09:17:32 EET as `16056a63b7a6c368b5403cc9807e56cb8136d1e7`; its branch was deleted.
 - Direct GitHub read confirms `main` points to `16056a63b7a6c368b5403cc9807e56cb8136d1e7`.
 - Only open PR observed is deferred #200. It is excluded and must remain untouched.
-- Deploy run [52471491487](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52471491487) completed SUCCESS on `16056a63b7a6c368b5403cc9807e56cb8136d1e7`.
-- Post-deploy public read-only run [52471522546](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52471522546) completed SUCCESS on `16056a63b7a6c368b5403cc9807e56cb8136d1e7`; job `live-filled-demo` completed all steps.
+- Deploy run [52471491487](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52471491487) completed SUCCESS on the exact main SHA.
+- Post-deploy public read-only run [52471522546](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52471522546) completed SUCCESS on the exact main SHA; job `live-filled-demo` completed all steps.
 - Its exact-release log reports `version.json` version `2.0.0`, expected/deployed SHA both `16056a63b7a6c368b5403cc9807e56cb8136d1e7`, and deployed bundle `/assets/index-D--jf9YD.js` HTTP 200 with byte-for-byte local/live bundle parity.
 - Home and `/login` were captured at 390px and 1440px. Root language/direction were Arabic/RTL; viewport/document/body widths matched; no raw backend error was observed. The approved hero remained `رحلتك مع القرآن تبدأ بوِرد`.
 - Active admin-managed plans were read as 8 sessions / 40 USD, 12 / 55 USD, 16 / 70 USD at both widths. No plan/price was changed.
@@ -23,7 +23,7 @@ Scope: one PR containing read-only post-#479 release evidence and a CI verdict-r
 ## Goal
 
 1. Record the post-#479 release proof, its exact SHA and explicit limitations.
-2. Add a fail-closed verdict-record check: a PR is eligible only when the latest owner-authored verdict record is an explicit PASS naming that PR number and the complete current 40-character head SHA.
+2. Add a fail-closed verdict-record check: a PR is eligible only when the latest owner-authored top-level comment is an explicit PASS naming that PR number and the complete current 40-character head SHA.
 3. Ensure a later push makes the old record fail automatically because evaluation always reads the PR's current head.
 4. Re-evaluate automatically when the PR opens/reopens/synchronizes and when a PR comment is created/edited; provide manual workflow-dispatch retry for transient failures.
 5. Keep the PR Draft when no matching PASS exists. A valid PASS never auto-marks the PR Ready.
@@ -37,7 +37,7 @@ A Boss decision is a top-level PR conversation comment containing this exact sta
 ```
 
 - Only a comment whose GitHub login is `AbdullahOmaar` and `author_association=OWNER` is eligible.
-- The latest owner-authored verdict marker (ordered by updated_at, then created_at) is authoritative. A later non-PASS, malformed, wrong-PR, or stale-SHA record fails closed; it cannot be rescued by an older PASS.
+- The latest owner-authored top-level PR comment (ordered by `updated_at`, then `created_at` and comment ID) is authoritative and must contain exactly one standalone marker. A later ordinary owner comment, malformed marker, wrong-PR record, non-PASS, or stale SHA fails closed; an older PASS cannot silently revive if the latest comment is edited.
 - The evaluator compares the full SHA byte-for-byte with the current PR head fetched from GitHub at runtime. It never trusts a SHA supplied by the event payload or PR body.
 - The marker proves that a written decision is bound to a particular PR head. Since the current reviewer identity is the same `AbdullahOmaar` repository-owner account, the gate does **not** prove independent judgment. A dedicated QA account remains an owner decision, not something this PR invents or provisions.
 
@@ -56,7 +56,7 @@ No application, UI, pricing, landing-page, Supabase, migration, schema, RLS, dep
 
 - `pull_request` opened/synchronize/reopened/ready_for_review events and `issue_comment` created/edited events all enter the same per-PR concurrency group with cancellation disabled.
 - Every run fetches the current PR metadata and paginates current issue comments. The check run is created/updated on the current full head SHA using a stable per-PR external ID; old check runs remain attached to old SHAs and cannot satisfy the new head.
-- The issue-comment event is the automatic wake-up after Boss posts or edits the verdict marker; it does not wait for another push. A synchronize event independently re-evaluates after every new push.
+- The issue-comment event is the automatic wake-up after Boss posts or edits the verdict marker; it does not wait for another push. The latest owner comment is always evaluated, so editing away the marker invalidates the prior decision. A synchronize event independently re-evaluates after every new push.
 - `workflow_dispatch` with a PR number is the manual recovery path if GitHub Actions has a transient failure. Re-running the failed workflow run is also safe because evaluation is idempotent and updates the same check run for that PR/SHA.
 - Invalid/missing verdicts produce a failing `Boss verdict record` check. If the PR is Ready, the workflow converts it back to Draft. A valid verdict only makes the check green; it never marks the PR Ready.
 - The workflow checks out trusted `main` code only and does not execute PR-controlled scripts. No secrets are added to source; the ephemeral GitHub token is provided by Actions with scoped permissions.
@@ -67,6 +67,7 @@ No application, UI, pricing, landing-page, Supabase, migration, schema, RLS, dep
 - Validate workflow YAML and Node syntax; inspect the diff to prove only the six planned docs/workflow/script files changed and no app/UI/pricing/landing files were touched.
 - On the PR, require all applicable existing checks plus the new `Boss verdict record` check to complete SUCCESS on the same full head SHA. SKIPPED is never PASS.
 - Keep the PR Draft. Publish one exact-head evidence package only after every check is terminal on that exact SHA; reread PR, comment and checks; stop for Boss judgment. No assistant PASS, Ready, self-merge or mixed-head evidence.
+- Preflight metadata showed `main` marked protected but `required_status_checks.enforcement_level=off` and empty contexts/checks; the detailed branch-protection endpoint returned 403 to the connected integration. This workflow adds a failing check and fail-closed Draft conversion, but enabling it as a required branch-protection context remains an owner/GitHub-settings action and is not claimed as completed.
 
 ## Fixed boundaries
 
