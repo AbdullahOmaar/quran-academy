@@ -136,6 +136,12 @@ test('WIRD-088 demo title translations stay in the lazy fixture chunk and regist
  for(const title of ['مراجعة سورة البقرة وإتقان المدود','تسميع ومراجعة الورد اليومي','نور البيان وتأسيس القراءة','حفظ سورة آل عمران','مراجعة الحروف والكلمات','تسميع سورة الفاتحة وأوائل البقرة','مراجعة سورة الملك','تأسيس القراءة — الحروف المتشابهة'])assert.ok(demo.includes(title),title);
 });
 
+test('WIRD-088 teacher calendar fallback proof selects the localized student name',()=>{
+ const calendar=read('./teacher-calendar-metadata.mjs');
+ assert.match(calendar,/const student = language === 'ar' \? 'مريم علي' : 'Mariam Ali'/);
+ assert.match(calendar,/text\.includes\(student\) && text\.includes\(title\)/);
+});
+
 test('WIRD-088 English session summaries translate known Arabic titles and names',()=>{
  assert.equal(sessions.safeSessionText('حفظ ومراجعة سورة البقرة','Untitled class'),'Memorization and review of Surah Al-Baqarah');
  assert.equal(sessions.safeSessionText('مريم علي','Unknown student'),'Mariam Ali');
