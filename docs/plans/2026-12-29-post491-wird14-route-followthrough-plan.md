@@ -46,3 +46,12 @@ No application runtime, visual design, workflow, Supabase, schema, or deployment
 - Public landing remains untouched; no public mascot.
 - WIRD-14 stays PARTIAL; WIRD-18 stays PARTIAL unless a complete real live request/lifecycle is proven. Map totals remain 20 PROVEN / 7 PARTIAL / 2 BLOCKED.
 - Nusuk `parityStatus=not_signed_off`. PR #200 remains deferred and untouched.
+
+
+## Execution readback — 2026-12-29
+
+- Post-#491 exact production readback passed in [run 52557069292](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52557069292), step 7. The log reports origin `https://wirdacademy.pages.dev`, expected/deployed SHA both `8648c502f50f4aaabd9d6f66ae2cbc4e85ad69aa`, bundle `/assets/index-BaMok3s7.js` HTTP 200, Home and Login captures at 390/1440, dynamic packages 8/40, 12/55, 16/70, no raw backend/runtime/console errors, no auth, and zero production writes/deletes/Supabase mutations. The script reads `/version.json` with cache bypass and checks its SHA; release label 2.0.0 is from the owner-provided release state. `strictConsoleErrors=false`.
+- WIRD-14 focused candidate audit passed in the same run, step 41, on the initial plan-only PR head `12d6b5cf094b286a520a41a7f60b167d9334ef5d`: six role/viewport captures, four reversible disclosures per role, no runtime errors/mutating requests, 390px clearance 39.67/40.19/39.55px, and 1440px geometry. All captures are explicitly unauthenticated candidate-preview fixtures.
+- Natural authenticated WIRD-14/WIRD-28 audit and authenticated role routes were SKIPPED/owner-blocked. No natural backend error was observed. WIRD-14 remains PARTIAL; map remains 20/7/2. WIRD-18 remains PARTIAL pending a complete real live postponement lifecycle.
+- The first PR body guard failure was `change_claim_marker_missing`; the body was corrected with the truthful docs-only marker and the follow-up validate run `52557174861` succeeded. No code or head change was involved in that correction.
+- This execution record updates the evidence ledger/product reference and therefore creates a new PR head. All mandatory checks and the candidate route audit must be revalidated on the final head; the initial candidate run is not relabelled as final-head evidence.
