@@ -9,6 +9,12 @@ const ALLOWED_PREFIXES = [
   'docs/'
 ];
 
+// One exact support-module exception: this pure classifier is consumed by the
+// read-only natural-state audit. Never widen this to the apps/web/src/lib/ tree.
+const ALLOWED_EXACT_FILES = new Set([
+  'apps/web/src/lib/natural-live-error-evidence.mjs'
+]);
+
 export function classifyWorkflowOnlyPr(context) {
   if (!context || typeof context !== 'object' || Array.isArray(context)) {
     return { eligible: false, reason: 'invalid_context' };
@@ -37,7 +43,7 @@ export function classifyWorkflowOnlyPr(context) {
 
   const safePaths = context.changedFiles.every(file => {
     if (file.startsWith('/') || file.includes('\\') || file.split('/').includes('..')) return false;
-    return ALLOWED_PREFIXES.some(prefix => file.startsWith(prefix));
+    return ALLOWED_PREFIXES.some(prefix => file.startsWith(prefix)) || ALLOWED_EXACT_FILES.has(file);
   });
   if (!safePaths) return { eligible: false, reason: 'non_workflow_or_evidence_path' };
   if (!context.changedFiles.some(file => file.startsWith('.github/workflows/'))) {
