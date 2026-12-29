@@ -158,7 +158,7 @@ test('leap-day validation accepts only real Gregorian leap dates',()=>{
 
 test('postponement date labels are invariant across extreme process timezones',()=>{
  const formatterUrl=new URL('../src/lib/teacher-postponement-triage.mjs',import.meta.url).href
- const script=`const {formatPostponementDate}=await import(${JSON.stringify(f.result.display_url ? "fileURL" : "")}); console.log(JSON.stringify(['2026-12-29','2024-02-29','2026-02-30'].map(value=>[formatPostponementDate(value,'en'),formatPostponementDate(value,'ar')])))`
+ const script=`const {formatPostponementDate}=await import(${JSON.stringify(formatterUrl)}); console.log(JSON.stringify(['2026-12-29','2024-02-29','2026-02-30'].map(value=>[formatPostponementDate(value,'en'),formatPostponementDate(value,'ar')])))`
  const render=timezone=>execFileSync(process.execPath,['--input-type=module','-e',script],{
   encoding:'utf8',
   env:{...process.env,TZ:timezone}
