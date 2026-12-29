@@ -947,3 +947,16 @@ test('post-#468 public evidence batch is read-only and never enables authenticat
   assert.ok(scheduleReadiness.includes('requires existing owner-managed role credentials'), 'the authenticated audit retains its owner-managed credential prerequisite');
   assert.ok(scheduleReadiness.includes('WIRD-17 still requires an owner-assigned real upcoming teacher session'), 'WIRD-17 promotion remains blocked on a real assigned session');
 });
+
+test('post-#469 WIRD-14 retry continuity PR remains UI/UX-only and never opts into authenticated lifecycle evidence', () => {
+  const branch = 'fix/wird-14-retry-last-known-learning-2026-12-29';
+  const lines = workflow.split('\\n');
+  const authGuard = lines.find(line => line.includes('live_auth_approved=true'));
+  const mergedClassifier = lines.find(line => line.includes('merged_uiux_review_pr='));
+  const mergedUiUxCase = lines.find(line => line.includes('case "$merged_pr_head_ref" in') && line.includes(branch));
+  assert.ok(authGuard?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'this branch must remain excluded even if owner auth variables name it');
+  assert.ok(mergedClassifier?.includes('.head.ref == "' + branch + '"'), 'the exact deployed merge SHA must resolve to the UI/UX-only branch');
+  assert.ok(mergedUiUxCase?.includes('ui_ux_only=true'), 'post-deploy classification must remain read-only');
+  assert.ok(!workflow.includes('if [ "$PR_HEAD_REF" = "' + branch + '" ] ||'), 'do not enable natural WIRD-14/28 audit for this branch');
+  assert.ok(!workflow.includes('if [ "$PR_HEAD_REF" = "' + branch + '" ]; then wird17_18_readonly=true'), 'do not enable WIRD-17/18 authenticated readiness');
+});
