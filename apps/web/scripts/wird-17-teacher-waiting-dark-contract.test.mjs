@@ -26,6 +26,17 @@ test('WIRD-17 reuses the real teacher meeting state and never fabricates a join 
   assert.doesNotMatch(script, /verifyAcademySessionMeetingJoin\s*\(/);
 });
 
+test('WIRD-17 dark fixture refuses production and non-loopback origins', () => {
+  assert.match(script, /const configuredOrigin = process\.env\.WIRD_PREVIEW_URL \|\| 'http:\/\/127\.0\.0\.1:4173'/);
+  assert.match(script, /const previewUrl = new URL\(configuredOrigin\)/);
+  assert.match(script, /previewUrl\.protocol !== 'http:'/);
+  assert.match(script, /\['127\.0\.0\.1', 'localhost'\]\.includes\(previewUrl\.hostname\)/);
+  assert.match(script, /previewUrl\.username \|\| previewUrl\.password/);
+  assert.match(script, /previewUrl\.pathname !== '\/' \|\| previewUrl\.search \|\| previewUrl\.hash/);
+  assert.match(script, /sourceClassification: 'local-preview-fixture'/);
+  assert.doesNotMatch(script, /https:\/\/wirdacademy\.pages\.dev/);
+});
+
 test('WIRD-17 evidence covers Arabic and English dark state at 390 and 1440 with contrast and shell assertions', () => {
   assert.match(script, /\{ width: 390, height: 844 \}/);
   assert.match(script, /\{ width: 1440, height: 900 \}/);
@@ -46,6 +57,9 @@ test('WIRD-17 is committed and the general build workflow has no repository writ
  assert.match(workflow,/build:[\s\S]*?permissions:\n\s+contents:\s+read/)
  assert.doesNotMatch(workflow,/contents:\s+write|github\.head_ref|git push origin|archive-wird14-evidence/)
  assert.match(workflow,/Capture WIRD-14 learning loading\/empty\/error matrix at 390px/)
+ assert.match(workflow,/Capture WIRD-17 teacher waiting state in local preview only[\s\S]*?node scripts\/wird-17-teacher-waiting-dark\.mjs/)
+ assert.match(workflow,/WIRD_PREVIEW_URL: http:\/\/127\.0\.0\.1:4173/)
+ assert.match(workflow,/Upload WIRD-17 local dark waiting-state fixture[\s\S]*?name: wird17-teacher-waiting-dark/)
 })
 
 test('WIRD-17/18 use explicit role-aware waiting states without inventing sessions or meeting links', () => {
