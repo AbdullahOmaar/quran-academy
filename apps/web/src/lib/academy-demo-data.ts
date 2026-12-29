@@ -1,6 +1,6 @@
 import type { AcademyPerson, AcademyGroup, SessionRecord, AttendanceRecord, TeacherAssessment, TeacherReview, PostponementRequest, AcademyNotification, WirdEntry } from './academy-model'
 import { seedDate, seedTimestamp } from './academy-model'
-import { setDemoSessionTextTranslations } from './session-utils'
+import { sessionTextEnglish } from './session-utils'
 
 // Local-only renewable fixtures are loaded after a development quick-login;
 // they are intentionally kept out of the initial production application bundle.
@@ -82,4 +82,4 @@ export const demoSessionTitleTranslations:Record<string,string>={
  'مراجعة سورة الملك':'Al-Mulk review',
  'تأسيس القراءة — الحروف المتشابهة':'Similar-letter reading'
 };
-setDemoSessionTextTranslations(demoSessionTitleTranslations);
+Object.assign(sessionTextEnglish,demoSessionTitleTranslations);
