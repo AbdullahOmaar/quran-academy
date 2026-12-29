@@ -981,7 +981,7 @@ test('WIRD-18 date-presentation branch stays read-only in PR and exact-SHA post-
 })
 
 
-test('WIRD-14 trusted-origin batch is owner-marked workflow-only and cannot receive live role credentials',()=>{
+test('WIRD-14 read-only evidence batch classifies the complete changed-file set and cannot receive live role credentials',()=>{
  const branch='fix/wird-14-natural-origin-boundary-2026-12-29';
  const decision=classifyWorkflowOnlyPr({
   eventName:'pull_request',
@@ -993,10 +993,17 @@ test('WIRD-14 trusted-origin batch is owner-marked workflow-only and cannot rece
    '.github/workflows/live-production-role-mushaf.yml',
    'apps/web/scripts/natural-live-error-evidence.test.mjs',
    'apps/web/scripts/wird-14-28-natural-live-state-audit.mjs',
+   'apps/web/src/lib/natural-live-error-evidence.mjs',
    'docs/plans/2026-12-29-wird14-origin-boundary-and-post473-proof.md'
   ]
  });
  assert.deepEqual(decision,{eligible:true,reason:'owner_marked_workflow_only'});
+ const broadSrcLib=classifyWorkflowOnlyPr({
+  eventName:'pull_request',authorLogin:'AbdullahOmaar',repositoryOwner:'AbdullahOmaar',
+  authorAssociation:'OWNER',body:WORKFLOW_ONLY_MARKER,
+  changedFiles:['.github/workflows/live-production-role-mushaf.yml','apps/web/src/lib/unrelated-runtime-file.mjs']
+ });
+ assert.deepEqual(broadSrcLib,{eligible:false,reason:'non_workflow_or_evidence_path'});
  assert.ok(workflow.includes('[ "$PR_HEAD_REF" != "'+branch+'" ]'),'the exact branch is explicitly excluded from authenticated live role credentials');
  assert.ok(workflow.includes("steps.batch_mode.outputs.workflow_only_batch == 'true'"),'workflow-only batches use the bounded public read-only proof lane');
  assert.ok(workflow.includes('PRODUCTION_WRITE_ALLOWED_BRANCHES: ${{ vars.PRODUCTION_WRITE_ALLOWED_BRANCHES }}'),'production writes remain behind the independent owner allowlist');

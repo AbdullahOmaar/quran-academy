@@ -21,7 +21,7 @@ PR: one Draft PR only; no Ready transition and no self-merge.
 - Existing `natural-live-error-evidence.mjs` already separates HTTP failures from browser transport failures and accepts only GET/HEAD plus exact allowlisted read-only RPC POSTs. Its current API does not require a trusted origin.
 - `wird-14-28-natural-live-state-audit.mjs` captures request path/status but omits origin in both response and transport-failure records before calling the classifier.
 - Existing focused tests cover HTTP failure, approved RPC POST, transport-only failure, and denied writes, but not cross-origin path collisions or missing/invalid origins.
-- Existing production workflow runs on main-targeting PRs and has a workflow-only lane for owner-marked changes limited to `.github/workflows/`, `apps/web/scripts/`, and `docs/`. This batch will use that read-only lane; no LIVE_DEMO credentials, authentication, role login, session creation, or production-write opt-in.
+- Existing production workflow runs on main-targeting PRs and has an owner-marked read-only evidence lane for `.github/workflows/`, `apps/web/scripts/`, and `docs/`, plus one narrowly scoped exact-file exception: `apps/web/src/lib/natural-live-error-evidence.mjs`. That file is the pure classifier support module consumed by the read-only audit; no broader `apps/web/src/lib/` path is permitted. The classifier test must enumerate the actual complete PR changed-file set and reject other `src/lib` files. No LIVE_DEMO credentials, authentication, role login, session creation, or production-write opt-in.
 - The existing merged-PR UI/UX-only resolver must explicitly recognize this branch so the post-merge workflow remains public/read-only and captures Home/Login and public plans against the exact deployed merge SHA. The natural authenticated WIRD-14 audit selector will remain disabled.
 - Current PR #473 evidence established the canonical Home hero, 8/40, 12/55, 16/70 USD admin-managed plans, 390/1440 geometry, and zero production mutations; this batch repeats that evidence against `cc7b174914f29945e967d0fb9f8fe65353832e15`, not against an old release.
 
@@ -44,14 +44,14 @@ PR: one Draft PR only; no Ready transition and no self-merge.
    - Route this exact branch through the existing owner-marked workflow-only read-only lane.
    - Add this exact branch to merged UI/UX-only post-deploy classification so the post-merge proof remains unauthenticated/read-only and is pinned to the exact merge SHA.
    - Do not enable the natural authenticated audit, role credentials, mascot matrices, session operations, or any production write path.
-7. `docs/evidence/post-473-production-and-wird14-origin-boundary-2026-12-29.md`
-   - Add exact-head CI, production readback, origin-classifier tests, artifacts, scope boundaries, and the unchanged map disposition after evidence is available.
+7. Exact-head evidence publication (PR conversation comment; no standalone evidence file)
+   - The initial plan proposed `docs/evidence/post-473-production-and-wird14-origin-boundary-2026-12-29.md`, but that file was not created and is explicitly withdrawn from this PR's deliverables. The exact-head package will instead be published as a PR #474 conversation comment after the final head's checks and artifacts are verified. The plan file records this correction; it is not itself evidence.
 
 ## Validation and acceptance
 
 - Focused Node tests for the evidence classifier and audit/workflow contracts.
 - Full `npm run check` and configured TypeScript builds via CI.
-- On one identical final PR head, require both build runs, validate, GitGuardian, preview-eligibility, and `live-production-qa` to finish SUCCESS; SKIPPED, absent, stale-head, or in-progress checks are not PASS.
+- On one identical final PR head, require both build runs, validate, GitGuardian, preview-eligibility, and `live-production-qa` to finish SUCCESS; SKIPPED, absent, stale-head, or in-progress checks are not PASS. Publish the complete exact-head evidence in the PR conversation comment; no separate evidence-doc file is claimed.
 - Live QA must pin the PR baseline to `cc7b174914f29945e967d0fb9f8fe65353832e15`, read production only, verify Home/Login at 390px and 1440px, canonical hero, dynamic public plans/fingerprints, and zero production writes/deletes/mutations. Authentication remains `none`; no role entry is clicked.
 - After a later Boss merge, require post-deploy public Home/Login and plans proof against the exact merge SHA; no authenticated audit is implied.
 - Keep WIRD-14 PARTIAL and the map at 20 PROVEN / 7 PARTIAL / 2 BLOCKED; Nusuk stays `parityStatus=not_signed_off`.
