@@ -86,7 +86,7 @@ Additional passing tests:
 - Later ordinary owner comment without marker invalidates an earlier PASS.
 - Edited latest owner comment is ordered by `updated_at`.
 
-Node syntax checks passed for evaluator, runner and test files. The first PR run exposed a bootstrap checkout defect: it checked out main, where the new test script did not yet exist. The log was inspected; the workflow was redesigned into a read-only PR-head bootstrap job and trusted-main privileged jobs (`pull_request_target` / `issue_comment`). The corrected exact-head run is the acceptance evidence. The workflow YAML parsed locally; GitHub Actions validation remains authoritative.
+Node syntax checks passed for evaluator, runner and test files. The first PR run (run 52473021584, head 73bfb7eb) exposed a bootstrap checkout defect: it checked out main, where the new test script did not yet exist. The job log was inspected and the workflow was redesigned into a read-only PR-head bootstrap job plus trusted-main privileged jobs (`pull_request_target` / `issue_comment`). The corrected implementation is now committed; its new exact-head GitHub Actions result, not the failed earlier run, is the acceptance evidence. The workflow YAML parsed locally; GitHub Actions validation remains authoritative.
 
 ## 6. Independence and settings limits
 

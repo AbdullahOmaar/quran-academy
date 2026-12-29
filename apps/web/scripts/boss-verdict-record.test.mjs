@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { evaluateBossVerdict } from "./boss-verdict-record.mjs";
 
 const OWNER = "AbdullahOmaar";
@@ -80,4 +81,31 @@ test("negative: edited latest owner record is ordered by updated_at", () => {
   const older = ownerComment(marker(HEAD), "2026-12-29T10:00:00Z", undefined, 1);
   const edited = ownerComment(marker(OLD_HEAD), "2026-12-29T09:00:00Z", "2026-12-29T10:02:00Z", 2);
   assert.equal(evaluate([edited, older]).reason, "stale_head");
+});
+
+const workflow = readFileSync(new URL("../../../.github/workflows/boss-verdict-record.yml", import.meta.url), "utf8");
+
+test("workflow re-evaluates after PR comments and supports manual recovery", () => {
+  assert.match(workflow, /issue_comment:\s*\n\s*types:\s*\[created, edited\]/);
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /pull_request_target:/);
+  assert.match(workflow, /cancel-in-progress:\s*false/);
+});
+
+test("PR bootstrap uses the exact PR head with read-only permissions", () => {
+  const bootstrap = workflow.split("  trusted_pr_gate:")[0];
+  assert.match(bootstrap, /name: Boss verdict record \(bootstrap\)/);
+  assert.match(bootstrap, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/);
+  assert.match(bootstrap, /pull-requests:\s*read/);
+  assert.doesNotMatch(bootstrap, /pull-requests:\s*write|checks:\s*write/);
+  assert.match(bootstrap, /MODE: evaluate/);
+});
+
+test("privileged paths check out trusted main and never check out PR code", () => {
+  const trusted = workflow.slice(workflow.indexOf("  trusted_pr_gate:"));
+  assert.match(trusted, /ref: main/);
+  assert.match(trusted, /persist-credentials: false/);
+  assert.match(trusted, /checks:\s*write/);
+  assert.match(trusted, /pull-requests:\s*write/);
+  assert.doesNotMatch(trusted, /github\.event\.pull_request\.head\.sha/);
 });

@@ -64,7 +64,7 @@ if (mode === "gate") {
     verdict.commentUrl ? `Verdict comment: ${verdict.commentUrl}` : "Verdict comment: none",
     "",
     "This check binds a written owner verdict to the current head. It does not establish reviewer independence.",
-  ].join("\\n");
+  ].join("\n");
   const output = {
     title: verdict.passed ? "Exact-head Boss PASS recorded" : `Boss PASS required (${verdict.reason})`,
     summary,
