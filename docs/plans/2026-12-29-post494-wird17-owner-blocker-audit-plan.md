@@ -20,14 +20,15 @@ Audit **WIRD-17 — teacher waiting / next assigned class** as the next partial 
 
 1. This plan: `docs/plans/2026-12-29-post494-wird17-owner-blocker-audit-plan.md`.
 2. One evidence disposition: `docs/evidence/post494-wird17-owner-blocker-audit-2026-12-29.md`, recording inspected source/tests, historical live evidence provenance, current owner gate, exact missing evidence, and why the map remains unchanged.
-3. One focused contract test: `apps/web/scripts/wird-17-owner-blocker-disposition.test.mjs`, guarding the documented fail-closed requirements and ensuring this audit does not weaken the authenticated owner gate or introduce synthetic session evidence.
+
+The existing `wird-17-calendar-next-session-recovery.test.mjs` and `wird-17-teacher-waiting-dark-contract.test.mjs` already cover the source contract and are already part of the canonical `npm run check`; this batch will run them rather than duplicate them.
 
 No application UI, landing page, prices, plan administration, Bottom Sheets, Nusuk parity, database, workflow secrets, schema, RLS, migrations, or production data will be changed.
 
 ## Verification
 
 - Inspect current main source, tests, owner-gated audit, workflow authorization logic, and prior evidence before editing.
-- Run the focused Node test and the repository's canonical `npm run check` / build checks through CI on the exact PR head.
+- Run the existing `wird-17-calendar-next-session-recovery.test.mjs` and `wird-17-teacher-waiting-dark-contract.test.mjs` via the repository's canonical `npm run check` / build checks through CI on the exact PR head.
 - Run standard live-production QA only in its existing read-only lane; any authenticated WIRD-17 step that is owner-gated or skipped remains **SKIPPED**, not PASS.
 - Confirm zero production writes/deletes and zero Supabase mutations.
 - Confirm PR base/head, diff, and all required terminal check results against one immutable full SHA before publishing the evidence packet.
