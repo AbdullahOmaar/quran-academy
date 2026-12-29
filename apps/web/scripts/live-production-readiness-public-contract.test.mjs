@@ -95,3 +95,36 @@ test('production Home verifies the approved Arabic hero phrase at both live view
   assert.ok(script.includes('heroText });'), 'the exact observed hero must be recorded in the artifact summary');
   assert.ok(script.includes('Public Home hero did not match the approved Arabic phrase'), 'a mismatch must fail live QA');
 });
+
+
+test('strict post-#467 production proof records and rejects browser console errors', () => {
+  assert.ok(script.includes("process.env.VERIFY_LIVE_CONSOLE_ERRORS === 'true'"));
+  assert.ok(script.includes("page.on('console', message =>"));
+  assert.ok(script.includes("if (message.type() === 'error')"));
+  assert.ok(script.includes('consoleErrors.push({ viewport: viewport.label, message: message.text() })'));
+  assert.ok(script.includes('strictConsoleErrors && consoleErrors.length'));
+  assert.ok(script.includes('strictConsoleErrors,'));
+  assert.ok(script.includes('consoleErrors,'));
+});
+
+test('post-#467 exact production proof captures Home/Login and dynamic packages at both widths without auth or writes', () => {
+  const branch = 'fix/wird-14-learning-catalog-options-resilience-2026-12-27';
+  const stepStart = roleMushafWorkflow.indexOf('id: post467_live_public_readiness');
+  const stepEnd = roleMushafWorkflow.indexOf('      - name: Upload post-#467 exact-production Home/Login evidence', stepStart);
+  const step = roleMushafWorkflow.slice(stepStart, stepEnd);
+  assert.ok(stepStart >= 0 && stepEnd > stepStart);
+  for (const marker of [
+    "github.event.pull_request.head.ref == '" + branch + "'",
+    "LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev",
+    'CF_PAGES_COMMIT_SHA: ${{ github.event.pull_request.base.sha }}',
+    "VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'true'",
+    "VERIFY_LIVE_PUBLIC_PLAN_PRICES: 'true'",
+    "VERIFY_LIVE_CONSOLE_ERRORS: 'true'",
+    'scripts/live-production-readiness.mjs'
+  ]) assert.ok(step.includes(marker), 'post-#467 live proof must include ' + marker);
+  assert.ok(!step.includes('LIVE_DEMO_') && !step.includes('VITE_ACADEMY_DEMO_ACCESS') && !step.includes('.click('));
+  const upload = roleMushafWorkflow.slice(stepEnd, roleMushafWorkflow.indexOf('      - name: Build PR preview for candidate live role proofs', stepEnd));
+  assert.ok(upload.includes('post467-live-home-login-'));
+  assert.ok(upload.includes('apps/web/artifacts/live-production-readiness/'));
+  assert.ok(upload.includes('if-no-files-found: error'));
+});
