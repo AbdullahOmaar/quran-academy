@@ -35,39 +35,42 @@ export default function StudentLessonPrepCard({ studentId, session }: Props) {
       setFocusDataState('unavailable')
       return () => { active = false }
     }
+
     setHomeworkDataState('loading')
     setFocusDataState('loading')
-    Promise.allSettled([
-      loadLearningHomework(studentId),
-      loadLearningAssessments(studentId),
-      loadLearningAssessmentErrors(studentId),
-    ]).then(([homeworkResult, assessmentsResult, errorsResult]) => {
-      if (!active) return
+
+    const loadHomework = async () => {
       try {
-        if (homeworkResult.status === 'fulfilled') {
-          setHomework(selectStudentLessonHomework(homeworkResult.value, studentId))
-          setHomeworkDataState('ready')
-        } else {
-          setHomework(null)
-          setHomeworkDataState('unavailable')
-        }
+        const rows = await loadLearningHomework(studentId)
+        if (!active) return
+        setHomework(selectStudentLessonHomework(rows, studentId))
+        setHomeworkDataState('ready')
       } catch {
+        if (!active) return
         setHomework(null)
         setHomeworkDataState('unavailable')
       }
+    }
+
+    const loadFocus = async () => {
       try {
-        if (assessmentsResult.status === 'fulfilled' && errorsResult.status === 'fulfilled') {
-          setFocus(deriveStudentRecurringFocus({ studentId, assessments: assessmentsResult.value, errors: errorsResult.value }))
-          setFocusDataState('ready')
-        } else {
-          setFocus([])
-          setFocusDataState('unavailable')
-        }
+        const [assessments, errors] = await Promise.all([
+          loadLearningAssessments(studentId),
+          loadLearningAssessmentErrors(studentId),
+        ])
+        if (!active) return
+        setFocus(deriveStudentRecurringFocus({ studentId, assessments, errors }))
+        setFocusDataState('ready')
       } catch {
+        if (!active) return
         setFocus([])
         setFocusDataState('unavailable')
       }
-    })
+    }
+
+    void loadHomework()
+    void loadFocus()
+
     return () => { active = false }
   }, [studentId, reloadToken])
   const homeworkState = homework ? homeworkLifecycleState(homework) : ''
