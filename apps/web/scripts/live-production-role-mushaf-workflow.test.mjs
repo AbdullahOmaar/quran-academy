@@ -958,5 +958,10 @@ test('post-#469 WIRD-14 retry continuity PR remains UI/UX-only and never opts in
   assert.ok(mergedClassifier?.includes('.head.ref == "' + branch + '"'), 'the exact deployed merge SHA must resolve to the UI/UX-only branch');
   assert.ok(caseStart >= 0 && lines[caseStart + 1]?.includes(branch) && lines[caseStart + 2]?.includes('ui_ux_only=true'), 'post-deploy classification must remain read-only');
   assert.ok(!workflow.includes('if [ "$PR_HEAD_REF" = "' + branch + '" ] ||'), 'do not enable natural WIRD-14/28 audit for this branch');
+  const strictProductionStart = workflow.indexOf('id: post467_live_public_readiness');
+  const strictProductionEnd = workflow.indexOf('name: Upload post-#468 exact-production Home/Login evidence', strictProductionStart);
+  const strictProductionStep = workflow.slice(strictProductionStart, strictProductionEnd);
+  assert.ok(strictProductionStep.includes("github.event.pull_request.head.ref == '" + branch + "'"), 'this branch must run the dedicated exact-production public proof');
+  assert.ok(strictProductionStep.includes("VERIFY_LIVE_CONSOLE_ERRORS: 'true'"), 'the exact-production run must enforce a strict zero-console-error gate');
   assert.ok(!workflow.includes('if [ "$PR_HEAD_REF" = "' + branch + '" ]; then wird17_18_readonly=true'), 'do not enable WIRD-17/18 authenticated readiness');
 });
