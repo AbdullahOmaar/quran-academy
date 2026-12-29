@@ -787,40 +787,39 @@ test('candidate preview uses the shared same-repository prefix gate and keeps de
   assert.equal(writeEnv.includes('qa/wird-preview-prefix-guard'), false, 'this preview branch is not added to the production write allowlist')
 })
 
-test('preview eligibility executes fail-closed before the credential-bearing live QA job', () => {
+test('preview eligibility executes the trusted shared branch policy fail-closed before live QA credentials', () => {
   const start = workflow.indexOf('  preview-eligibility:')
   const end = workflow.indexOf('  live-production-qa:', start)
   assert.ok(start >= 0 && end > start, 'preflight is declared before live-production-qa')
   const job = workflow.slice(start, end)
-  assert.ok(job.includes('permissions: {}'), 'preflight has no token permissions')
-  assert.equal(/uses:|secrets\.|GH_TOKEN|actions\/checkout/.test(job), false, 'preflight does not checkout or access credentials')
+  assert.ok(job.includes('permissions:\\n      contents: read'), 'preflight has only read access')
+  assert.doesNotMatch(job, /secrets\\.|GH_TOKEN/, 'preflight cannot access secrets or a write token')
+  assert.ok(job.includes('ref: ${{ github.event.pull_request.base.sha }}'), 'policy is checked out from trusted base SHA, not candidate head')
+  assert.ok(job.includes('sparse-checkout: .github/scripts/branch-prefix-policy.mjs'))
+  assert.ok(job.includes('persist-credentials: false'))
+  assert.ok(job.indexOf('id: repository_guard') < job.indexOf('uses: actions/checkout@v4'), 'fork/base checks happen before checkout')
   assert.ok(workflow.includes('needs: preview-eligibility'), 'live QA cannot start unless preflight succeeds')
   const lines = job.split(String.fromCharCode(10))
-  const runAt = lines.findIndex(line => line.trim() === 'run: |')
-  assert.ok(runAt >= 0, 'preflight contains an executable policy')
+  const policyStep = lines.findIndex(line => line.includes('id: policy'))
+  const runAt = lines.findIndex((line,index) => index > policyStep && line.trim() === 'run: |')
+  assert.ok(policyStep >= 0 && runAt > policyStep, 'shared policy is a distinct post-checkout step')
   const script = lines.slice(runAt + 1).map(line => line.startsWith('          ') ? line.slice(10) : line.trimEnd()).join(String.fromCharCode(10))
   const policyPath = fileURLToPath(new URL('../../../.github/scripts/branch-prefix-policy.mjs', import.meta.url))
   assert.ok(job.includes('BRANCH_PREFIX_POLICY_SCRIPT:'))
-  assert.ok(script.includes('node "$BRANCH_PREFIX_POLICY_SCRIPT" "$HEAD_REF"'), 'workflow executes the shared prefix policy before credentials')
+  assert.ok(script.includes('node "$BRANCH_PREFIX_POLICY_SCRIPT" "$HEAD_REF"'))
   const run = (patch = {}) => spawnSync('bash', ['-c', script], { encoding: 'utf8', env: {
-    ...process.env, EVENT_NAME: 'pull_request', BASE_REF: 'main',
-    HEAD_REPOSITORY: 'AbdullahOmaar/quran-academy', BASE_REPOSITORY: 'AbdullahOmaar/quran-academy',
-    HEAD_REF: 'qa/example', BRANCH_PREFIX_POLICY_SCRIPT: policyPath, GITHUB_OUTPUT: '/dev/null', ...patch
+    ...process.env, HEAD_REF: 'qa/example', BRANCH_PREFIX_POLICY_SCRIPT: policyPath, GITHUB_OUTPUT: '/dev/null', ...patch
   }})
   for (const prefix of LOCAL_PREVIEW_BRANCH_PREFIXES) {
     assert.equal(run({ HEAD_REF: prefix + 'example' }).status, 0, 'canonical policy accepts ' + prefix)
   }
-  assert.equal(run({ HEAD_REF: 'fix/example' }).status, 0, 'same-repository fix/ PR is eligible')
-  assert.notEqual(run({ HEAD_REPOSITORY: 'attacker/quran-academy' }).status, 0, 'fork PR is rejected')
-  assert.notEqual(run({ HEAD_REF: 'release/example' }).status, 0, 'unapproved prefix is rejected')
-  assert.notEqual(run({ HEAD_REF: 'ops-write/owner-approved' }).status, 0, 'unapproved ops prefix is rejected before preview credentials')
+  assert.equal(run({ HEAD_REF: 'fix/example' }).status, 0)
+  assert.notEqual(run({ HEAD_REF: 'release/example' }).status, 0)
+  assert.notEqual(run({ HEAD_REF: 'ops-write/owner-approved' }).status, 0, 'unapproved prefix is rejected')
   assert.notEqual(run({ HEAD_REF: 'QA/example' }).status, 0, 'case variants remain rejected')
-  assert.notEqual(run({ BASE_REF: 'develop' }).status, 0, 'non-main base is rejected')
-  assert.notEqual(run({ EVENT_NAME: 'push' }).status, 0, 'non-PR event is rejected')
   const directNegative = spawnSync('node', [policyPath, 'release/not-approved'], { encoding: 'utf8' })
-  assert.notEqual(directNegative.status, 0, 'the shared CLI itself must reject an unapproved prefix')
+  assert.notEqual(directNegative.status, 0, 'the shared CLI itself rejects an unapproved prefix')
 })
-
 test('WIRD-18 PR #452 remains read-only and cannot opt into production writes',()=>{
  const branch='fix/wird-18-postponement-identity-order-2026-12-28';
  const lines=workflow.split(String.fromCharCode(10));
