@@ -7,7 +7,7 @@ export const LOCAL_PREVIEW_BRANCH_PREFIXES = Object.freeze([
 ])
 
 export function isLocalPreviewBranch(branch) {
-  const normalized = typeof branch === 'string' ? branch.trim().toLowerCase() : ''
+  const normalized = typeof branch === 'string' ? branch.trim() : ''
   return Boolean(normalized) && LOCAL_PREVIEW_BRANCH_PREFIXES.some(prefix => normalized.startsWith(prefix))
 }
 
