@@ -128,7 +128,7 @@ test('WIRD-088 demo title translations stay in the lazy fixture chunk and regist
  const app=read('../src/App.tsx');
  const demo=read('../src/lib/academy-demo-data.ts');
  assert.match(demo,/export const demoSessionTitleTranslations:Record<string,string>/);
- assert.match(src,/export const sessionTextEnglish:Record<string,string>/);
+ assert.match(sessionSource,/export const sessionTextEnglish:Record<string,string>/);
  assert.match(demo,/import \{ sessionTextEnglish \} from '.\/session-utils'/);
  assert.match(demo,/Object\.assign\(sessionTextEnglish,demoSessionTitleTranslations\)/);
  assert.match(app,/import\('\.\/lib\/academy-demo-data'\)/);
