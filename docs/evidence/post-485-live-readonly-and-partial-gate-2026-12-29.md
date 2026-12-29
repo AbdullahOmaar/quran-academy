@@ -56,8 +56,13 @@ Artifact list: [run 52505110550](https://github.com/AbdullahOmaar/quran-academy/
 ## 4. Main TypeScript build — separate CI evidence
 
 - Exact-main TypeScript build run [52505066763](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52505066763) targets the same SHA `048e328d490229d7a236fab9852696ba5e59705e`.
-- At initial evidence capture, run status was `IN_PROGRESS`. Steps 1–30 were terminal SUCCESS, including `npm run build`, `npm run check`, evidence/archive guards, preview audits, and axe-core audit. Step 31 (responsive profile screenshot/shell-geometry audit) was still `IN_PROGRESS`; later steps remained pending.
-- No terminal TypeScript build SUCCESS is claimed in this record at this capture point. Recheck the run before publishing the PR exact-head evidence package and amend this record only if a terminal result is observed. Build, deployment, and live-readiness are separate evidence classes.
+- Re-polled to terminal SUCCESS: job `build` completed **50/50 steps**, with no failed or skipped steps. `npm run build`, `npm run check`, evidence/archive guards, axe-core, Bottom Sheet checks, role journeys, and visual evidence steps all concluded SUCCESS.
+- The full student/teacher/admin journey was `scenario-flow.mjs` on local `127.0.0.1:4173` only; the script rejects non-local origins and blocks non-GET/HEAD/OPTIONS Supabase requests. The desktop role visual tour explicitly states `PRODUCTION DEMO MODE; AUTHENTICATED DATA NOT CLAIMED`. This main build is CI/local-preview evidence, not authenticated production-role evidence.
+- Main-build artifacts:
+  - `responsive-profile-visual-proof`: ID `18138409181`, ZIP SHA-256 `93a47c9ffea4a62d70c672fba01a10c5d1302e173771d94f3a921728dfb5ece0`.
+  - `wird17-teacher-waiting-dark`: ID `18137249607`, ZIP SHA-256 `3412a0d588bf8fa65b129c27870b1ea6bcec5fa176294487cf96aa6ddcb94be7`.
+  - `wird14-learning-matrix`: ID `18136958634`, ZIP SHA-256 `1dd8bda5525401f1b9b60e30258fe1999f42aebadd3e7407e94045e42457134e`.
+- Build, deployment, and live-readiness remain separate evidence classes; the successful build does not upgrade authenticated live-route or partial-item claims.
 
 ## 5. Partial-item eligibility recheck
 
