@@ -11,7 +11,7 @@ const timestampOf = value => {
   // Date.parse treats timestamps without an offset as device-local time.
   // Persisted created_at values must carry Z or an explicit numeric offset
   // so every teacher sees the same deterministic request order.
-  if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/i.test(normalized)) return null
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i.test(normalized)) return null
   const timestamp = Date.parse(normalized)
   return Number.isFinite(timestamp) ? timestamp : null
 }
