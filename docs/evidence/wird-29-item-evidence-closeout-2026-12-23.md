@@ -461,3 +461,13 @@ The post-#381 readback carries an aggregate of 20/6/3, but its item-level notes 
 - الخطوة الطبيعية المصادقة لـWIRD-14/WIRD-28 كانت SKIPPED؛ لم يُرصد backend error طبيعي. لذا WIRD-14 تبقى PARTIAL، ولا ترقية. يجب إعادة تشغيل audit على رأس #492 النهائي بعد تحديث هذا السجل.
 - WIRD-18 تبقى PARTIAL حتى يثبت طلب تأجيل حي كامل وقرار/دورة حياة محفوظة. خريطة الأدلة تظل **20 PROVEN / 7 PARTIAL / 2 BLOCKED**.
 - نُسك يظل `not_signed_off`، واللاندنج لم تتغير، والباقات ديناميكية ومقروءة فقط، لا أسرار أو auth أو production writes/deletes أو Supabase mutations. #200 مؤجل ولم يُلمس.
+
+
+## متابعة ما بعد #492 — WIRD-18 تقويم طوابع الطلبات (2026-12-29)
+
+- #492 اندمج إلى `main` عند `151db3aa268748e03f5efae507d56a012371bb9d`. تحقق الإنتاج للقراءة فقط في run [52561115827](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52561115827) على الرأس نفسه: `expectedSha=deployedSha=151db3aa268748e03f5efae507d56a012371bb9d`، version `2.0.0`، الباندل `/assets/index-BaMok3s7.js` HTTP 200، Home و`/login` عند 390/1440، widths مطابقة للـviewport، والهيرو المعتمد. الباقات الإدارية الديناميكية المقروءة: 8/40 و12/55 و16/70 USD. `rawBackendError=false`، `consoleErrors=[]`، `runtimeErrors=[]`، `authentication=none`، وكتابات/حذف الإنتاج = 0/0، ولا Supabase mutations. `strictConsoleErrors=false`؛ لا ندعي strict-console gate.
+- **شريحة WIRD-18 واحدة:** فحص `timestampOf` كشف أن `Date.parse` يقبل بعض التواريخ المستحيلة ويطبّعها (مثل 30 فبراير إلى مارس و31 أبريل إلى مايو)، رغم وجود timezone صريح. أضيف تحقق تقويمي/زمني قبل التحويل؛ التاريخ/الوقت/الإزاحة المستحيلة تُعامل metadata غير صالحة وتذهب بعد القيم الصحيحة مع الحفاظ على ترتيبها الأصلي. تمت إضافة حالات regression للتواريخ المستحيلة، أوقات غير صالحة، leap day، سنة صفر، offsets صحيحة، وثبات الترتيب.
+- تحقق محلي محدود لمنطق JavaScript المعزول أكد رفض الحالات المستحيلة وقبول leap day وoffset صالح. لا يُحسب هذا بدل اختبارات المشروع أو CI؛ نتائج exact-head تُسجل بعد اكتمالها.
+- **لا ترقية WIRD-18:** لا يوجد طلب تأجيل إنتاجي حقيقي غير صفري أو دورة حياة قرار محفوظة مصرح بها. لم يُنشأ/يُعدّل/يُعتمد/يُرفض أي طلب. تظل WIRD-18 PARTIAL.
+- خريطة الأدلة تظل **20 PROVEN / 7 PARTIAL / 2 BLOCKED**. WIRD-14 تظل PARTIAL لغياب natural authenticated backend error؛ نُسك `not_signed_off`.
+- لا مصادقة إنتاجية أو LIVE_DEMO، لا production writes/deletes، لا Supabase mutation أو schema/RLS/migration/secrets أو cleanup. اللاندنج العامة والباقات وBottom Sheets لم تتغير. #200 مؤجل ولم يُلمس.
