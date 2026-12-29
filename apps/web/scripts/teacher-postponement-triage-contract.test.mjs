@@ -36,12 +36,12 @@ test('App imports and ships the directly tested canonical postponement dedupe ut
 })
 
 test('postponement date labels use the shared fail-closed formatter for both stored dates',()=>{
- assert.match(component,/formatPostponementDate/)\n assert.match(component,/import \\{ readLanguage \\} from/)
+ assert.match(component,/formatPostponementDate/)
+ assert.ok(component.includes("import { readLanguage } from './i18n'"))
  assert.match(component,/formatPostponementDate\(request\.originalDate,readLanguage\(\)\)/)
  assert.match(component,/formatPostponementDate\(request\.proposedDate,readLanguage\(\)\)/)
  assert.doesNotMatch(component,/new Date\(value\+'T12:00:00'\)/)
 })
-
 test('the pure date formatter is declared for TypeScript consumers',()=>{
  assert.match(declaration,/formatPostponementDate\(\s*value: unknown,\s*language\?: 'ar' \| 'en'/)
 })
