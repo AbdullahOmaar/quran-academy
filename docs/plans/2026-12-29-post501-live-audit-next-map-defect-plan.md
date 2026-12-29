@@ -108,3 +108,8 @@ After moving fixture title data into the lazy module, both exact-head builds sti
 - Preserve the same lazy map and registration timing.
 - Reuse the existing general English dictionary as the module-level mutable registry: move it out of the per-call helper, and have the setter `Object.assign` the lazy fixture entries into that same object. This removes the second map and second lookup while also avoiding rebuilding the base dictionary on every call.
 - Keep all budget thresholds unchanged. The same exact-title and unknown-title regression tests remain required.
+
+
+## Correction to registry refactor — 2026-12-29
+
+The first attempt to move the dictionary to module scope introduced a malformed duplicate `export` and truncated adjacent helper exports because the scripted splice used a stale character offset after inserting the registry block. Both push and PR TypeScript checks correctly caught it (`TS2305`, `TS1030`). Restore the complete helper from the immediately preceding valid commit and apply the refactor using exact block replacements, not offset slicing. Keep all other files and the planned behavior unchanged; then rerun exact-head builds and preview.
