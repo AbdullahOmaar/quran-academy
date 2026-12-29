@@ -48,7 +48,7 @@ test('first-load failures stay unavailable while retries retain previously succe
 test('the panel distinguishes loading, partial, unavailable, timezone and derivation failure', async () => {
   const panel = await readFile(new URL('../src/StudentLearningInsightsPanel.tsx', import.meta.url), 'utf8')
   const loop = await readFile(new URL('../src/LearningLoopPanel.tsx', import.meta.url), 'utf8')
-  assert.match(loop, /resolveStudentInsightsLoadState\(results\)/)
+  assert.match(loop, /resolveStudentInsightsRetrySnapshot\(\s*results,/)
   assert.match(loop, /setLearningInsightsLoadState\('loading'\)/)
   assert.match(loop, /loadState=\{learningInsightsLoadState\}/)
   assert.match(loop, /onRetry=\{\(\) =>/)
@@ -108,6 +108,7 @@ test('each insight section is guarded by the sources it actually depends on', as
   assert.match(loop, /if\(active\)\{setPlanDaysLoadState\('unavailable'\)/)
   assert.match(loop, /sourceAvailability=\{learningInsightsSources\}/)
   assert.match(loop, /daysLoadState=\{planDaysLoadState\}/)
+  assert.match(loop, /if\(!retrySnapshot\.sourceAvailability\.plans\)\{setPlans\(\[\]\);setSelectedPlan\(''\)\}/)
 })
 
 
