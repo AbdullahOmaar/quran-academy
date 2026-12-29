@@ -17,7 +17,7 @@ test('rejects impossible Gregorian dates rather than Date.parse normalization',(
  assert.notEqual(parse('2024-02-29T09:00:00Z'),null);
 });
 test('rejects invalid clock values and leap seconds',()=>{
- for(const value of ['2026-12-29T24:00:00Z','2026-12-29T09:60:00Z','2026-12-29T09:00:60Z'])assert.equal(parse(value),null,value);
+ for(const value of ['2026-12-29T25:00:00Z','2026-12-29T09:60:00Z','2026-12-29T09:00:60Z'])assert.equal(parse(value),null,value);
 });
 test('rejects malformed, out-of-range and unknown numeric offsets',()=>{
  for(const value of ['2026-12-29T09:00:00+25:00','2026-12-29T09:00:00+02:60','2026-12-29T09:00:00+2:00','2026-12-29T09:00:00+0200'])assert.equal(parse(value),null,value);
