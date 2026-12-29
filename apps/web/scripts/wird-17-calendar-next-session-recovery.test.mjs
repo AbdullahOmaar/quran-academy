@@ -161,3 +161,11 @@ test('time-only metadata retains strict 24-hour HH:mm validation and a safe fall
  for(const value of ['24:00','09:60','9:30','09:3',''])assert.equal(strictTime.test(value),false)
  assert.ok(sessionUtils.includes("typeof time==='string'&&")&&sessionUtils.includes('formatTime(time):missingTime'))
 })
+
+test('academy-local session timing fails closed when timezone metadata is missing',()=>{
+ const start= sessionUtils.match(/export function academyDateTimeEpoch\([\\s\\S]*?\\n}/)?.[0]||''
+ assert.match(start,/if\\(!timezone\\)return Number\\.NaN/)
+ assert.doesNotMatch(start,/new Date\\(date\\+'T'\\+time/)
+ assert.match(sessionUtils,/export function sessionStartEpoch\\(session:SessionRecord\\)\\{const persisted=Date\\.parse\\(session\\.startsAt\\|\\|''\\);return Number\\.isFinite\\(persisted\\)\\?persisted:academyDateTimeEpoch/)
+ assert.match(sessionUtils,/academyLocalDateTimeToUtc\\(date\\+'T'\\+time,timezone\\)/)
+})
