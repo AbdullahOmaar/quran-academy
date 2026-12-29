@@ -2,6 +2,20 @@ import { readLanguage } from '../i18n'
 import { formatTime } from './formatters'
 import { academyLocalDateTimeToUtc, parseStrictPersistedInstant } from './timezone'
 
+export const sessionTextEnglish:Record<string,string>={
+  'حفظ ومراجعة سورة البقرة':'Memorization and review of Surah Al-Baqarah',
+  'مراجعة جزء عمّ':'Review of Juz Amma',
+  'تصحيح التلاوة وأحكام النون الساكنة':'Quran recitation and Noon Sakinah rules',
+  'تسميع سورة الكهف':'Recitation of Surah Al-Kahf',
+  'حفظ سورة يس':'Memorization of Surah Ya-Sin',
+  'مراجعة سورة الفاتحة وأوائل البقرة':'Review of Al-Fatihah and the beginning of Al-Baqarah',
+  'تسميع جزء تبارك':'Recitation of Juz Tabarak',
+  'إتقان مخارج الحروف':'Mastering Arabic letter articulation',
+  'مراجعة وتثبيت الحفظ':'Review and reinforcement of memorization',
+  'يوسف محمد':'Youssef Mohamed','مريم علي':'Mariam Ali','عمر خالد':'Omar Khaled','خالد سمير':'Khaled Samir','سارة محمود':'Sara Mahmoud',
+  'الشيخ أحمد عبد الرحمن':'Sheikh Ahmed Abdelrahman','الأستاذة مريم خالد':'Ms. Mariam Khaled','الشيخ حسن علي':'Sheikh Hassan Ali'
+ };
+
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}
 const uiText=(ar:string,en:string)=>readLanguage()==='en'?en:ar
 function sessionDateLabel(date:string){return new Date(date+'T12:00:00Z').toLocaleDateString(readLanguage()==='en'?'en-US':'ar-EG',{day:'numeric',month:'long',timeZone:'UTC'})}
@@ -60,21 +74,8 @@ export function safeSessionText(value:unknown,fallback:string){
  // Keep the human title, never expose the implementation identifier in cards or calendars.
  const text=raw.replace(/\s*[—–|·-]\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,'').trim();
  if(!text)return fallback;
- if(readLanguage()!=='en'||!/[\\u0600-\\u06FF]/u.test(text))return text;
- const english:Record<string,string>={
-  'حفظ ومراجعة سورة البقرة':'Memorization and review of Surah Al-Baqarah',
-  'مراجعة جزء عمّ':'Review of Juz Amma',
-  'تصحيح التلاوة وأحكام النون الساكنة':'Quran recitation and Noon Sakinah rules',
-  'تسميع سورة الكهف':'Recitation of Surah Al-Kahf',
-  'حفظ سورة يس':'Memorization of Surah Ya-Sin',
-  'مراجعة سورة الفاتحة وأوائل البقرة':'Review of Al-Fatihah and the beginning of Al-Baqarah',
-  'تسميع جزء تبارك':'Recitation of Juz Tabarak',
-  'إتقان مخارج الحروف':'Mastering Arabic letter articulation',
-  'مراجعة وتثبيت الحفظ':'Review and reinforcement of memorization',
-  'يوسف محمد':'Youssef Mohamed','مريم علي':'Mariam Ali','عمر خالد':'Omar Khaled','خالد سمير':'Khaled Samir','سارة محمود':'Sara Mahmoud',
-  'الشيخ أحمد عبد الرحمن':'Sheikh Ahmed Abdelrahman','الأستاذة مريم خالد':'Ms. Mariam Khaled','الشيخ حسن علي':'Sheikh Hassan Ali'
- };
- return english[text]||text;
+ if(readLanguage()!=='en'||!/[\u0600-\u06FF]/u.test(text))return text;
+ return sessionTextEnglish[text]||text;
 }
 export function safeSessionTime(time:unknown,duration:unknown,missingTime:string,missingDuration:string,minuteLabel:string){const safeTime=typeof time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time)?formatTime(time):missingTime;const safeDuration=typeof duration==='number'&&Number.isFinite(duration)&&duration>0?duration+' '+minuteLabel:missingDuration;return safeTime+' · '+safeDuration}
 export function safeSessionDay(date:unknown,fallback:string){try{return new Date(date as string).toISOString().slice(0,10)===date?sessionDateLabel(date as string):fallback}catch{return fallback}}

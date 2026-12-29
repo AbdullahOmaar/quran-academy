@@ -58,9 +58,10 @@ async function openTeacherCalendar(language) {
 
 async function assertFallback(page, language) {
   const rows = await page.locator('.class-row').allInnerTexts();
+  const student = language === 'ar' ? 'مريم علي' : 'Mariam Ali';
   const title = language === 'ar' ? 'حصة بدون عنوان' : 'Untitled class';
   const duration = language === 'ar' ? 'المدة غير محددة' : 'Duration not set';
-  const row = rows.find(text => text.includes('مريم علي') && text.includes(title));
+  const row = rows.find(text => text.includes(student) && text.includes(title));
   if (!row || !row.includes(duration) || /undefined|null/.test(row)) {
     const actual = await page.evaluate(() => ({
       lang: document.documentElement.lang,

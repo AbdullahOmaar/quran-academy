@@ -123,3 +123,49 @@ test('WIRD-091 repeatable quick-access proof covers student, teacher, and admin 
  assert.match(script,/document\.documentElement\.scrollWidth/);
  assert.match(script,/page\.screenshot/);
 });
+
+test('WIRD-088 demo title translations stay in the lazy fixture chunk and register before hydration',()=>{
+ const app=read('../src/App.tsx');
+ const demo=read('../src/lib/academy-demo-data.ts');
+ assert.match(demo,/export const demoSessionTitleTranslations:Record<string,string>/);
+ assert.match(sessionSource,/export const sessionTextEnglish:Record<string,string>/);
+ assert.match(demo,/import \{ sessionTextEnglish \} from '.\/session-utils'/);
+ assert.match(demo,/Object\.assign\(sessionTextEnglish,demoSessionTitleTranslations\)/);
+ assert.match(app,/import\('\.\/lib\/academy-demo-data'\)/);
+ assert.doesNotMatch(app,/setDemoSessionTextTranslations/);
+ for(const title of ['مراجعة سورة البقرة وإتقان المدود','تسميع ومراجعة الورد اليومي','نور البيان وتأسيس القراءة','حفظ سورة آل عمران','مراجعة الحروف والكلمات','تسميع سورة الفاتحة وأوائل البقرة','مراجعة سورة الملك','تأسيس القراءة — الحروف المتشابهة'])assert.ok(demo.includes(title),title);
+});
+
+test('WIRD-088 teacher calendar fallback proof selects the localized student name',()=>{
+ const calendar=read('./teacher-calendar-metadata.mjs');
+ assert.match(calendar,/const student = language === 'ar' \? 'مريم علي' : 'Mariam Ali'/);
+ assert.match(calendar,/text\.includes\(student\) && text\.includes\(title\)/);
+});
+
+test('WIRD-088 English session summaries translate known Arabic titles and names',()=>{
+ assert.equal(sessions.safeSessionText('حفظ ومراجعة سورة البقرة','Untitled class'),'Memorization and review of Surah Al-Baqarah');
+ assert.equal(sessions.safeSessionText('مريم علي','Unknown student'),'Mariam Ali');
+ assert.equal(sessions.safeSessionText('حفظ ومراجعة سورة البقرة — 123e4567-e89b-12d3-a456-426614174000','Untitled class'),'Memorization and review of Surah Al-Baqarah');
+ Object.assign(sessions.sessionTextEnglish,{
+  'مراجعة سورة البقرة وإتقان المدود':'Al-Baqarah review & madd',
+  'تسميع ومراجعة الورد اليومي':'Daily wird recitation & review',
+  'نور البيان وتأسيس القراءة':'Noor Al-Bayan reading',
+  'حفظ سورة آل عمران':'Aal-Imran memorization',
+  'مراجعة الحروف والكلمات':'Letters and words review',
+  'تسميع سورة الفاتحة وأوائل البقرة':'Al-Fatihah & Al-Baqarah recitation',
+  'مراجعة سورة الملك':'Al-Mulk review',
+  'تأسيس القراءة — الحروف المتشابهة':'Similar-letter reading'
+ });
+ const seededTitles=[
+  ['مراجعة سورة البقرة وإتقان المدود','Al-Baqarah review & madd'],
+  ['تسميع ومراجعة الورد اليومي','Daily wird recitation & review'],
+  ['نور البيان وتأسيس القراءة','Noor Al-Bayan reading'],
+  ['حفظ سورة آل عمران','Aal-Imran memorization'],
+  ['مراجعة الحروف والكلمات','Letters and words review'],
+  ['تسميع سورة الفاتحة وأوائل البقرة','Al-Fatihah & Al-Baqarah recitation'],
+  ['مراجعة سورة الملك','Al-Mulk review'],
+  ['تأسيس القراءة — الحروف المتشابهة','Similar-letter reading']
+ ];
+ for(const [arabic,english] of seededTitles)assert.equal(sessions.safeSessionText(arabic,'Untitled class'),english,arabic);
+ assert.equal(sessions.safeSessionText('عنوان عربي غير موجود في القاموس','Untitled class'),'عنوان عربي غير موجود في القاموس');
+});
