@@ -19,7 +19,7 @@ function validateDateOnly(value:string):Date{
 /** Parse a persisted instant only when its calendar, clock and explicit zone are valid. */
 export function parseStrictPersistedInstant(value:unknown):number|null{
  if(typeof value!=='string')return null
- const match=/^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value)
+ const match=/^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.exec(value)
  if(!match)return null
  try{validateDateOnly(match[1])}catch{return null}
  const epoch=Date.parse(value)
