@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { resolveAuthRoute } from '../src/lib/auth-route-guard.mjs';
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 
@@ -13,4 +14,27 @@ test('a manual login invalidates an earlier in-flight session restore', () => {
 
 test('a persisted local demo identity is not replaced by an unrelated restored identity', () => {
   assert.match(app, /if\(initialLocalDemoUser\)\{setBooting\(false\);return\}/);
+});
+
+test('a full reload with a valid persisted session waits for restore before rendering a protected route', () => {
+  const identity = { id: 'member-1', role: 'teacher' };
+  assert.equal(resolveAuthRoute(true, null, 'teacher'), 'loading');
+  assert.equal(resolveAuthRoute(false, identity, 'teacher'), 'render');
+});
+
+test('an expired session waits for restore, then redirects to login', () => {
+  assert.equal(resolveAuthRoute(true, null, 'teacher'), 'loading');
+  assert.equal(resolveAuthRoute(false, null, 'teacher'), 'login');
+});
+
+test('an absent session waits for restore, then redirects to login', () => {
+  assert.equal(resolveAuthRoute(true, null, 'student'), 'loading');
+  assert.equal(resolveAuthRoute(false, null, 'student'), 'login');
+});
+
+test('all protected role routes share the restore gate and retain role isolation', () => {
+  for (const role of ['student', 'teacher', 'admin']) {
+    assert.match(app, new RegExp(`<RoleRoute key=.*?user=\\{user\\} role="${role}" booting=\\{booting\\}`));
+  }
+  assert.equal(resolveAuthRoute(false, { id: 'member-1', role: 'student' }, 'teacher'), 'role-home');
 });
