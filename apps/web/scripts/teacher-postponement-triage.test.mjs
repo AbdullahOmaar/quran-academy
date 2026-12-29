@@ -173,6 +173,33 @@ test('postponement date labels are invariant across extreme process timezones',(
 })
 
 
+test('impossible calendar dates and clock fields are rejected before timestamp ordering',()=>{
+ const rows=[
+  request({id:'invalid-february-day',createdAt:'2026-02-30T10:00:00.000Z'}),
+  request({id:'valid-earlier',createdAt:'2026-02-28T10:00:00.000Z'}),
+  request({id:'invalid-april-day',createdAt:'2026-04-31T10:00:00+02:00'}),
+  request({id:'valid-offset',createdAt:'2026-03-01T12:00:00+02:00'}),
+  request({id:'invalid-hour',createdAt:'2026-03-01T25:00:00Z'}),
+  request({id:'invalid-minute',createdAt:'2026-03-01T10:60:00Z'}),
+  request({id:'invalid-second',createdAt:'2026-03-01T10:00:60Z'}),
+  request({id:'invalid-offset',createdAt:'2026-03-01T10:00:00+25:00'}),
+  request({id:'invalid-second-stable',createdAt:'2026-02-30T10:00:00Z'})
+ ]
+ assert.deepEqual(filterAndPrioritizePostponements(rows).map(row=>row.id),[
+  'valid-earlier','valid-offset',
+  'invalid-february-day','invalid-april-day','invalid-hour','invalid-minute','invalid-second','invalid-offset','invalid-second-stable'
+ ])
+})
+
+test('timestamp calendar validation accepts year zero and real leap days',()=>{
+ const rows=[
+  request({id:'year-zero',createdAt:'0000-01-01T00:00:00Z'}),
+  request({id:'leap-day',createdAt:'2024-02-29T12:00:00Z'}),
+  request({id:'non-leap-invalid',createdAt:'2025-02-29T12:00:00Z'})
+ ]
+ assert.deepEqual(filterAndPrioritizePostponements(rows).map(row=>row.id),['year-zero','leap-day','non-leap-invalid'])
+})
+
 test('timezone-less postponement timestamps are stable and sort after explicit offsets',()=>{
  const helperUrl=new URL('../src/lib/teacher-postponement-triage.mjs',import.meta.url).href
  const script=`const {filterAndPrioritizePostponements}=await import(${JSON.stringify(helperUrl)}); const rows=[
