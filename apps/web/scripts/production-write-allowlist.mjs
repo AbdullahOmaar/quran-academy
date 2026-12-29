@@ -6,12 +6,17 @@ function parseAllowlist(value) {
 }
 
 /**
- * Local candidate-preview namespaces are permanently read-only. Matching is
- * case-insensitive so a case-only namespace variant cannot escape the denylist.
+ * Canonical branch namespace policy. The workflow reads this module from the
+ * trusted PR base before candidate code or credential-bearing jobs run.
  */
 export const LOCAL_PREVIEW_BRANCH_PREFIXES = Object.freeze([
   'qa/', 'fix/', 'feat/', 'feature/', 'test/', 'evidence/', 'review/', 'docs/', 'chore/', 'audit/'
 ])
+
+export function isLocalPreviewBranch(branch) {
+  const normalized = typeof branch === 'string' ? branch.trim().toLowerCase() : ''
+  return Boolean(normalized) && LOCAL_PREVIEW_BRANCH_PREFIXES.some(prefix => normalized.startsWith(prefix))
+}
 
 /**
  * Production writes outside preview namespaces require an exact owner-managed
@@ -27,8 +32,7 @@ export function isProductionWriteAllowed({
 } = {}) {
   const head = normalize(branch)
   if (eventName !== 'pull_request' || !head) return false
-  const lowerHead = head.toLowerCase()
-  if (LOCAL_PREVIEW_BRANCH_PREFIXES.some(prefix => lowerHead.startsWith(prefix))) return false
+  if (isLocalPreviewBranch(head)) return false
   if (!parseAllowlist(allowlistedBranches).has(head)) return false
   if (!normalize(approvalReference)) return false
   return optInSecret === 'true'

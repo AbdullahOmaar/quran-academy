@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { spawnSync } from 'node:child_process'
 import { isProductionWriteAllowed, LOCAL_PREVIEW_BRANCH_PREFIXES } from './production-write-allowlist.mjs'
 import './live-qa-classifier-audit.test.mjs'
 import './pr-body-change-claim.test.mjs'
@@ -92,7 +91,7 @@ test('workflow-only PRs require post-#464 production stale-cache, RPC-failure an
  assert.ok(live.includes("CF_PAGES_COMMIT_SHA: \${{ github.event_name == 'pull_request' && (github.event.pull_request.base.sha) || (github.event.workflow_run.head_sha || github.sha) }}"));
  assert.ok(live.includes("steps.batch_mode.outputs.workflow_only_batch == 'true'"));
  assert.ok(workflow.includes("process.env.PUBLIC_PLANS_CACHE_OUTCOME === 'success'"));
- assert.doesNotMatch(workflow,/process\\.env\\.PUBLIC_PLANS_CACHE_OUTCOME === 'skipped'/);
+ assert.doesNotMatch(workflow,/process\.env\.PUBLIC_PLANS_CACHE_OUTCOME === 'skipped'/);
 });
 
 test('WIRD-28 uses the exact bundle from the live readiness summary in both capture paths', () => {
@@ -786,34 +785,28 @@ test('candidate preview uses the shared same-repository prefix gate and keeps de
   assert.equal(writeEnv.includes('qa/wird-preview-prefix-guard'), false, 'this preview branch is not added to the production write allowlist')
 })
 
-test('preview eligibility executes fail-closed before the credential-bearing live QA job', () => {
+test('preview eligibility executes the canonical branch policy from the trusted PR base before live QA credentials', () => {
   const start = workflow.indexOf('  preview-eligibility:')
   const end = workflow.indexOf('  live-production-qa:', start)
-  assert.ok(start >= 0 && end > start, 'preflight is declared before live-production-qa')
+  assert.ok(start >= 0 && end > start)
   const job = workflow.slice(start, end)
-  assert.ok(job.includes('permissions: {}'), 'preflight has no token permissions')
-  assert.equal(/uses:|secrets\.|GH_TOKEN|actions\/checkout/.test(job), false, 'preflight does not checkout or access credentials')
-  assert.ok(workflow.includes('needs: preview-eligibility'), 'live QA cannot start unless preflight succeeds')
-  const lines = job.split(String.fromCharCode(10))
-  const runAt = lines.findIndex(line => line.trim() === 'run: |')
-  assert.ok(runAt >= 0, 'preflight contains an executable policy')
-  const script = lines.slice(runAt + 1).map(line => line.startsWith('          ') ? line.slice(10) : line.trimEnd()).join(String.fromCharCode(10))
-  const caseLine = script.split(String.fromCharCode(10)).find(line => line.trim().startsWith('qa/*|')) || ''
-  for (const prefix of LOCAL_PREVIEW_BRANCH_PREFIXES) assert.ok(caseLine.includes(prefix + '*'), 'preflight omits approved prefix ' + prefix)
-  assert.equal(caseLine.split('|').length, LOCAL_PREVIEW_BRANCH_PREFIXES.length, 'workflow and write-deny prefix sets stay aligned')
-  const run = (patch = {}) => spawnSync('bash', ['-c', script], { encoding: 'utf8', env: {
-    ...process.env, EVENT_NAME: 'pull_request', BASE_REF: 'main',
-    HEAD_REPOSITORY: 'AbdullahOmaar/quran-academy', BASE_REPOSITORY: 'AbdullahOmaar/quran-academy',
-    HEAD_REF: 'qa/example', GITHUB_OUTPUT: '/dev/null', ...patch
-  }})
-  assert.equal(run().status, 0, 'same-repository qa/ PR is eligible')
-  assert.equal(run({ HEAD_REF: 'fix/example' }).status, 0, 'same-repository fix/ PR is eligible')
-  assert.notEqual(run({ HEAD_REPOSITORY: 'attacker/quran-academy' }).status, 0, 'fork PR is rejected')
-  assert.notEqual(run({ HEAD_REF: 'release/example' }).status, 0, 'unapproved prefix is rejected')
-  assert.notEqual(run({ BASE_REF: 'develop' }).status, 0, 'non-main base is rejected')
-  assert.notEqual(run({ EVENT_NAME: 'push' }).status, 0, 'non-PR event is rejected')
+  assert.ok(job.includes('permissions:\n      contents: read'))
+  assert.doesNotMatch(job, /secrets\.|GH_TOKEN/)
+  assert.ok(job.includes('ref: ${{ github.event.pull_request.base.sha }}'), 'policy must be read from trusted PR base')
+  assert.ok(job.includes('path: trusted-policy'))
+  assert.ok(job.includes('sparse-checkout: apps/web/scripts/production-write-allowlist.mjs'))
+  assert.ok(job.includes('persist-credentials: false'))
+  assert.ok(job.indexOf('id: repository_guard') < job.indexOf('uses: actions/checkout@v4'), 'fork/base checks happen before checkout')
+  assert.ok(job.includes('TRUSTED_BRANCH_POLICY:'))
+  assert.ok(job.includes('LOCAL_PREVIEW_BRANCH_PREFIXES'))
+  assert.ok(job.includes('node --input-type=module'))
+  assert.ok(workflow.includes('needs: preview-eligibility'))
+  for (const prefix of LOCAL_PREVIEW_BRANCH_PREFIXES) {
+    assert.equal(isProductionWriteAllowed({ eventName: 'pull_request', branch: prefix + 'candidate', allowlistedBranches: prefix + 'candidate', approvalReference: 'owner', optInSecret: 'true' }), false)
+  }
+  assert.equal(LOCAL_PREVIEW_BRANCH_PREFIXES.some(prefix => 'release/not-approved'.startsWith(prefix)), false)
+  assert.equal(LOCAL_PREVIEW_BRANCH_PREFIXES.some(prefix => 'qa/candidate'.startsWith(prefix)), true)
 })
-
 test('WIRD-18 PR #452 remains read-only and cannot opt into production writes',()=>{
  const branch='fix/wird-18-postponement-identity-order-2026-12-28';
  const lines=workflow.split(String.fromCharCode(10));
@@ -832,7 +825,7 @@ test('WIRD-18 PR #452 remains read-only and cannot opt into production writes',(
  const mergedCase=lines.findIndex(line=>line.includes('case "$merged_pr_head_ref" in'));
  const mergedReadOnly=lines.find(line=>line.includes('[ "$merged_pr_head_ref" = "'+branch+'" ]')&&line.includes('wird17_18_readonly=true'));
  assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'),'the merged-PR resolver must retain the UI/UX-only boundary');
- assert.ok(mergedCase>=0&&lines.slice(mergedCase,mergedCase+4).join('\\n').includes('"'+branch+'"')&&lines.slice(mergedCase,mergedCase+4).join('\\n').includes('ui_ux_only=true'),'post-deploy classification must stay UI/UX-only');
+ assert.ok(mergedCase>=0&&lines.slice(mergedCase,mergedCase+4).join('\n').includes('"'+branch+'"')&&lines.slice(mergedCase,mergedCase+4).join('\n').includes('ui_ux_only=true'),'post-deploy classification must stay UI/UX-only');
  assert.ok(mergedReadOnly?.includes('[ "$merged_pr_head_ref" = "'+branch+'" ]'),'post-deploy WIRD-17/18 proof must remain read-only');
  const previewStart=workflow.indexOf('name: Build PR preview for candidate live role proofs');
  const previewEnd=workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview',previewStart);

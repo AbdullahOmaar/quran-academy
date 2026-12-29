@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { isProductionWriteAllowed, LOCAL_PREVIEW_BRANCH_PREFIXES } from './production-write-allowlist.mjs'
+import { isProductionWriteAllowed, isLocalPreviewBranch, LOCAL_PREVIEW_BRANCH_PREFIXES } from './production-write-allowlist.mjs'
 import { readFileSync } from 'node:fs'
 
 const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
@@ -72,4 +72,12 @@ test('case variants of every preview namespace remain read-only despite exact ow
     assert.equal(isProductionWriteAllowed({ ...approval, branch, allowlistedBranches: branch }), false,
       'case-variant preview branch must remain read-only: ' + branch)
   }
+})
+
+
+test('canonical branch policy rejects unapproved namespaces and remains shared with production-write denial', () => {
+  assert.equal(isLocalPreviewBranch('release/not-approved'), false)
+  assert.equal(isLocalPreviewBranch('ops-write/owner-approved'), false)
+  assert.equal(isLocalPreviewBranch('qa/owner-preview'), true)
+  assert.equal(isLocalPreviewBranch('QA/owner-preview'), true)
 })

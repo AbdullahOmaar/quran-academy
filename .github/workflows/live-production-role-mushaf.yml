@@ -13,18 +13,18 @@ jobs:
   preview-eligibility:
     if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'
     runs-on: ubuntu-24.04
-    permissions: {}
+    permissions:
+      contents: read
     outputs:
       local_preview: ${{ steps.policy.outputs.local_preview }}
     steps:
-      - name: Reject forks and unapproved preview namespaces before credentials
-        id: policy
+      - name: Reject forks and non-main targets before checkout
+        id: repository_guard
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.event.pull_request.base.ref || '' }}
           HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || '' }}
           BASE_REPOSITORY: ${{ github.repository }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref || '' }}
         run: |
           set -euo pipefail
           if [ "$EVENT_NAME" != "pull_request" ] || [ "$BASE_REF" != "main" ]; then
@@ -35,13 +35,30 @@ jobs:
             echo "::error::Fork pull requests are not eligible for local candidate preview."
             exit 1
           fi
-          case "$HEAD_REF" in
-            qa/*|fix/*|feat/*|feature/*|test/*|evidence/*|review/*|docs/*|chore/*|audit/*) ;;
-            *)
-              echo "::error::Unapproved local-preview branch namespace: $HEAD_REF"
-              exit 1
-              ;;
-          esac
+      - name: Checkout branch policy from trusted PR base
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted-policy
+          sparse-checkout: apps/web/scripts/production-write-allowlist.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Reject unapproved preview namespaces using trusted base policy
+        id: policy
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref || '' }}
+          TRUSTED_BRANCH_POLICY: ${{ github.workspace }}/trusted-policy/apps/web/scripts/production-write-allowlist.mjs
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { pathToFileURL } from 'node:url'
+          const { LOCAL_PREVIEW_BRANCH_PREFIXES } = await import(pathToFileURL(process.env.TRUSTED_BRANCH_POLICY))
+          const branch = (process.env.HEAD_REF || '').trim().toLowerCase()
+          if (!branch || !LOCAL_PREVIEW_BRANCH_PREFIXES.some(prefix => branch.startsWith(prefix))) {
+            console.error('::error::Unapproved local-preview branch namespace: ' + (process.env.HEAD_REF || ''))
+            process.exit(1)
+          }
+          NODE
           echo "local_preview=true" >> "$GITHUB_OUTPUT"
   live-production-qa:
     needs: preview-eligibility

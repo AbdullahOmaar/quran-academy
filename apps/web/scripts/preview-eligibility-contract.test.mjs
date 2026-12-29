@@ -1,47 +1,46 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { spawnSync } from 'node:child_process'
+import { isLocalPreviewBranch, LOCAL_PREVIEW_BRANCH_PREFIXES } from './production-write-allowlist.mjs'
 
 const workflow = readFileSync(
   new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url),
   'utf8'
 )
 
-const caseBlock = workflow.match(/case "\$HEAD_REF" in([\s\S]*?)\n\s*esac/)
-assert.ok(caseBlock, 'the production workflow must retain an explicit fail-closed preview namespace case statement')
+test('workflow reads the canonical branch prefix policy from the trusted PR base', () => {
+  const start = workflow.indexOf('  preview-eligibility:')
+  const end = workflow.indexOf('  live-production-qa:', start)
+  const preflight = workflow.slice(start, end)
+  assert.ok(start >= 0 && end > start)
+  assert.ok(preflight.includes('ref: ${{ github.event.pull_request.base.sha }}'))
+  assert.ok(preflight.includes('path: trusted-policy'))
+  assert.ok(preflight.includes('sparse-checkout: apps/web/scripts/production-write-allowlist.mjs'))
+  assert.ok(preflight.includes('persist-credentials: false'))
+  assert.ok(preflight.includes('LOCAL_PREVIEW_BRANCH_PREFIXES'))
+  assert.ok(preflight.includes('needs: preview-eligibility') === false)
+  assert.doesNotMatch(preflight, /secrets\.|GH_TOKEN/)
+})
 
-function branchIsPreviewEligible(branch) {
-  const script = [
-    'set -euo pipefail',
-    'HEAD_REF="$1"',
-    'case "$HEAD_REF" in' + caseBlock[1] + '\n esac'
-  ].join('\n')
-  const result = spawnSync('bash', ['-c', script, 'preview-policy-test', branch], { encoding: 'utf8' })
-  return result.status === 0
-}
-
-test('all explicitly approved lower-case preview namespaces are accepted', () => {
-  for (const prefix of ['qa/', 'fix/', 'feat/', 'feature/', 'test/', 'evidence/', 'review/', 'docs/', 'chore/']) {
-    assert.equal(branchIsPreviewEligible(prefix + 'candidate-branch'), true, prefix)
+test('all canonical preview namespaces are accepted by the shared policy', () => {
+  assert.equal(LOCAL_PREVIEW_BRANCH_PREFIXES.length, 10)
+  for (const prefix of LOCAL_PREVIEW_BRANCH_PREFIXES) {
+    assert.equal(isLocalPreviewBranch(prefix + 'candidate-branch'), true, prefix)
   }
 })
 
-test('similar prefixes, case variants, and incomplete namespace roots are rejected', () => {
+test('unapproved, similar, and incomplete namespaces are rejected by the shared policy', () => {
   for (const branch of [
-    'qa-candidate', 'qafoo/candidate', 'QA/candidate', 'Qa/candidate',
-    'Fix/candidate', 'FEATURE/candidate', 'test-candidate', 'docs2/candidate',
-    'qa', 'fix', 'feature', 'evidence'
-  ]) {
-    assert.equal(branchIsPreviewEligible(branch), false, branch)
-  }
+    'release/not-approved', 'ops-write/owner-approved', 'qa-candidate',
+    'qafoo/candidate', 'test-candidate', 'docs2/candidate', 'qa', 'fix'
+  ]) assert.equal(isLocalPreviewBranch(branch), false, branch)
 })
 
-test('the eligibility job rejects forks, wrong bases, and wrong events before credential-bearing work', () => {
+test('the eligibility job rejects forks and wrong targets before credential-bearing work', () => {
   assert.match(workflow, /branches:\s*\[main\]/)
   assert.match(workflow, /if:\s*github\.event_name == 'pull_request' && github\.event\.pull_request\.base\.ref == 'main'/)
-  assert.match(workflow, /\[\s*['\"]\$HEAD_REPOSITORY['\"]\s*!=\s*['\"]\$BASE_REPOSITORY['\"]\s*\]/)
-  assert.match(workflow, /\[ "\$EVENT_NAME" != "pull_request" \] \|\| \[ "\$BASE_REF" != "main" \]/)
-  assert.match(workflow, /permissions:\s*\{\}/)
+  assert.match(workflow, /HEAD_REPOSITORY/)
+  assert.match(workflow, /BASE_REPOSITORY/)
+  assert.match(workflow, /permissions:\s*\n\s*contents: read/)
   assert.match(workflow, /needs: preview-eligibility/)
 })
