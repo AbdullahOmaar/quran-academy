@@ -109,3 +109,17 @@ test("privileged paths check out trusted main and never check out PR code", () =
   assert.match(trusted, /pull-requests:\s*write/);
   assert.doesNotMatch(trusted, /github\.event\.pull_request\.head\.sha/);
 });
+
+test("a push to a new head invalidates a previously matching PASS", () => {
+  const previousHead = "c".repeat(40);
+  const newHeadAfterPush = "d".repeat(40);
+  const previousHeadVerdict = ownerComment(marker(previousHead));
+  const result = evaluateBossVerdict({
+    comments: [previousHeadVerdict],
+    owner: OWNER,
+    prNumber: 481,
+    headSha: newHeadAfterPush,
+  });
+  assert.equal(result.passed, false);
+  assert.equal(result.reason, "stale_head");
+});

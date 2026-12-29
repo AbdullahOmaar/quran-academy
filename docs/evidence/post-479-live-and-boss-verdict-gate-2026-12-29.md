@@ -71,7 +71,7 @@ Local Node 22 test command:
 node --test apps/web/scripts/boss-verdict-record.test.mjs
 ```
 
-Result: **11 tests passed, 0 failed**. The three mandatory verdict cases (no record, stale/wrong SHA, exact current SHA) are included.
+Result: **12 tests passed, 0 failed**. The three mandatory verdict cases (no record, stale/wrong SHA, exact current SHA) are included.
 
 | Required case | Expected | Result |
 |---|---|---|
@@ -80,17 +80,18 @@ Result: **11 tests passed, 0 failed**. The three mandatory verdict cases (no rec
 | Exact PR + full current SHA + owner PASS | Accept | PASS |
 
 Additional passing tests:
+- A push to a new full SHA invalidates a previously matching PASS (`stale_head`).
 - Later stale verdict supersedes earlier exact-head PASS.
 - Non-owner marker is ignored.
 - Wrong PR number and non-PASS decision fail.
 - Later ordinary owner comment without marker invalidates an earlier PASS.
 - Edited latest owner comment is ordered by `updated_at`.
 
-Node syntax checks passed for evaluator, runner and test files. The first PR run (run 52473021584, head 73bfb7eb) exposed a bootstrap checkout defect: it checked out main, where the new test script did not yet exist. The job log was inspected and the workflow was redesigned into a read-only PR-head bootstrap job plus trusted-main privileged jobs (`pull_request_target` / `issue_comment`). On corrected head `9a4a6be7a6e6d765fd3799bef761caa6e4da755f`, run [52473497608](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52473497608) passed all 11 unit/workflow-contract tests; its evaluator then failed with `missing_owner_verdict`, which is the intended fail-closed result before Boss posts a verdict. That expected red gate is not represented as green. The workflow YAML parsed locally; GitHub Actions validation remains authoritative.
+Node syntax checks passed for evaluator, runner and test files. The first PR run (run 52473021584, head 73bfb7eb) exposed a bootstrap checkout defect: it checked out main, where the new test script did not yet exist. The job log was inspected and the workflow was redesigned into a read-only PR-head bootstrap job plus trusted-main privileged jobs (`pull_request_target` / `issue_comment`). On corrected head `9a4a6be7a6e6d765fd3799bef761caa6e4da755f`, run [52473497608](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52473497608) passed the then-current 11 unit/workflow-contract tests; its evaluator then failed with `missing_owner_verdict`, the intended fail-closed result before Boss posts a verdict. On current head `cf13a011d90f6d971a9feaad18c907e28ecc9e59`, run [52474866046](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52474866046) checked out that exact SHA and passed all 11 tests; the evaluator then failed with `missing_owner_verdict`. This is not a checkout defect. The earlier checkout defect is isolated to run 52473021584 on older head `73bfb7eb`, whose log showed it checked out `main` before the new test script existed. The workflow YAML parsed locally; GitHub Actions validation remains authoritative.
 
 ## 6. Pre-verdict gate state and bootstrap exception
 
-- The CI check is deliberately fail-closed. Before a Boss PASS comment exists, `Boss verdict record (bootstrap)` must be red with `missing_owner_verdict`; it cannot truthfully be green at the same time as requiring a PASS to go green. The exact-head package therefore can only report all non-verdict checks green and this one expected gate failure, then request Boss's written decision. Once the marker is posted, the check is re-evaluated (manual **Re-run jobs** for this bootstrap PR; automatic `issue_comment` refresh after the workflow is on default branch).
+- The CI check is deliberately fail-closed. Before a Boss PASS comment exists, `Boss verdict record (bootstrap)` must be red with `missing_owner_verdict`; it cannot truthfully be green at the same time as requiring a PASS to go green. The exact-head package before judgment necessarily reports all other checks green and this one expected gate failure, then requests Boss's written decision; it is impossible for the verdict gate itself to be green before the required PASS exists. Once the marker is posted, rerun the failed `Boss verdict record (bootstrap)` job on the same PR run: its `MODE=evaluate` path re-fetches current PR metadata/comments, exits 0 on an exact PASS, and remains read-only. For subsequent PRs after this workflow reaches default branch, `pull_request_target` publishes the authoritative check-run and `issue_comment` refreshes it automatically.
 - The first corrected PR-head run on `9a4a6be7a6e6d765fd3799bef761caa6e4da755f` completed its 11-test step successfully and failed only at the verdict evaluation because no Boss record had yet been posted.
 
 ## 7. Independence and settings limits
