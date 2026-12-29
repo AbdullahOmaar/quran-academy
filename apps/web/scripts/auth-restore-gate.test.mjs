@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
-const decisionSource = app.match(/const resolveAuthRoute=\(booting,user,role\)=>[^;]+;/)?.[0];
+const decisionSource = app.match(/const resolveAuthRoute=.*?=>([^;]+);/)?.[1];
 assert.ok(decisionSource, 'App must expose its pure route decision to the contract test');
-const resolveAuthRoute = vm.runInNewContext(`(${decisionSource.slice('const resolveAuthRoute='.length, -1)})`);
+const resolveAuthRoute = vm.runInNewContext(`((booting,user,role)=>${decisionSource})`);
 
 test('a manual login invalidates an earlier in-flight session restore', () => {
   assert.match(app, /const authRestoreGeneration=useRef\(0\)/);
