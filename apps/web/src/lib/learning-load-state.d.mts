@@ -16,6 +16,14 @@ export function resolveStudentInsightsSourceAvailability(
   results: readonly PromiseSettledResult<unknown>[],
 ): StudentInsightsSourceAvailability
 
+export function resolveStudentInsightsRetrySnapshot(
+  results: readonly PromiseSettledResult<unknown>[],
+  previousAvailability?: StudentInsightsSourceAvailability,
+): {
+  loadState: 'ready' | 'partial' | 'unavailable'
+  sourceAvailability: StudentInsightsSourceAvailability
+}
+
 export type StudentInsightsSectionAvailability = {
   daily: boolean
   juz: boolean
