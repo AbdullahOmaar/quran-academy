@@ -122,3 +122,12 @@ The corrected shared-map refactor type-checks, but both push and PR builds still
 - Let the lazy `academy-demo-data.ts` fixture module import the setter and register its own exported map as a module-initialization side effect. The module is dynamically imported before fixture data is consumed, and its dependency is already shared with the app.
 - Remove the setter import/call from `App.tsx`. This moves the registration call into the lazy fixture chunk and removes it from the initial app chunk, without changing timing or translation behavior.
 - Test the lazy module's import/registration contract and retain the helper's eight exact mapping assertions. Do not alter the WIRD-068 budget.
+
+
+## Final 20-byte WIRD-068 adjustment — 2026-12-29
+
+Moving the registration side effect to the lazy module reduced the initial chunk to 210020 bytes, still 20 bytes above the unchanged 210000 ceiling. The remaining initial-chunk cost is the exported setter function retained for the lazy module.
+- Replace the setter function with a direct export of the existing mutable session-text dictionary.
+- The lazy fixture module imports that already-required dictionary and applies `Object.assign(sessionTextEnglish, demoSessionTitleTranslations)` at module initialization. This removes the extra initial-chunk function while keeping the same lazy registration timing and same title values.
+- Keep the map object in the initial module because it already contains the pre-existing general translations; only the eight demo-specific entries remain in the lazy chunk.
+- Update the focused test to assert the exported shared map is imported and populated by the lazy module. Budget remains unchanged.
