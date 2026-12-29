@@ -35,23 +35,30 @@ jobs:
             echo "::error::Fork pull requests are not eligible for local candidate preview."
             exit 1
           fi
-      # One-time bootstrap: this policy file is introduced by this same-repository PR;
-      # future PRs will find the identical canonical file on their base branch.
-      - name: Checkout canonical branch policy after same-repository guard
+      - name: Checkout branch policy from trusted PR base
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          sparse-checkout: .github/scripts/branch-prefix-policy.mjs
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted-policy
+          sparse-checkout: apps/web/scripts/production-write-allowlist.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
-      - name: Reject unapproved preview namespaces before credentials
+      - name: Reject unapproved preview namespaces using trusted base policy
         id: policy
         env:
           HEAD_REF: ${{ github.event.pull_request.head.ref || '' }}
-          BRANCH_PREFIX_POLICY_SCRIPT: ${{ github.workspace }}/.github/scripts/branch-prefix-policy.mjs
+          TRUSTED_BRANCH_POLICY: ${{ github.workspace }}/trusted-policy/apps/web/scripts/production-write-allowlist.mjs
         run: |
           set -euo pipefail
-          node "$BRANCH_PREFIX_POLICY_SCRIPT" "$HEAD_REF"
+          node --input-type=module <<'NODE'
+          import { pathToFileURL } from 'node:url'
+          const { LOCAL_PREVIEW_BRANCH_PREFIXES } = await import(pathToFileURL(process.env.TRUSTED_BRANCH_POLICY))
+          const branch = (process.env.HEAD_REF || '').trim().toLowerCase()
+          if (!branch || !LOCAL_PREVIEW_BRANCH_PREFIXES.some(prefix => branch.startsWith(prefix))) {
+            console.error('::error::Unapproved local-preview branch namespace: ' + (process.env.HEAD_REF || ''))
+            process.exit(1)
+          }
+          NODE
           echo "local_preview=true" >> "$GITHUB_OUTPUT"
   live-production-qa:
     needs: preview-eligibility
