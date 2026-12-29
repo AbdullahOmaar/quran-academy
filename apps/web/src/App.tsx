@@ -114,12 +114,12 @@ function PublicHeader(){const {language,setLanguage}=useAcademyLanguage();const 
 function Footer(){const {t}=useAcademyLanguage();return <footer className="footer"><div className="wrap foot-inner"><Brand/><p>{t('public.footer')}</p><span>© 2026 وِرد أكاديمي</span></div></footer>}
 
 
-function HomePage(){const {language,t}=useAcademyLanguage();useEffect(()=>{void recordPublicHomeEvent('home_view')},[]);return <div className="public-page" dir={language==='ar'?'rtl':'ltr'}><PublicHeader/><main>
+function HomePage(){const {language,t}=useAcademyLanguage();const [homeTitleFirstLine,...homeTitleRest]=t('public.homeTitle').split('\n');useEffect(()=>{void recordPublicHomeEvent('home_view')},[]);return <div className="public-page" dir={language==='ar'?'rtl':'ltr'}><PublicHeader/><main>
   <section className="landing-hero">
     <div className="hero-pattern"/>
     <div className="wrap landing-grid">
       <div className="landing-copy"><span className="eyebrow">{t('public.homeEyebrow')}</span>
-        <h1>{language==='ar'?<>رحلتك مع القرآن<br/><em>تبدأ بوِرد</em></>:<>{'Your Quran journey'}<br/><em>{'starts with Wird'}</em></>}</h1>
+        <h1>{homeTitleFirstLine}<br/><em>{homeTitleRest.join(' ')}</em></h1>
         <p>{t('public.homeDescription')}</p>
         <Link className="btn primary hero-cta" to="/login" onClick={()=>void recordPublicHomeEvent('login_cta')}>{t('public.enterAcademy')} <ArrowLeft size={18}/></Link>
         <div className="landing-assurance"><ShieldCheck size={17}/><span>{t('public.trust')}</span></div>
