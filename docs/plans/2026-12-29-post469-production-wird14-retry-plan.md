@@ -30,11 +30,12 @@ Branch: `fix/wird-14-retry-last-known-learning-2026-12-29`
 
 1. This plan — first branch commit, before any implementation change.
 2. `apps/web/src/lib/learning-load-state.mjs` — add a pure retry snapshot resolver that unions current successful source reads with previously successful source availability only when the same student identity has already loaded; map a total retry failure with prior successful data to a clearly partial/stale state, while preserving initial all-failed as unavailable.
-3. `apps/web/src/LearningLoopPanel.tsx` — use the resolver; preserve prior plans and source data on failed retry; never carry availability across a student/account identity change.
-4. `apps/web/scripts/student-learning-insights-load-state.test.mjs` — cover initial failure, total retry failure after prior success, individual source retry failure, first-load partial results, and eventual recovery.
-5. `.github/workflows/live-production-role-mushaf.yml` — add this exact branch to the merged-PR UI/UX-only post-deploy classifier so any later owner-approved merge remains read-only and uses the proper public production proof path. Do not enable authenticated reads, LIVE_DEMO, lifecycle selectors, or production writes.
-6. `apps/web/scripts/live-production-role-mushaf-workflow.test.mjs` — assert exact merged-branch classification, exact merge-SHA resolution, and that this branch does not activate WIRD-14/28 natural authenticated audit or WIRD-17/18 readiness.
-7. `docs/evidence/post469-production-and-wird14-retry-continuity-2026-12-29.md` — add after inspecting exact workflow artifacts and tests; distinguish observed, tested, and source-read claims and preserve the WIRD-14 PARTIAL boundary.
+3. `apps/web/src/lib/learning-load-state.d.mts` — expose the retry snapshot resolver's exact TypeScript contract.
+4. `apps/web/src/LearningLoopPanel.tsx` — use the resolver; preserve prior plans and source data on failed retry; never carry availability across a student/account identity change.
+5. `apps/web/scripts/student-learning-insights-load-state.test.mjs` — cover initial failure, total retry failure after prior success, individual source retry failure, first-load partial results, and eventual recovery.
+6. `.github/workflows/live-production-role-mushaf.yml` — add this exact branch to the merged-PR UI/UX-only post-deploy classifier so any later owner-approved merge remains read-only and uses the proper public production proof path. Do not enable authenticated reads, LIVE_DEMO, lifecycle selectors, or production writes.
+7. `apps/web/scripts/live-production-role-mushaf-workflow.test.mjs` — assert exact merged-branch classification, exact merge-SHA resolution, and that this branch does not activate WIRD-14/28 natural authenticated audit or WIRD-17/18 readiness.
+8. `docs/evidence/post469-production-and-wird14-retry-continuity-2026-12-29.md` — add after inspecting exact workflow artifacts and tests; distinguish observed, tested, and source-read claims and preserve the WIRD-14 PARTIAL boundary.
 
 ## Explicit exclusions
 
