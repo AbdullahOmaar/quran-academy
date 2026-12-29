@@ -224,7 +224,9 @@ test('live production QA authenticates every role audit and allows this follow-u
   assert.ok(preview.includes("VITE_ACADEMY_DEMO_ACCESS: 'false'"), 'demo-access remains locked');
   assert.doesNotMatch(preview, /LIVE_DEMO_(?:STUDENT|TEACHER|ADMIN)_(?:EMAIL|PASSWORD):/);
   const preflight = productionLiveWorkflow.slice(productionLiveWorkflow.indexOf('  preview-eligibility:'), productionLiveWorkflow.indexOf('  live-production-qa:'));
-  assert.ok(preflight.includes('permissions: {}') && preflight.includes('HEAD_REPOSITORY') && preflight.includes('BASE_REPOSITORY'), 'forks fail closed before the credential-bearing job');
+  assert.ok(preflight.includes('contents: read') && preflight.includes('HEAD_REPOSITORY') && preflight.includes('BASE_REPOSITORY'), 'preflight has only read permission and checks fork identity');
+  assert.ok(preflight.indexOf('id: repository_guard') < preflight.indexOf('uses: actions/checkout@v4'), 'forks fail closed before trusted policy checkout');
+  assert.ok(preflight.includes('persist-credentials: false') && !preflight.includes('secrets.'), 'policy checkout cannot persist credentials or access secrets');
   const liveQaJobStart = productionLiveWorkflow.indexOf('live-production-qa:');
   const liveQaJobEnd = productionLiveWorkflow.indexOf('\n    runs-on:', liveQaJobStart);
   const liveQaJobHeader = productionLiveWorkflow.slice(liveQaJobStart, liveQaJobEnd);
