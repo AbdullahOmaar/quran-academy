@@ -89,6 +89,22 @@ try {
     await arabic.page.waitForFunction(() => document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr');
     await arabic.page.locator('.class-row').filter({ hasText: 'Untitled class' }).waitFor({ state: 'visible' });
     const enText = await assertFallback(arabic.page, 'en');
+    const seededDemoTitles = [
+      { ar: 'تسميع ومراجعة الورد اليومي', en: 'Daily wird recitation & review' },
+      { ar: 'حفظ سورة آل عمران', en: 'Aal-Imran memorization' }
+    ];
+    const englishCalendarRows = await arabic.page.locator('.class-row').allInnerTexts();
+    const missingSeededTranslations = seededDemoTitles.filter(({ ar, en }) =>
+      !englishCalendarRows.some(row => row.includes(en) && !row.includes(ar))
+    );
+    if (missingSeededTranslations.length) {
+      throw new Error('Seeded demo session titles did not render in English: ' + JSON.stringify({
+        missing: missingSeededTranslations,
+        language: await arabic.page.locator('html').getAttribute('lang'),
+        rows: englishCalendarRows
+      }));
+    }
+    console.log('PASS English seeded demo session titles:', seededDemoTitles.map(item => item.en).join(' | '));
     await arabic.page.screenshot({ path: join(out, 'teacher-calendar-en-390.png'), fullPage: true });
 
     await arabic.page.locator('.top-avatar-button').click();
