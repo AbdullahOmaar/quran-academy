@@ -927,3 +927,23 @@ test('workflow-only shell and outcome evaluator delegate to the same classifier 
   assert.ok(evaluatorBlock.includes('WORKFLOW_ONLY_BATCH'), 'evaluator must compare its decision with the shell decision');
   assert.doesNotMatch(shellBlock, /PR_HEAD_REF/, 'workflow-only eligibility must not use a branch-name list');
 });
+
+
+test('post-#468 public evidence batch is read-only and never enables authenticated WIRD-17/18 proof', () => {
+  const branch = 'qa/post468-live-wird17-safe-evidence-2026-12-29';
+  const lines = workflow.split(String.fromCharCode(10));
+  const authGate = lines.find(line => line.includes('live_auth_approved=false'));
+  const authCondition = lines.find(line => line.includes('WIRD_AUTH_READS_APPROVED_BRANCH') && line.includes('PR_HEAD_REF') && line.includes('WIRD_AUTH_READS_APPROVAL_TOKEN'));
+  const mergedResolver = lines.find(line => line.includes('merged_uiux_review_pr='));
+  const mergedUiuxCase = lines.find(line => line.includes('case "$merged_pr_head_ref" in') || line.includes('case "$merged_pr_head_ref"'));
+  assert.ok(authGate, 'owner auth gate remains explicit and default-deny');
+  assert.ok(authCondition?.includes('[ "$PR_HEAD_REF" != "' + branch + '" ]'), 'this evidence-only branch is explicitly excluded from authenticated production reads');
+  assert.ok(mergedResolver?.includes('.head.ref == "' + branch + '"'), 'the exact merged PR is resolved from the deployed merge SHA');
+  assert.ok(workflow.includes('"' + branch + '"'), 'exact branch appears in the workflow classification');
+  assert.ok(mergedUiuxCase, 'post-deploy branch classification remains explicit');
+  assert.ok(!lines.some(line => line.includes('[ "$PR_HEAD_REF" = "' + branch + '" ]') && line.includes('wird17_18_readonly=true')), 'do not activate the authenticated WIRD-17/18 audit');
+  assert.ok(!lines.some(line => line.includes('[ "$merged_pr_head_ref" = "' + branch + '" ]') && line.includes('wird17_18_readonly=true')), 'post-deploy must not claim owner-gated schedule evidence');
+  assert.ok(workflow.includes("steps.batch_mode.outputs.ui_ux_only != 'true'"), 'production lifecycle remains gated outside UI/UX-only mode');
+  assert.ok(scheduleReadiness.includes('requires existing owner-managed role credentials'), 'the authenticated audit retains its owner-managed credential prerequisite');
+  assert.ok(scheduleReadiness.includes('WIRD-17 still requires an owner-assigned real upcoming teacher session'), 'WIRD-17 promotion remains blocked on a real assigned session');
+});
