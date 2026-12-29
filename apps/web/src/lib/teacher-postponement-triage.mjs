@@ -1,13 +1,18 @@
 const normalizeSearchText = (value) => String(value ?? '')
   .normalize('NFKD')
-  .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+  .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, '')
   .replace(/[أإآٱ]/g, 'ا')
   .replace(/ى/g, 'ي')
   .toLocaleLowerCase()
 
 const timestampOf = value => {
-  if (typeof value !== 'string' || !value.trim()) return null
-  const timestamp = Date.parse(value)
+  if (typeof value !== 'string') return null
+  const normalized = value.trim()
+  // Date.parse treats timestamps without an offset as device-local time.
+  // Persisted created_at values must carry Z or an explicit numeric offset
+  // so every teacher sees the same deterministic request order.
+  if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/i.test(normalized)) return null
+  const timestamp = Date.parse(normalized)
   return Number.isFinite(timestamp) ? timestamp : null
 }
 
@@ -19,7 +24,7 @@ const timestampOf = value => {
  */
 export function formatPostponementDate(value, language = 'ar') {
   const unavailable = language === 'en' ? 'Date unavailable' : 'التاريخ غير متاح'
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return unavailable
+  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return unavailable
 
   const date = new Date(value + 'T12:00:00Z')
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) return unavailable
