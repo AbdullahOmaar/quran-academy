@@ -1,0 +1,131 @@
+name: Boss verdict record
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  issue_comment:
+    types: [created, edited]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Open main-target PR number to re-evaluate
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wird-boss-verdict-pr-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr_number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  bootstrap_pr_check:
+    name: Boss verdict record (bootstrap)
+    if: github.event_name == 'pull_request' && github.event.pull_request.number != 200
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - name: Check out PR head with read-only token
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test fail-closed verdict evaluator
+        working-directory: apps/web
+        run: node --test scripts/boss-verdict-record.test.mjs
+
+      - name: Evaluate current PR head (read-only bootstrap check)
+        working-directory: apps/web
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          MODE: evaluate
+        run: node scripts/run-boss-verdict-record.mjs
+
+  trusted_pr_gate:
+    name: Publish trusted exact-head verdict check and draft guard
+    if: github.event_name == 'pull_request_target' && github.event.pull_request.number != 200
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: write
+      checks: write
+    steps:
+      - name: Check out trusted main code only
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test trusted fail-closed verdict evaluator
+        working-directory: apps/web
+        run: node --test scripts/boss-verdict-record.test.mjs
+
+      - name: Evaluate current head, publish check and enforce Draft without auto-Ready
+        working-directory: apps/web
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          MODE: gate
+        run: node scripts/run-boss-verdict-record.mjs
+
+  refresh_after_verdict_comment:
+    name: Refresh trusted verdict check after comment or manual dispatch
+    if: >-
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request != null && github.event.issue.number != 200) ||
+      (github.event_name == 'workflow_dispatch' && inputs.pr_number != '200')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: write
+      checks: write
+    steps:
+      - name: Check out trusted main code only
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test trusted fail-closed verdict evaluator
+        working-directory: apps/web
+        run: node --test scripts/boss-verdict-record.test.mjs
+
+      - name: Re-evaluate current PR head and update the same check run
+        working-directory: apps/web
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.issue.number || inputs.pr_number }}
+          MODE: gate
+        run: node scripts/run-boss-verdict-record.mjs
