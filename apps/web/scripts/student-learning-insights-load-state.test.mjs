@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { resolveStudentInsightsLoadState, resolveStudentInsightsSourceAvailability, resolveStudentInsightsSectionAvailability } from '../src/lib/learning-load-state.mjs'
+import { resolveStudentInsightsLoadState, resolveStudentInsightsSourceAvailability, resolveStudentInsightsSectionAvailability, resolveStudentInsightsRetrySnapshot } from '../src/lib/learning-load-state.mjs'
 
 const fulfilled = value => ({ status: 'fulfilled', value })
 const rejected = reason => ({ status: 'rejected', reason })
@@ -19,6 +19,30 @@ test('all failed or missing critical sources are unavailable', () => {
   assert.equal(resolveStudentInsightsLoadState([rejected(new Error('private')), rejected(new Error('private')), rejected(new Error('private'))]), 'unavailable')
   assert.equal(resolveStudentInsightsLoadState([fulfilled([]), fulfilled([])]), 'unavailable')
   assert.equal(resolveStudentInsightsLoadState([]), 'unavailable')
+})
+
+test('first-load failures stay unavailable while retries retain previously successful sources as partial', () => {
+  const failed = [rejected(new Error('private')), rejected(new Error('private')), rejected(new Error('private'))]
+  assert.deepEqual(resolveStudentInsightsRetrySnapshot(failed), {
+    loadState: 'unavailable',
+    sourceAvailability: { plans: false, assessments: false, errors: false },
+  })
+  assert.deepEqual(resolveStudentInsightsRetrySnapshot(failed, { plans: true, assessments: true, errors: true }), {
+    loadState: 'partial',
+    sourceAvailability: { plans: true, assessments: true, errors: true },
+  })
+  assert.deepEqual(resolveStudentInsightsRetrySnapshot([fulfilled([]), rejected(new Error('private')), fulfilled([])], { plans: true, assessments: true, errors: true }), {
+    loadState: 'partial',
+    sourceAvailability: { plans: true, assessments: true, errors: true },
+  })
+  assert.deepEqual(resolveStudentInsightsRetrySnapshot([fulfilled([]), rejected(new Error('private')), fulfilled([])]), {
+    loadState: 'partial',
+    sourceAvailability: { plans: true, assessments: false, errors: true },
+  })
+  assert.deepEqual(resolveStudentInsightsRetrySnapshot([fulfilled([]), fulfilled([]), fulfilled([])], { plans: true, assessments: true, errors: true }), {
+    loadState: 'ready',
+    sourceAvailability: { plans: true, assessments: true, errors: true },
+  })
 })
 
 test('the panel distinguishes loading, partial, unavailable, timezone and derivation failure', async () => {
