@@ -251,9 +251,11 @@ test('production QA proves admin-managed packages on exact live production at mo
   assert.ok(productionLiveWorkflow.includes('PUBLIC_PLANS_OUTCOME: ${{ steps.public_plans.outcome }}'));
   assert.ok(productionLiveWorkflow.includes('apps/web/artifacts/live-public-plans/'));
   assert.match(plansProof,/public-plan-card/);
-  assert.match(plansProof,/باقة الأساس/);
-  assert.match(plansProof,/باقة التقدم/);
-  assert.match(plansProof,/باقة الإتقان/);
+  assert.match(plansProof,/sessions:8/);
+  assert.match(plansProof,/sessions:12/);
+  assert.match(plansProof,/sessions:16/);
+  assert.match(plansProof,/new Set\(names\)\.size!==3/);
+  assert.match(plansProof,/stablePlanFingerprint/);
   assert.ok(plansProof.includes('live-home-plans-390.png'));
   assert.ok(plansProof.includes('live-home-plans-1440.png'));
   assert.match(plansProof,/version\.sha/);

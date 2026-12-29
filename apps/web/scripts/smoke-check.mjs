@@ -89,7 +89,7 @@ assert.ok(!sync.includes('service_role'),'Browser sync must not use service-role
 assert.ok(persistedState.includes('try{localStorage.setItem(key,JSON.stringify(value))}')&&persistedState.includes('device cache only')&&!persistedState.includes('enqueueLocalSnapshot(key,value)'),'Local state must remain a device cache and must not be queued as a whole-state domain sync')
 console.log('PASS: authenticated typed operations remain separate from device-local cache state.')
 
-assert.ok(app.includes('رحلتك مع القرآن<br/><em>تبدأ بوِرد</em>')&&app.includes('className="landing-hero"'),'Homepage must retain the approved Wird journey hero')
+assert.ok(app.includes("t('public.homeTitle')")&&app.includes('className="landing-hero"'),'Homepage must render its approved journey hero from the canonical translation source')
 assert.ok(app.includes('className="btn primary hero-cta"')&&app.includes('to="/login"'),'Homepage must expose one primary login CTA')
 assert.ok(!app.includes('onDemoLogin')&&!app.includes('allowDemo'),'Public homepage must not expose demo account shortcuts')
 assert.ok(app.includes("role:'student'") && app.includes("role:'teacher'") && app.includes("role:'admin'"),'Demo role fixtures must remain available internally')

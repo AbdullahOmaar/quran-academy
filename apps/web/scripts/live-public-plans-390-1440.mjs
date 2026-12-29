@@ -89,15 +89,19 @@ async function waitForPlans(){
   featured:node.classList.contains('featured'),
   features:[...node.querySelectorAll('ul li')].map(item=>item.textContent?.trim()||'')
  })));
- const required=[
-  {name:'باقة الأساس',sessions:/8\s*حصة|٨\s*حصة/,price:/40|٤٠/,featured:false},
-  {name:'باقة التقدم',sessions:/12\s*حصة|١٢\s*حصة/,price:/55|٥٥/,featured:true},
-  {name:'باقة الإتقان',sessions:/16\s*حصة|١٦\s*حصة/,price:/70|٧٠/,featured:false}
- ];
- for(const item of required){
-  const card=cards.find(value=>value.name.includes(item.name));
-  if(!card||!item.sessions.test(card.details)||!item.price.test(card.price)||!card.price.includes('USD')||card.featured!==item.featured)
-   throw new Error('Live admin-managed package mismatch for '+item.name+': '+JSON.stringify(cards));
+ const normalizeDigits=value=>value.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+ if(cards.length!==3)throw new Error('The admin-managed public catalogue must expose exactly three active package rows: '+JSON.stringify(cards));
+ const names=cards.map(card=>card.name.trim());
+ if(names.some(name=>!name)||new Set(names).size!==3)throw new Error('Every active admin-managed package must have a non-empty unique name: '+JSON.stringify(names));
+ const readSessions=card=>Number(normalizeDigits(card.details).match(/\d+/)?.[0]||0);
+ const readPrice=card=>Number(normalizeDigits(card.price).match(/\d+(?:[.,]\d+)?/)?.[0]||0);
+ const expected=[{sessions:8,price:40,featured:false},{sessions:12,price:55,featured:true},{sessions:16,price:70,featured:false}];
+ const sessionOrder=cards.map(readSessions);
+ if(JSON.stringify(sessionOrder)!==JSON.stringify([8,12,16]))throw new Error('Admin-managed packages must render in deterministic 8/12/16-session order: '+JSON.stringify({sessionOrder,cards}));
+ for(const item of expected){
+  const card=cards.find(value=>readSessions(value)===item.sessions);
+  if(!card||readPrice(card)!==item.price||!card.price.includes('USD')||card.featured!==item.featured)
+   throw new Error('Live admin-managed package mismatch for '+item.sessions+' sessions: '+JSON.stringify(cards));
   if(!card.description.includes('45 دقيقة')||!card.description.includes('فردية')||!card.features.some(feature=>feature.includes('45 دقيقة')))
    throw new Error('Live plan must identify an individual 45-minute class: '+JSON.stringify(card));
  }
