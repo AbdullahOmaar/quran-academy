@@ -139,3 +139,8 @@ The completed visual run on the previous candidate head passed Arabic fallback b
 - The app correctly translated the student name from `مريم علي` to `Mariam Ali`, while `teacher-calendar-metadata.mjs` continued searching the English row for the Arabic name.
 - This is a test selector defect, not a product regression. Keep the product localization unchanged.
 - Fix the harness to select the localized student label (`مريم علي` for Arabic, `Mariam Ali` for English) while continuing to assert the exact localized fallback title and duration. Add a contract assertion for the locale-specific selector.
+
+
+## Contract-test variable correction — 2026-12-29
+
+Both build×2 runs on the prior candidate head reached `npm run check` and failed only because the new WIRD-088 contract test referenced `src`, which is not declared in that test module. The already-loaded helper source variable is `sessionSource`. Correct the single assertion to use `sessionSource`; no product code change is indicated by this failure.
