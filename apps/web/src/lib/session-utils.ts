@@ -13,8 +13,9 @@ export function isValidMeetingUrl(value:string,provider?:'zoom'|'meet'){if(provi
 export function meetingProviderName(provider?:'zoom'|'meet'){return provider==='meet'?'Google Meet':provider==='zoom'?'Zoom':uiText('مزوّد غير محدد','Provider not configured')}
 export type MeetingVerificationState={verified:boolean;configured:boolean|null;provider:'zoom'|'meet'|null;joinUrl:string|null;serverNow:string|null};
 export function academyDateTimeEpoch(date:string,time:string,timezone?:string){
- if(timezone){try{return Date.parse(academyLocalDateTimeToUtc(date+'T'+time,timezone))}catch{return Number.NaN}}
- const value=new Date(date+'T'+time+':00').getTime();return Number.isFinite(value)?value:Number.NaN;
+ // Academy-local schedule values must never inherit the viewer's device timezone.
+ if(!timezone)return Number.NaN;
+ try{return Date.parse(academyLocalDateTimeToUtc(date+'T'+time,timezone))}catch{return Number.NaN}
 }
 export function sessionStartEpoch(session:SessionRecord){const persisted=Date.parse(session.startsAt||'');return Number.isFinite(persisted)?persisted:academyDateTimeEpoch(session.date,session.time,session.academyTimezone)}
 export function sessionEndEpoch(session:SessionRecord){const persisted=Date.parse(session.endsAt||'');if(Number.isFinite(persisted))return persisted;const start=sessionStartEpoch(session);return Number.isFinite(start)?start+Math.max(0,Number(session.duration)||0)*60000:Number.NaN}
