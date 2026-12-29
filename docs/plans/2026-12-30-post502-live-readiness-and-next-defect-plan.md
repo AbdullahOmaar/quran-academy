@@ -59,3 +59,12 @@ Scope: one grouped batch, read-only live verification plus the highest eligible 
 - This establishes that the public login UI was present in the exact production release; the failed 390px script was missing the React-root hydration wait after navigating to `/login`. The production app and login UI are not changed.
 - Bounded fix on this same branch: wait for visible `#root > *` before waiting for `.login-card`, with an explicit 20-second bound; reduce the form-selector timeout to the same bound. Add a contract assertion in `bottom-sheet-contract.test.mjs` that the login-root wait precedes the login-card wait. No selector weakening, production changes, or rerun-as-fix.
 - The remaining 20/7/2 rows are unchanged. Owner-controlled partials and blocked rows remain unpromoted. Candidate preview evidence remains distinct from authenticated production proof.
+
+
+## Completion evidence — 2026-12-30
+
+- The preview run proved two seeded teacher-calendar titles render in English at 390px: `Daily wird recitation & review` and `Aal-Imran memorization`. The Arabic/English fallback and English dark-mode checks passed in the same local preview.
+- Main exact-deploy read-only evidence and the intermittent login hydration timeout are recorded in `docs/evidence/post-502-live-readiness-and-defect-audit-2026-12-30.md`. The same main SHA later passed live 390/login and assessment-sheet checks; the harness now waits for the React root before querying the login form.
+- Code head `302b98b16e562e02c2a0341ee633fc5a0b7a0404` passed push build, PR build, OS-213..215 validation, live production role/Mushaf QA, PR body change-claim guard, and GitGuardian. Boss verdict remains fail-closed pending trusted approval.
+- No owner-blocked evidence row was promoted. The ledger remains 20 PROVEN / 7 PARTIAL / 2 BLOCKED. See the dated reconciliation appended to the evidence ledger.
+- A documentation-only evidence commit follows this tested code head; it changes no executable files. All required exact-head checks must be re-established on the resulting final PR head before asking Boss for the final verdict.
