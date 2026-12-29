@@ -128,5 +128,16 @@ test('WIRD-088 English session summaries translate known Arabic titles and names
  assert.equal(sessions.safeSessionText('حفظ ومراجعة سورة البقرة','Untitled class'),'Memorization and review of Surah Al-Baqarah');
  assert.equal(sessions.safeSessionText('مريم علي','Unknown student'),'Mariam Ali');
  assert.equal(sessions.safeSessionText('حفظ ومراجعة سورة البقرة — 123e4567-e89b-12d3-a456-426614174000','Untitled class'),'Memorization and review of Surah Al-Baqarah');
+ const seededTitles=[
+  ['مراجعة سورة البقرة وإتقان المدود','Review of Surah Al-Baqarah and mastery of elongation rules'],
+  ['تسميع ومراجعة الورد اليومي','Daily wird recitation and review'],
+  ['نور البيان وتأسيس القراءة','Noor Al-Bayan and reading foundations'],
+  ['حفظ سورة آل عمران','Memorization of Surah Aal-E-Imran'],
+  ['مراجعة الحروف والكلمات','Review of letters and words'],
+  ['تسميع سورة الفاتحة وأوائل البقرة','Recitation of Al-Fatihah and the opening verses of Al-Baqarah'],
+  ['مراجعة سورة الملك','Review of Surah Al-Mulk'],
+  ['تأسيس القراءة — الحروف المتشابهة','Reading foundations — similar letters']
+ ];
+ for(const [arabic,english] of seededTitles)assert.equal(sessions.safeSessionText(arabic,'Untitled class'),english,arabic);
  assert.equal(sessions.safeSessionText('عنوان عربي غير موجود في القاموس','Untitled class'),'عنوان عربي غير موجود في القاموس');
 });
