@@ -45,6 +45,8 @@ if (!deployed) throw new Error('Production deployment did not converge to the ex
 
 const browser = await chromium.launch({ headless: true });
 const errors = [];
+const consoleErrors = [];
+const strictConsoleErrors = process.env.VERIFY_LIVE_CONSOLE_ERRORS === 'true';
 const screenshots = [];
 const quickAccess = [];
 const publicChecks = [];
@@ -66,6 +68,11 @@ try {
       }
     });
     page.on('pageerror', error => errors.push({ viewport: viewport.label, message: error.message }));
+    page.on('console', message => {
+      if (message.type() === 'error') {
+        consoleErrors.push({ viewport: viewport.label, message: message.text() });
+      }
+    });
     for (const route of ['/', '/login']) {
       const response = await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
       if (!response?.ok()) throw new Error(route + ' returned HTTP ' + response?.status());
@@ -184,6 +191,9 @@ try {
     await context.close();
   }
   if (errors.length) throw new Error('Production home/login runtime errors: ' + JSON.stringify(errors));
+  if (strictConsoleErrors && consoleErrors.length) {
+    throw new Error('Strict production home/login console-error audit failed: ' + JSON.stringify(consoleErrors));
+  }
   if (productionMutations.length) throw new Error('Public home/login unexpectedly issued mutating Supabase requests; no sign-in or production writes are permitted: ' + JSON.stringify(productionMutations));
   const summary = {
     status: 'passed',
@@ -200,6 +210,8 @@ try {
     productionDeletes: productionMutations.filter(item => item.method === 'DELETE').length,
     supabaseMutations: productionMutations,
     readOnlyPublicPlansRpcCalls,
+    strictConsoleErrors,
+    consoleErrors,
     runtimeErrors: errors
   };
   fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
