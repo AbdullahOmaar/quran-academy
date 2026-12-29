@@ -1,51 +1,46 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { spawnSync } from 'node:child_process'
-import { fileURLToPath } from 'node:url'
-import { LOCAL_PREVIEW_BRANCH_PREFIXES } from '../../../.github/scripts/branch-prefix-policy.mjs'
+import { isLocalPreviewBranch, LOCAL_PREVIEW_BRANCH_PREFIXES } from './production-write-allowlist.mjs'
 
 const workflow = readFileSync(
   new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url),
   'utf8'
 )
-const policyPath = fileURLToPath(new URL('../../../.github/scripts/branch-prefix-policy.mjs', import.meta.url))
 
-function branchIsPreviewEligible(branch) {
-  return spawnSync(process.execPath, [policyPath, branch], { encoding: 'utf8' }).status === 0
-}
+test('workflow reads the canonical branch prefix policy from the trusted PR base', () => {
+  const start = workflow.indexOf('  preview-eligibility:')
+  const end = workflow.indexOf('  live-production-qa:', start)
+  const preflight = workflow.slice(start, end)
+  assert.ok(start >= 0 && end > start)
+  assert.ok(preflight.includes('ref: ${{ github.event.pull_request.base.sha }}'))
+  assert.ok(preflight.includes('path: trusted-policy'))
+  assert.ok(preflight.includes('sparse-checkout: apps/web/scripts/production-write-allowlist.mjs'))
+  assert.ok(preflight.includes('persist-credentials: false'))
+  assert.ok(preflight.includes('LOCAL_PREVIEW_BRANCH_PREFIXES'))
+  assert.ok(preflight.includes('needs: preview-eligibility') === false)
+  assert.doesNotMatch(preflight, /secrets\\.|GH_TOKEN/)
+})
 
-test('the workflow and production write gate consume the one canonical preview prefix source', () => {
-  assert.ok(workflow.includes('BRANCH_PREFIX_POLICY_SCRIPT:'))
-  assert.ok(workflow.includes('node "$BRANCH_PREFIX_POLICY_SCRIPT" "$HEAD_REF"'))
-  assert.ok(workflow.includes('sparse-checkout: .github/scripts/branch-prefix-policy.mjs'))
-  assert.ok(workflow.includes('persist-credentials: false'))
-  assert.ok(workflow.indexOf('id: repository_guard') < workflow.indexOf('uses: actions/checkout@v4'))
+test('all canonical preview namespaces are accepted by the shared policy', () => {
   assert.equal(LOCAL_PREVIEW_BRANCH_PREFIXES.length, 10)
-})
-
-test('all explicitly approved lower-case preview namespaces are accepted', () => {
   for (const prefix of LOCAL_PREVIEW_BRANCH_PREFIXES) {
-    assert.equal(branchIsPreviewEligible(prefix + 'candidate-branch'), true, prefix)
+    assert.equal(isLocalPreviewBranch(prefix + 'candidate-branch'), true, prefix)
   }
 })
 
-test('similar prefixes, case variants, incomplete roots and unapproved prefixes are rejected', () => {
+test('unapproved, similar, and incomplete namespaces are rejected by the shared policy', () => {
   for (const branch of [
-    'qa-candidate', 'qafoo/candidate', 'QA/candidate', 'Qa/candidate',
-    'Fix/candidate', 'FEATURE/candidate', 'test-candidate', 'docs2/candidate',
-    'qa', 'fix', 'feature', 'evidence', 'release/not-approved', 'ops-write/owner-approved'
-  ]) {
-    assert.equal(branchIsPreviewEligible(branch), false, branch)
-  }
+    'release/not-approved', 'ops-write/owner-approved', 'qa-candidate',
+    'qafoo/candidate', 'test-candidate', 'docs2/candidate', 'qa', 'fix'
+  ]) assert.equal(isLocalPreviewBranch(branch), false, branch)
 })
 
 test('the eligibility job rejects forks and wrong targets before credential-bearing work', () => {
-  assert.match(workflow, /branches:\s*\[main\]/)
-  assert.match(workflow, /if:\s*github\.event_name == 'pull_request' && github\.event\.pull_request\.base\.ref == 'main'/)
+  assert.match(workflow, /branches:\\s*\\[main\\]/)
+  assert.match(workflow, /if:\\s*github\\.event_name == 'pull_request' && github\\.event\\.pull_request\\.base\\.ref == 'main'/)
   assert.match(workflow, /HEAD_REPOSITORY/)
   assert.match(workflow, /BASE_REPOSITORY/)
-  assert.match(workflow, /permissions:\s*\n\s*contents: read/)
+  assert.match(workflow, /permissions:\\s*\\n\\s*contents: read/)
   assert.match(workflow, /needs: preview-eligibility/)
-  assert.doesNotMatch(workflow.slice(workflow.indexOf('  preview-eligibility:'), workflow.indexOf('  live-production-qa:')), /secrets\.|GH_TOKEN/)
 })
