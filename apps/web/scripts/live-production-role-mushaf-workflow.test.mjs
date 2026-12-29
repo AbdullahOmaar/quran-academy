@@ -91,7 +91,7 @@ test('workflow-only PRs require post-#464 production stale-cache, RPC-failure an
  assert.ok(live.includes("CF_PAGES_COMMIT_SHA: \${{ github.event_name == 'pull_request' && (github.event.pull_request.base.sha) || (github.event.workflow_run.head_sha || github.sha) }}"));
  assert.ok(live.includes("steps.batch_mode.outputs.workflow_only_batch == 'true'"));
  assert.ok(workflow.includes("process.env.PUBLIC_PLANS_CACHE_OUTCOME === 'success'"));
- assert.doesNotMatch(workflow,/process\\.env\\.PUBLIC_PLANS_CACHE_OUTCOME === 'skipped'/);
+ assert.doesNotMatch(workflow,/process\.env\.PUBLIC_PLANS_CACHE_OUTCOME === 'skipped'/);
 });
 
 test('WIRD-28 uses the exact bundle from the live readiness summary in both capture paths', () => {
@@ -790,8 +790,8 @@ test('preview eligibility executes the canonical branch policy from the trusted 
   const end = workflow.indexOf('  live-production-qa:', start)
   assert.ok(start >= 0 && end > start)
   const job = workflow.slice(start, end)
-  assert.ok(job.includes('permissions:\\n      contents: read'))
-  assert.doesNotMatch(job, /secrets\\.|GH_TOKEN/)
+  assert.ok(job.includes('permissions:\n      contents: read'))
+  assert.doesNotMatch(job, /secrets\.|GH_TOKEN/)
   assert.ok(job.includes('ref: ${{ github.event.pull_request.base.sha }}'), 'policy must be read from trusted PR base')
   assert.ok(job.includes('path: trusted-policy'))
   assert.ok(job.includes('sparse-checkout: apps/web/scripts/production-write-allowlist.mjs'))
@@ -825,7 +825,7 @@ test('WIRD-18 PR #452 remains read-only and cannot opt into production writes',(
  const mergedCase=lines.findIndex(line=>line.includes('case "$merged_pr_head_ref" in'));
  const mergedReadOnly=lines.find(line=>line.includes('[ "$merged_pr_head_ref" = "'+branch+'" ]')&&line.includes('wird17_18_readonly=true'));
  assert.ok(mergedResolver?.includes('.head.ref == "'+branch+'"'),'the merged-PR resolver must retain the UI/UX-only boundary');
- assert.ok(mergedCase>=0&&lines.slice(mergedCase,mergedCase+4).join('\\n').includes('"'+branch+'"')&&lines.slice(mergedCase,mergedCase+4).join('\\n').includes('ui_ux_only=true'),'post-deploy classification must stay UI/UX-only');
+ assert.ok(mergedCase>=0&&lines.slice(mergedCase,mergedCase+4).join('\n').includes('"'+branch+'"')&&lines.slice(mergedCase,mergedCase+4).join('\n').includes('ui_ux_only=true'),'post-deploy classification must stay UI/UX-only');
  assert.ok(mergedReadOnly?.includes('[ "$merged_pr_head_ref" = "'+branch+'" ]'),'post-deploy WIRD-17/18 proof must remain read-only');
  const previewStart=workflow.indexOf('name: Build PR preview for candidate live role proofs');
  const previewEnd=workflow.indexOf('name: Audit WIRD-17/18 schedule readiness on candidate PR preview',previewStart);
