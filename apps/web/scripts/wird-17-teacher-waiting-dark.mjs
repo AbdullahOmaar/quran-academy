@@ -2,7 +2,15 @@ import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const origin = process.env.WIRD_PREVIEW_URL || 'http://127.0.0.1:4173';
+const configuredOrigin = process.env.WIRD_PREVIEW_URL || 'http://127.0.0.1:4173';
+const previewUrl = new URL(configuredOrigin);
+if (previewUrl.protocol !== 'http:' ||
+    !['127.0.0.1', 'localhost'].includes(previewUrl.hostname) ||
+    previewUrl.username || previewUrl.password ||
+    previewUrl.pathname !== '/' || previewUrl.search || previewUrl.hash) {
+  throw new Error('WIRD-17 dark waiting fixture is local-preview-only; expected an HTTP loopback origin.');
+}
+const origin = previewUrl.origin;
 const out = path.resolve('artifacts/wird-17-teacher-waiting-dark');
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ headless: true });
