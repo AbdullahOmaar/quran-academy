@@ -84,10 +84,12 @@ No item is promoted. The two BLOCKED entries and all existing owner gates remain
 ### Exact change and proof
 
 - Base source blob SHA: `7845454a24ad7587c491820c71e6097e57e5f3bf`.
-- New source blob SHA: `40e50f7888414345d60bd10ca305f3af9c464fc8`.
+- New source blob SHA: `56948a544a975e96bba6b509ad1e46883dc1a2fc`.
 - A whitespace-stripped comparison of the complete base and new source contents is exactly equal (`whitespaceInsensitiveSourceEqual: true`).
 - Existing test contract blob SHA is unchanged: `32a0ba3367167edb3746b33167a583b5bd7f8dbb`.
 - No identifiers, types, operators, comparisons, branches, fallback values, return expressions, ordering, comments, or exported APIs were changed.
+- The first branch `npm run check` exposed a whitespace-sensitive existing source contract in `apps/web/scripts/smoke-check.mjs` (line 503), which asserts the exact recipient-email comparison token sequence. The formatting pass had inserted spaces around that comparison and caused the assertion to fail even though runtime semantics were unchanged.
+- Corrective action: preserved the contract's exact comparison token sequence while retaining the rest of the formatting cleanup. The comparison remains whitespace-insensitive-equal to the base source. No test assertion was changed or weakened; the full project check must pass on the final exact PR head.
 - No behavior change is claimed from formatting alone. The existing contract and full project checks must still pass on the final exact PR head before this pass is accepted.
 
 ## 4. Evidence classifications
@@ -99,6 +101,7 @@ No item is promoted. The two BLOCKED entries and all existing owner gates remain
 ## 5. CI and stop condition
 
 - Main TypeScript build run [52584488267](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52584488267) was still running when this evidence was assembled; its terminal outcome must be checked before final reporting.
+- Initial branch build run [52585065885](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52585065885) failed only at `npm run check` because of the whitespace-sensitive source contract described above. The failure was diagnosed from the job log and corrected on the same branch; no blind rerun or assertion weakening.
 - This branch must remain a single Draft PR. Require both build jobs, both validate jobs, live-production-qa, preview eligibility, and GitGuardian to finish SUCCESS on one immutable exact head. SKIPPED is not PASS.
 - Publish the exact-head checks, artifacts, and Boss verdict request only after terminal results. Stop for Boss's independent verdict. Do not mark Ready or merge.
 - #200 remains deferred and untouched. No direct main push.
