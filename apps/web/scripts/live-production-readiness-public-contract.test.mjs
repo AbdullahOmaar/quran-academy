@@ -107,24 +107,26 @@ test('strict post-#467 production proof records and rejects browser console erro
   assert.ok(script.includes('consoleErrors,'));
 });
 
-test('post-#467 exact production proof captures Home/Login and dynamic packages at both widths without auth or writes', () => {
+test('post-#468 exact production proof captures Home/Login and dynamic packages at both widths without auth or writes', () => {
   const branch = 'fix/wird-14-learning-catalog-options-resilience-2026-12-27';
+  const post468Branch = 'qa/post468-live-wird17-safe-evidence-2026-12-29';
   const stepStart = roleMushafWorkflow.indexOf('id: post467_live_public_readiness');
-  const stepEnd = roleMushafWorkflow.indexOf('      - name: Upload post-#467 exact-production Home/Login evidence', stepStart);
+  const stepEnd = roleMushafWorkflow.indexOf('      - name: Upload post-#468 exact-production Home/Login evidence', stepStart);
   const step = roleMushafWorkflow.slice(stepStart, stepEnd);
   assert.ok(stepStart >= 0 && stepEnd > stepStart);
   for (const marker of [
     "github.event.pull_request.head.ref == '" + branch + "'",
+    "github.event.pull_request.head.ref == '" + post468Branch + "'",
     "LIVE_VISUAL_BASE_URL: https://wirdacademy.pages.dev",
     'CF_PAGES_COMMIT_SHA: ${{ github.event.pull_request.base.sha }}',
     "VERIFY_LIVE_QUICK_ACCESS_VISIBILITY: 'true'",
     "VERIFY_LIVE_PUBLIC_PLAN_PRICES: 'true'",
     "VERIFY_LIVE_CONSOLE_ERRORS: 'true'",
     'scripts/live-production-readiness.mjs'
-  ]) assert.ok(step.includes(marker), 'post-#467 live proof must include ' + marker);
+  ]) assert.ok(step.includes(marker), 'post-#468 live proof must include ' + marker);
   assert.ok(!step.includes('LIVE_DEMO_') && !step.includes('VITE_ACADEMY_DEMO_ACCESS') && !step.includes('.click('));
   const upload = roleMushafWorkflow.slice(stepEnd, roleMushafWorkflow.indexOf('      - name: Build PR preview for candidate live role proofs', stepEnd));
-  assert.ok(upload.includes('post467-live-home-login-'));
+  assert.ok(upload.includes('post468-live-home-login-'));
   assert.ok(upload.includes('apps/web/artifacts/live-production-readiness/'));
   assert.ok(upload.includes('if-no-files-found: error'));
 });
