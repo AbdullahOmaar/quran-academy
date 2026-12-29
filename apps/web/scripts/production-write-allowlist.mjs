@@ -1,3 +1,5 @@
+import { LOCAL_PREVIEW_BRANCH_PREFIXES } from '../../../.github/scripts/branch-prefix-policy.mjs'
+
 const normalize = value => typeof value === 'string' ? value.trim() : ''
 
 function parseAllowlist(value) {
@@ -5,13 +7,8 @@ function parseAllowlist(value) {
   return new Set(entries.map(normalize).filter(Boolean))
 }
 
-/**
- * Local candidate-preview namespaces are permanently read-only. Matching is
- * case-insensitive so a case-only namespace variant cannot escape the denylist.
- */
-export const LOCAL_PREVIEW_BRANCH_PREFIXES = Object.freeze([
-  'qa/', 'fix/', 'feat/', 'feature/', 'test/', 'evidence/', 'review/', 'docs/', 'chore/', 'audit/'
-])
+/** Re-export the canonical prefixes for existing policy consumers and tests. */
+export { LOCAL_PREVIEW_BRANCH_PREFIXES }
 
 /**
  * Production writes outside preview namespaces require an exact owner-managed
