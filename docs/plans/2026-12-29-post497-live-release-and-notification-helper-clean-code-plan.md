@@ -1,44 +1,51 @@
-# Plan — post-#497 live release verification and bounded clean-code pass
+# Plan — post-#497 live release and student lesson-prep resilient loading
 
 Date: 2026-12-29 (EET)
 Repository: `AbdullahOmaar/quran-academy`
 Exact base/main SHA: `c2b0210dca11f2db92cd548d108d039306e72df1`
-Branch: `chore/notification-badge-formatting-post497-2026-12-29`
+Branch / sole PR: `chore/notification-badge-formatting-post497-2026-12-29` / #498
 
 ## Goal
 
-1. Verify that the automatic post-#497 Cloudflare deployment reached the exact main SHA using the repository's read-only post-deploy workflow evidence.
-2. Re-evaluate the remaining PARTIAL items against the latest eligibility audit. If none has a complete owner-independent acceptance path, preserve the owner gates and do not fabricate product evidence.
-3. Perform one bounded clean-code pass with zero runtime behavior change: normalize formatting only in `apps/web/src/lib/notification-badge.ts`, preserving every expression, branch, comparison, fallback, comment, and exported API.
-4. Keep one Draft PR, wait for all required checks to become terminal on one immutable exact head, publish the exact-head evidence bundle, and stop for Boss's verdict. Do not merge.
+1. Verify the automatic post-#497 Cloudflare deployment reached the exact main SHA using the terminal read-only production workflow evidence.
+2. Address one inspected, reproducible product correctness issue outside the owner-gated evidence loop: the student lesson-preparation card couples homework readiness to both assessment requests settling, although these are independent sections.
+3. Make homework and review-focus sections settle independently, preserving student scoping, loading/ready/unavailable states, retries, and unmount cancellation. Add a regression contract that fails if the two independent branches are coupled again.
+4. Retain the already completed formatting-only cleanup in `notification-badge.ts` as a small secondary maintenance change.
+5. Keep one Draft PR; wait for all required checks to be terminal on one immutable exact head, publish exact-head evidence, and stop for Boss's explicit verdict. Do not merge.
 
-## Initial inspection
+## Inspection and reason for selection
 
-- Confirmed `refs/heads/main` = `c2b0210dca11f2db92cd548d108d039306e72df1`.
-- Confirmed #497 is squash-merged; only open PR is deferred #200, which remains untouched.
-- Cloudflare deploy-request workflow `52584488392` is SUCCESS.
-- Main TypeScript build `52584488267` and post-deploy public read-only readiness workflow `52584575376` were running at plan creation. Their terminal outcomes and artifacts must be inspected before the evidence report is finalized.
-- The latest partial eligibility audit `docs/evidence/post495-partial-eligibility-audit-2026-12-29.md` explicitly identifies owner prerequisites for WIRD-28, WIRD-14, WIRD-18, WIRD-17, #11, #06, and #07. No partial is promoted.
-- Direct outbound DNS from this execution environment is unavailable; do not describe an independent manual browser/curl observation. Use exact-SHA GitHub Actions public read-only QA logs/artifacts, and state the evidence provenance precisely.
+- Main is `c2b0210dca11f2db92cd548d108d039306e72df1`; #497 is squash-merged.
+- Exact public post-deploy read-only QA run `52584575376` is SUCCESS and reports deployed SHA equal to main.
+- `StudentLessonPrepCard.tsx` currently invokes `Promise.allSettled([loadLearningHomework, loadLearningAssessments, loadLearningAssessmentErrors])` and only updates either section after all three settle. This creates an unnecessary dependency: a slow/hung assessment source blocks already-ready homework, and a slow/hung homework source blocks ready review-focus data.
+- The existing contract test says the two sections load independently but only asserts the shared allSettled pattern; it does not enforce independent settlement. Strengthen this test so it verifies two separate async settlement paths.
+- The remaining PARTIAL map is explicitly owner-gated. Do not repeat its audit or promote any item. Issue #438 is explicitly owner-action-gated and has a current constraint forbidding implementation until its listed debt is cleared; do not touch it.
 
-## Bounded source area and files
+## Files and bounded implementation
 
-- Source-only formatting target: `apps/web/src/lib/notification-badge.ts`.
-- Existing regression contract inspected: `apps/web/scripts/wird-098-102-notification-account-safety.test.mjs`; leave it unchanged.
-- Add this plan before source edits.
-- Add one final evidence report: `docs/evidence/post-497-live-release-and-notification-helper-clean-code-2026-12-29.md`.
+Already present on this branch:
+- `docs/plans/2026-12-29-post497-live-release-and-notification-helper-clean-code-plan.md`
+- `apps/web/src/lib/notification-badge.ts` (formatting-only; whitespace-insensitive identical to base)
+- `docs/evidence/post-497-live-release-and-notification-helper-clean-code-2026-12-29.md`
 
-Formatting-only constraints:
-- No logic, API, identifier, type, condition, return value, ordering, or comment-text changes.
-- No dependency, formatter, lint-rule, workflow, test, UI, pricing, landing, database, schema/RLS, secret, or configuration changes.
-- Verify the final source diff is whitespace-only with `git diff --ignore-all-space` (or an equivalent exact comparison) and the existing notification contract remains unchanged.
+Additional scope approved in this plan update, before further source edits:
+- `apps/web/src/StudentLessonPrepCard.tsx`: split homework load from paired assessment+error load into separate async flows. Keep each flow independently caught and gated by the existing `active` cleanup flag. Do not change loaders, auth, student filters, derived focus, copy, visual design, route, or data model.
+- `apps/web/scripts/student-lesson-readiness-contract.test.mjs`: replace the misleading shared-`Promise.allSettled` assertion with assertions that the homework loader and focus pair settle independently, each has its own unavailable state, and both respect the same cancellation flag and retry lifecycle.
 
-## Verification and acceptance
+No Bottom Sheet, pricing, landing, Nusuk, navigation, database, schema/RLS, migrations, secrets, deployment workflow, dependency, or production data changes.
 
-- Record exact full main SHA, deployment run, public live-readiness run, exact version marker, route/viewport observations, bundle parity result, and artifact IDs/digests when available.
-- Keep deploy-request SUCCESS, CI/build SUCCESS, live route observation, and bundle parity as separate claims.
-- Run `npm run check` and `npm run build` through the repository CI; require both independent build jobs, both validate jobs, live-production-qa, preview eligibility, and GitGuardian to finish SUCCESS on the same exact PR head. SKIPPED is never PASS.
-- Confirm no production authentication, writes/deletes, account/session/request creation or reuse, uploads, Supabase mutations, or cleanup.
-- Confirm only the plan, formatting-only helper change, and evidence report are in scope.
-- Preserve evidence map at 20 PROVEN / 7 PARTIAL / 2 BLOCKED; Nusuk remains `not_signed_off`; #200 remains deferred and untouched.
-- Keep Draft. No Ready transition, no assistant PASS, no self-merge, and no push after the exact-head evidence package.
+## Acceptance
+
+- Regression test proves one unresolved independent source does not gate the other section's state update.
+- Existing student ownership filters and assessment-to-student scoping remain unchanged.
+- Both flows ignore results after unmount.
+- Existing `npm run check` and `npm run build` pass on exact PR head in CI; no skipped required checks.
+- The prior notification helper change remains whitespace-only and its existing account-safety test remains unchanged.
+- Keep Draft and do not self-merge; exact-head evidence and Boss verdict are mandatory.
+
+## Boundaries
+
+- Read-only production verification only: no real production authentication, writes/deletes, account/session/request creation or reuse, uploads, Supabase mutations, or cleanup.
+- No landing-page edits. Admin-managed dynamic packages and current pricing are untouched.
+- Nusuk remains the ready-made UI/UX reference; no from-scratch redesign. Existing forms stay Bottom Sheets above and not covering the bottom bar, with internal scrolling; crowded flows remain dedicated pages.
+- Evidence map remains 20 PROVEN / 7 PARTIAL / 2 BLOCKED; Nusuk remains `not_signed_off`; #200 remains deferred and untouched.
