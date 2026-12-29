@@ -557,6 +557,7 @@ jobs:
           path: apps/web/artifacts/wird-22-teacher-availability-readonly/**
           if-no-files-found: error
           retention-days: 30
+      # Post-#466 workflow-only PRs use this read-only production-baseline proof pinned to the trusted PR base SHA.
       - name: Verify public plans remain visible during transient RPC failures
         id: public_plans_cache
         if: always() && steps.wait_live.outcome == 'success' && (steps.batch_mode.outputs.workflow_only_batch == 'true' || steps.batch_mode.outputs.ui_ux_only != 'true' || steps.batch_mode.outputs.ui_ux_cache_required == 'true')
