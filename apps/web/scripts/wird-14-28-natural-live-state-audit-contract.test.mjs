@@ -124,7 +124,7 @@ test('natural WIRD-14/28 observation is not interchangeable with controlled WIRD
 
 
 test('natural backend HTTP failures and transport failures remain separate evidence classes',()=>{
- for(const marker of ['classifyNaturalBackendErrorEvidence','naturalErrorEvidence.hasBackendFailure','naturalBackendErrorResponses:naturalErrorEvidence.backendErrorResponses','naturalTransportFailures:naturalErrorEvidence.transportFailures','origin:url?.origin||\'\'','origin:url.origin','readOnlyRpcPaths,supabaseOrigin'])assert.ok(script.includes(marker))
+ for(const marker of ['classifyNaturalBackendErrorEvidence','naturalErrorEvidence.hasBackendFailure','naturalBackendErrorResponses:naturalErrorEvidence.backendErrorResponses','naturalTransportFailures:naturalErrorEvidence.transportFailures',"origin:url?.origin||''",'origin:url.origin','readOnlyRpcPaths,supabaseOrigin','requestUrl(request)'])assert.ok(script.includes(marker))
  assert.doesNotMatch(script,/responses\.some\(item=>item\.status>=400\)\|\|requestFailures\.some\(item=>item\.path\.startsWith\('\/rest\/v1\/'\)\)/)
  for(const marker of ['method === \'GET\'','method === \'HEAD\'','method === \'POST\' && approvedRpcPaths.has','transportFailures','trustedOrigin','isTrustedRestPath'])assert.ok(evidenceHelper.includes(marker))
 })
