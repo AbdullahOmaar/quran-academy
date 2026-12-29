@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { isProductionWriteAllowed, LOCAL_PREVIEW_BRANCH_PREFIXES } from './production-write-allowlist.mjs'
 import './live-qa-classifier-audit.test.mjs'
 import './pr-body-change-claim.test.mjs'
@@ -798,20 +799,26 @@ test('preview eligibility executes fail-closed before the credential-bearing liv
   const runAt = lines.findIndex(line => line.trim() === 'run: |')
   assert.ok(runAt >= 0, 'preflight contains an executable policy')
   const script = lines.slice(runAt + 1).map(line => line.startsWith('          ') ? line.slice(10) : line.trimEnd()).join(String.fromCharCode(10))
-  const caseLine = script.split(String.fromCharCode(10)).find(line => line.trim().startsWith('qa/*|')) || ''
-  for (const prefix of LOCAL_PREVIEW_BRANCH_PREFIXES) assert.ok(caseLine.includes(prefix + '*'), 'preflight omits approved prefix ' + prefix)
-  assert.equal(caseLine.split('|').length, LOCAL_PREVIEW_BRANCH_PREFIXES.length, 'workflow and write-deny prefix sets stay aligned')
+  const policyPath = fileURLToPath(new URL('../../../.github/scripts/branch-prefix-policy.mjs', import.meta.url))
+  assert.ok(job.includes('BRANCH_PREFIX_POLICY_SCRIPT:'))
+  assert.ok(script.includes('node "$BRANCH_PREFIX_POLICY_SCRIPT" "$HEAD_REF"'), 'workflow executes the shared prefix policy before credentials')
   const run = (patch = {}) => spawnSync('bash', ['-c', script], { encoding: 'utf8', env: {
     ...process.env, EVENT_NAME: 'pull_request', BASE_REF: 'main',
     HEAD_REPOSITORY: 'AbdullahOmaar/quran-academy', BASE_REPOSITORY: 'AbdullahOmaar/quran-academy',
-    HEAD_REF: 'qa/example', GITHUB_OUTPUT: '/dev/null', ...patch
+    HEAD_REF: 'qa/example', BRANCH_PREFIX_POLICY_SCRIPT: policyPath, GITHUB_OUTPUT: '/dev/null', ...patch
   }})
-  assert.equal(run().status, 0, 'same-repository qa/ PR is eligible')
+  for (const prefix of LOCAL_PREVIEW_BRANCH_PREFIXES) {
+    assert.equal(run({ HEAD_REF: prefix + 'example' }).status, 0, 'canonical policy accepts ' + prefix)
+  }
   assert.equal(run({ HEAD_REF: 'fix/example' }).status, 0, 'same-repository fix/ PR is eligible')
   assert.notEqual(run({ HEAD_REPOSITORY: 'attacker/quran-academy' }).status, 0, 'fork PR is rejected')
   assert.notEqual(run({ HEAD_REF: 'release/example' }).status, 0, 'unapproved prefix is rejected')
+  assert.notEqual(run({ HEAD_REF: 'ops-write/owner-approved' }).status, 0, 'unapproved ops prefix is rejected before preview credentials')
+  assert.notEqual(run({ HEAD_REF: 'QA/example' }).status, 0, 'case variants remain rejected')
   assert.notEqual(run({ BASE_REF: 'develop' }).status, 0, 'non-main base is rejected')
   assert.notEqual(run({ EVENT_NAME: 'push' }).status, 0, 'non-PR event is rejected')
+  const directNegative = spawnSync('node', [policyPath, 'release/not-approved'], { encoding: 'utf8' })
+  assert.notEqual(directNegative.status, 0, 'the shared CLI itself must reject an unapproved prefix')
 })
 
 test('WIRD-18 PR #452 remains read-only and cannot opt into production writes',()=>{
