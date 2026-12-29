@@ -33,3 +33,10 @@ test('App imports and ships the directly tested canonical postponement dedupe ut
  assert.match(app,/import dedupePostponementRequests from '\.\/lib\/postponement-dedupe\.mjs'/)
  assert.match(app,/dedupePostponementRequests\(postponements\.filter\(r=>personReferenceMatches/)
 })
+
+test('postponement date labels use the shared fail-closed formatter for both stored dates',()=>{
+ assert.match(component,/formatPostponementDate, readLanguage/)
+ assert.match(component,/formatPostponementDate\(request\.originalDate,readLanguage\(\)\)/)
+ assert.match(component,/formatPostponementDate\(request\.proposedDate,readLanguage\(\)\)/)
+ assert.doesNotMatch(component,/new Date\(value\+'T12:00:00'\)/)
+})
