@@ -128,8 +128,10 @@ test('WIRD-088 demo title translations stay in the lazy fixture chunk and regist
  const app=read('../src/App.tsx');
  const demo=read('../src/lib/academy-demo-data.ts');
  assert.match(demo,/export const demoSessionTitleTranslations:Record<string,string>/);
- assert.match(app,/setDemoSessionTextTranslations\(data\.demoSessionTitleTranslations\)/);
- assert.ok(app.indexOf('setDemoSessionTextTranslations(data.demoSessionTitleTranslations)')<app.indexOf('setSessions(data.initialSessions)'),'demo translations must register before fixture sessions hydrate');
+ assert.match(demo,/import \{ setDemoSessionTextTranslations \} from '.\/session-utils'/);
+ assert.match(demo,/setDemoSessionTextTranslations\(demoSessionTitleTranslations\)/);
+ assert.match(app,/import\('\.\/lib\/academy-demo-data'\)/);
+ assert.doesNotMatch(app,/setDemoSessionTextTranslations/);
  for(const title of ['مراجعة سورة البقرة وإتقان المدود','تسميع ومراجعة الورد اليومي','نور البيان وتأسيس القراءة','حفظ سورة آل عمران','مراجعة الحروف والكلمات','تسميع سورة الفاتحة وأوائل البقرة','مراجعة سورة الملك','تأسيس القراءة — الحروف المتشابهة'])assert.ok(demo.includes(title),title);
 });
 
