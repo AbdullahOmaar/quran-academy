@@ -20,22 +20,23 @@ Render valid postponement dates consistently in the current locale, and replace 
 
 ## Planned files
 
-1. `apps/web/src/lib/teacher-postponement-triage.mjs`
+1. `apps/web/src/lib/teacher-postponement-triage.d.mts` — declare the new exported helper for TypeScript consumers.
+2. `apps/web/src/lib/teacher-postponement-triage.mjs`
    - Add a pure `formatPostponementDate(value, language)` helper.
    - Accept only exact valid Gregorian `YYYY-MM-DD` calendar dates.
    - Format valid dates using `ar-EG` or `en-US` with UTC timezone to avoid device-timezone day drift.
    - Return localized safe fallback for invalid, impossible, blank, or non-string values.
-2. `apps/web/src/TeacherPostponementTriage.tsx`
+3. `apps/web/src/TeacherPostponementTriage.tsx`
    - Replace the unsafe inline `dateLabel` implementation with the helper.
    - Keep status, filtering, ordering, request text, and display-only actions unchanged.
-3. `apps/web/scripts/teacher-postponement-triage.test.mjs`
+4. `apps/web/scripts/teacher-postponement-triage.test.mjs`
    - Add Arabic/English valid-date assertions, leap-day and impossible-date cases, malformed/non-string inputs, and verify no output contains “Invalid Date”.
    - Preserve existing ordering/deduplication and input-immutability coverage.
-4. `apps/web/scripts/teacher-postponement-triage-contract.test.mjs`
+5. `apps/web/scripts/teacher-postponement-triage-contract.test.mjs`
    - Assert the component uses the guarded helper for both original and proposed dates and does not construct dates inline.
-5. `.github/workflows/live-production-role-mushaf.yml` — add this exact branch to the exact-merge-SHA UI/UX-only post-deploy resolver and selector, so the post-merge run cannot fall back to the full production lifecycle. Keep the default PR lane read-only and all owner credentials/session IDs blank.
-6. `apps/web/scripts/live-production-role-mushaf-workflow.test.mjs` — assert exact branch inclusion in both post-deploy resolver and UI/UX-only case, while preserving all other branch and lifecycle guards.
-7. This plan remains the first branch commit, before any implementation changes. The workflow addition is a safety-routing requirement discovered during read-only preflight.
+6. `.github/workflows/live-production-role-mushaf.yml` — add this exact branch to the exact-merge-SHA UI/UX-only post-deploy resolver and selector, so the post-merge run cannot fall back to the full production lifecycle. Keep the default PR lane read-only and all owner credentials/session IDs blank.
+7. `apps/web/scripts/live-production-role-mushaf-workflow.test.mjs` — assert exact branch inclusion in both post-deploy resolver and UI/UX-only case, while preserving all other branch and lifecycle guards.
+8. This plan remains the first branch commit, before any implementation changes. The workflow addition is a safety-routing requirement discovered during read-only preflight.
 
 ## Validation and acceptance
 
