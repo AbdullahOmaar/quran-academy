@@ -99,6 +99,11 @@ test('the executable guard script rejects a missing marker and false claim, and 
   }
 })
 
+test('the live CI guard fetches the current PR body instead of trusting a stale event snapshot', () => {
+  assert.match(workflow, /gh api "\/repos\/\$GH_REPOSITORY\/pulls\/\$PR_NUMBER" --jq '\.body \/\/ ""'/)
+  assert.doesNotMatch(workflow, /github\.event\.pull_request\.body/)
+})
+
 test('the live CI guard reads only the base commit and has read-only GitHub permissions', () => {
   assert.match(workflow, /\n  pull_request:/)
   assert.doesNotMatch(workflow, /pull_request_target:/)
