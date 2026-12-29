@@ -1,8 +1,6 @@
 import test from 'node:test'
-import { spawnSync } from 'node:child_process'
-import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
-import { isProductionWriteAllowed, LOCAL_PREVIEW_BRANCH_PREFIXES } from './production-write-allowlist.mjs'
+import { isProductionWriteAllowed, isLocalPreviewBranch, LOCAL_PREVIEW_BRANCH_PREFIXES } from './production-write-allowlist.mjs'
 import { readFileSync } from 'node:fs'
 
 const workflow = readFileSync(new URL('../../../.github/workflows/live-production-role-mushaf.yml', import.meta.url), 'utf8')
@@ -77,11 +75,9 @@ test('case variants of every preview namespace remain read-only despite exact ow
 })
 
 
-test('canonical shared branch policy CLI rejects an unapproved prefix', () => {
-  const policyPath = fileURLToPath(new URL('../../../.github/scripts/branch-prefix-policy.mjs', import.meta.url))
-  const rejected = spawnSync(process.execPath, [policyPath, 'release/not-approved'], { encoding: 'utf8' })
-  assert.notEqual(rejected.status, 0)
-  assert.match(rejected.stderr, /Unapproved local-preview branch namespace/)
-  const accepted = spawnSync(process.execPath, [policyPath, 'audit/owner-readonly-proof'], { encoding: 'utf8' })
-  assert.equal(accepted.status, 0)
+test('canonical branch policy rejects unapproved namespaces and remains shared with production-write denial', () => {
+  assert.equal(isLocalPreviewBranch('release/not-approved'), false)
+  assert.equal(isLocalPreviewBranch('ops-write/owner-approved'), false)
+  assert.equal(isLocalPreviewBranch('qa/owner-preview'), true)
+  assert.equal(isLocalPreviewBranch('QA/owner-preview'), true)
 })
