@@ -67,3 +67,16 @@ Focused source review found one concrete user-visible defect in `apps/web/src/li
 - Minimal fix: correct the character class to the Unicode Arabic range `/[\\u0600-\\u06FF]/u`, preserving the existing translation map and all other sanitization/fallback behavior.
 - Regression: extend the existing `apps/web/scripts/wird-088-092-contract.test.mjs` runtime compilation of the actual `session-utils.ts` helper and assert known Arabic class titles and names return their English mappings when `readLanguage()` is English. Include an unknown Arabic title assertion to preserve safe fallback behavior.
 - No additional product surface or new test harness is needed. After this plan amendment, implement the minimal fix and run the focused test plus the complete existing `npm run check`/build gates on the final exact head.
+
+
+## Second exact-head CI failure diagnosis — 2026-12-29
+
+Both independent TypeScript-build workflows reached the same deterministic runtime localization-matrix failure on exact head `d3e4b1ef57691189c9cf2362663225e368950762`:
+- Push build: run `52615848882`, job `162817563871`.
+- PR build: run `52615851588`, job `162817567713`.
+- Both fail at `apps/web/scripts/localization-matrix.mjs:268` on `teacher/calendar` in English mode, with five known demo session titles still Arabic.
+- The titles are present in the renewable local-only fixture source `apps/web/src/lib/academy-demo-data.ts`; the teacher-facing calendar renders them through the shared `safeClassTitle`/ `safeSessionText` path. Existing helper maps names and some titles, but omits these exact seed titles. This is a real user-visible localization defect, not a test allowlist issue.
+- The same seed source includes additional known class titles for teacher t2; map all exact session-title values from `initialSessions` so the second teacher route does not fail on the next iteration.
+- Minimal fix: extend only the existing `safeSessionText` English dictionary with the exact missing seed-title strings. Preserve unknown Arabic fallback (no broad transliteration or allowlisting).
+- Regression: extend the existing WIRD-088 test with exact expected English labels for all missing seeded session titles, in addition to the unknown-title fallback.
+- No edits to fixture data, localization allowlists, routes, landing page, or UI layout.
