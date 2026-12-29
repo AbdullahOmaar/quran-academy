@@ -75,3 +75,10 @@ Related artifacts from the same run:
 ## 6. Review boundary
 
 This branch intentionally records the completed public read-only verification and why no eligible partial can be safely implemented under the owner's exclusions. It contains no application code or workflow changes. Keep the PR Draft and stop for Boss's independent judgment; no Ready transition, assistant PASS, or self-merge.
+
+
+## 7. Main build and PR metadata-guard audit
+
+- Post-merge main TypeScript build run [52466229984](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52466229984) completed SUCCESS with 50/50 steps on the exact production/main SHA `4751757d03ae9739816d982f807e4a28c086adcd`. This is CI evidence only; it is not a deployment or authenticated live-route claim.
+- The first #479 PR-body guard run [52466974049](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52466974049) failed because the PR body omitted the required `WIRD-PR-CHANGE-CLAIM` marker (`change_claim_marker_missing`). The PR body was corrected to contain exactly one `<!-- WIRD-PR-CHANGE-CLAIM: comments-docs-only -->` marker. The follow-up guard run [52467043871](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52467043871) completed SUCCESS on the then-current head `69d3ddde34a60a9e7d704f18a17adbfd5a7b3e0d`. No code or branch commit was added to address that metadata-only failure.
+- The next PR head will receive a fresh exact-head validation set. Historical failed checks on the previous head are not counted as results for that new head.
