@@ -131,3 +131,11 @@ Moving the registration side effect to the lazy module reduced the initial chunk
 - The lazy fixture module imports that already-required dictionary and applies `Object.assign(sessionTextEnglish, demoSessionTitleTranslations)` at module initialization. This removes the extra initial-chunk function while keeping the same lazy registration timing and same title values.
 - Keep the map object in the initial module because it already contains the pre-existing general translations; only the eight demo-specific entries remain in the lazy chunk.
 - Update the focused test to assert the exported shared map is imported and populated by the lazy module. Budget remains unchanged.
+
+
+## Exact-head visual-test harness mismatch — 2026-12-29
+
+The completed visual run on the previous candidate head passed Arabic fallback but failed when the same row was checked after switching the UI to English:
+- The app correctly translated the student name from `مريم علي` to `Mariam Ali`, while `teacher-calendar-metadata.mjs` continued searching the English row for the Arabic name.
+- This is a test selector defect, not a product regression. Keep the product localization unchanged.
+- Fix the harness to select the localized student label (`مريم علي` for Arabic, `Mariam Ali` for English) while continuing to assert the exact localized fallback title and duration. Add a contract assertion for the locale-specific selector.
