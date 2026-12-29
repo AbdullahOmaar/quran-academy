@@ -5,3 +5,8 @@ export function filterAndPrioritizePostponements(
   status?: 'all' | 'pending' | 'approved' | 'rejected',
   query?: string,
 ): PostponementRequest[]
+
+export function formatPostponementDate(
+  value: unknown,
+  language?: 'ar' | 'en',
+): string
