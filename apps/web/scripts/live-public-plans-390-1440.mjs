@@ -93,8 +93,8 @@ async function waitForPlans(){
  if(cards.length!==3)throw new Error('The admin-managed public catalogue must expose exactly three active package rows: '+JSON.stringify(cards));
  const names=cards.map(card=>card.name.trim());
  if(names.some(name=>!name)||new Set(names).size!==3)throw new Error('Every active admin-managed package must have a non-empty unique name: '+JSON.stringify(names));
- const readSessions=card=>Number(normalizeDigits(card.details).match(/\\d+/)?.[0]||0);
- const readPrice=card=>Number(normalizeDigits(card.price).match(/\\d+(?:[.,]\\d+)?/)?.[0]||0);
+ const readSessions=card=>Number(normalizeDigits(card.details).match(/\d+/)?.[0]||0);
+ const readPrice=card=>Number(normalizeDigits(card.price).match(/\d+(?:[.,]\d+)?/)?.[0]||0);
  const expected=[{sessions:8,price:40,featured:false},{sessions:12,price:55,featured:true},{sessions:16,price:70,featured:false}];
  const sessionOrder=cards.map(readSessions);
  if(JSON.stringify(sessionOrder)!==JSON.stringify([8,12,16]))throw new Error('Admin-managed packages must render in deterministic 8/12/16-session order: '+JSON.stringify({sessionOrder,cards}));
