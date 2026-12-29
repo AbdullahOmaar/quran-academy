@@ -237,6 +237,7 @@ for (const viewport of [{name:'mobile-360',width:360,height:800},{name:'mobile-3
     await login(page,'student');
     await page.goto(origin+'/student?tab=chat',{waitUntil:'domcontentloaded'});
     const compose=page.locator('form.chat-compose');
+    await compose.waitFor({state:'visible',timeout:8000});
     if(!(await compose.isVisible())) failures.push('student-chat/390: chat compose must remain visible');
     if(await page.locator('details.form-disclosure form.chat-compose').count()) failures.push('student-chat/390: chat compose must not be inside a disclosure');
     await page.screenshot({path:path.join(out,'student-chat-390.png'),fullPage:true});
