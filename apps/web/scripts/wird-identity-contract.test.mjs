@@ -16,6 +16,7 @@ const publicSync = readFileSync('src/lib/sync-public.ts', 'utf8');
 const i18n = readFileSync('src/i18n.ts', 'utf8');
 const publicIndex = readFileSync('index.html', 'utf8');
 const desktopJourney = readFileSync('scripts/live-g3-desktop-english.mjs', 'utf8');
+const liveReadiness = readFileSync('scripts/live-production-readiness.mjs', 'utf8');
 const lessonJourney = readFileSync('scripts/live-lesson-assessment-e2e.mjs', 'utf8');
 const liveRoleMatrix = readFileSync('scripts/live-role-screen-matrix.mjs', 'utf8');
 const profileRecordsCss = readFileSync('src/styles/profile-records.css', 'utf8');
@@ -51,6 +52,7 @@ assert.ok(app.includes("lazy(()=>import('./components/ProfileAcademicPanel'))") 
 assert.ok(profileAcademicComponent.includes("import '../styles/profile-records.css'") && profileRecordsCss.includes('.fb-profile.is-read-only') && profileRecordsCss.includes('.fb-profile-records') && profileAcademicComponent.includes('fb-achievement-celebration') && profileRecordsCss.includes('.fb-achievement-celebration'), 'member profile-only styles are loaded on demand, preserving the homepage initial CSS budget');
 assert.ok(liveRoleMatrix.includes('teacher-member-profile-') && liveRoleMatrix.includes('admin-member-profile-') && liveRoleMatrix.includes('student-card-to-real-profile') && liveRoleMatrix.includes('member-card-to-real-profile'), 'post-deploy live screenshots verify direct teacher and admin profile navigation at both viewport sizes');
 assert.ok(publicSections.includes('loadAcademyPlans(true)'), 'the public homepage reads active plans from the dynamic public catalogue, not a hard-coded price list');
+assert.ok(liveReadiness.includes("page.locator('.landing-copy h1').innerText()") && !liveReadiness.includes("page.getByRole('heading', { level: 1 }).first()"), 'live homepage hero verification must target the actual landing-copy heading, not the header wordmark');
 assert.ok(app.includes("const [homeTitleFirstLine,...homeTitleRest]=t('public.homeTitle').split('\\n')") && app.includes("<h1>{homeTitleFirstLine}<br/><em>{homeTitleRest.join(' ')}</em></h1>"), 'the public H1 must render only from the canonical localized homeTitle source while preserving its existing two-line emphasis');
 assert.ok(i18n.includes("'public.homeTitle':'رحلتك مع القرآن\\nتبدأ بوِرد'") && i18n.includes("'public.homeTitle':'Your Quran journey\\nstarts with Wird'"), 'Arabic and English public hero copy must have one canonical translation source each');
 assert.ok(publicIndex.includes('og:title" content="وِرد أكاديمي | رحلتك مع القرآن تبدأ بوِرد') && publicIndex.includes('twitter:title" content="وِرد أكاديمي | رحلتك مع القرآن تبدأ بوِرد'), 'static share metadata must stay aligned with the approved public hero');
