@@ -2,6 +2,9 @@ import { readLanguage } from '../i18n'
 import { formatTime } from './formatters'
 import { academyLocalDateTimeToUtc, parseStrictPersistedInstant } from './timezone'
 
+let demoSessionTextEnglish:Record<string,string>={}
+export function setDemoSessionTextTranslations(values:Record<string,string>){demoSessionTextEnglish=values}
+
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}
 const uiText=(ar:string,en:string)=>readLanguage()==='en'?en:ar
 function sessionDateLabel(date:string){return new Date(date+'T12:00:00Z').toLocaleDateString(readLanguage()==='en'?'en-US':'ar-EG',{day:'numeric',month:'long',timeZone:'UTC'})}
@@ -68,21 +71,13 @@ export function safeSessionText(value:unknown,fallback:string){
   'تسميع سورة الكهف':'Recitation of Surah Al-Kahf',
   'حفظ سورة يس':'Memorization of Surah Ya-Sin',
   'مراجعة سورة الفاتحة وأوائل البقرة':'Review of Al-Fatihah and the beginning of Al-Baqarah',
-  'مراجعة سورة البقرة وإتقان المدود':'Al-Baqarah review & madd',
-  'تسميع ومراجعة الورد اليومي':'Daily wird recitation & review',
-  'نور البيان وتأسيس القراءة':'Noor Al-Bayan reading',
-  'حفظ سورة آل عمران':'Aal-Imran memorization',
-  'مراجعة الحروف والكلمات':'Letters and words review',
-  'تسميع سورة الفاتحة وأوائل البقرة':'Al-Fatihah & Al-Baqarah recitation',
-  'مراجعة سورة الملك':'Al-Mulk review',
-  'تأسيس القراءة — الحروف المتشابهة':'Similar-letter reading',
   'تسميع جزء تبارك':'Recitation of Juz Tabarak',
   'إتقان مخارج الحروف':'Mastering Arabic letter articulation',
   'مراجعة وتثبيت الحفظ':'Review and reinforcement of memorization',
   'يوسف محمد':'Youssef Mohamed','مريم علي':'Mariam Ali','عمر خالد':'Omar Khaled','خالد سمير':'Khaled Samir','سارة محمود':'Sara Mahmoud',
   'الشيخ أحمد عبد الرحمن':'Sheikh Ahmed Abdelrahman','الأستاذة مريم خالد':'Ms. Mariam Khaled','الشيخ حسن علي':'Sheikh Hassan Ali'
  };
- return english[text]||text;
+ return english[text]||demoSessionTextEnglish[text]||text;
 }
 export function safeSessionTime(time:unknown,duration:unknown,missingTime:string,missingDuration:string,minuteLabel:string){const safeTime=typeof time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time)?formatTime(time):missingTime;const safeDuration=typeof duration==='number'&&Number.isFinite(duration)&&duration>0?duration+' '+minuteLabel:missingDuration;return safeTime+' · '+safeDuration}
 export function safeSessionDay(date:unknown,fallback:string){try{return new Date(date as string).toISOString().slice(0,10)===date?sessionDateLabel(date as string):fallback}catch{return fallback}}
