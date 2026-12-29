@@ -19,7 +19,7 @@ test('workflow reads the canonical branch prefix policy from the trusted PR base
   assert.ok(preflight.includes('persist-credentials: false'))
   assert.ok(preflight.includes('LOCAL_PREVIEW_BRANCH_PREFIXES'))
   assert.ok(preflight.includes('needs: preview-eligibility') === false)
-  assert.doesNotMatch(preflight, /secrets\\.|GH_TOKEN/)
+  assert.doesNotMatch(preflight, /secrets\.|GH_TOKEN/)
 })
 
 test('all canonical preview namespaces are accepted by the shared policy', () => {
@@ -37,10 +37,10 @@ test('unapproved, similar, and incomplete namespaces are rejected by the shared 
 })
 
 test('the eligibility job rejects forks and wrong targets before credential-bearing work', () => {
-  assert.match(workflow, /branches:\\s*\\[main\\]/)
-  assert.match(workflow, /if:\\s*github\\.event_name == 'pull_request' && github\\.event\\.pull_request\\.base\\.ref == 'main'/)
+  assert.match(workflow, /branches:\s*\[main\]/)
+  assert.match(workflow, /if:\s*github\.event_name == 'pull_request' && github\.event\.pull_request\.base\.ref == 'main'/)
   assert.match(workflow, /HEAD_REPOSITORY/)
   assert.match(workflow, /BASE_REPOSITORY/)
-  assert.match(workflow, /permissions:\\s*\\n\\s*contents: read/)
+  assert.match(workflow, /permissions:\s*\n\s*contents: read/)
   assert.match(workflow, /needs: preview-eligibility/)
 })
