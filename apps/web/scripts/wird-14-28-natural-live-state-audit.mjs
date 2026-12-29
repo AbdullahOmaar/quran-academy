@@ -89,10 +89,10 @@ async function inspect(role,viewport,deployment,browser){
  const requestLog=[]
  const authTokenRequests=[]
  page.on('pageerror',error=>runtimeErrors.push(safeText(error.message)))
- page.on('requestfailed',request=>requestFailures.push({method:request.method(),path:pathname(request),failure:safeText(request.failure()?.errorText)}))
+ page.on('requestfailed',request=>{const url=requestUrl(request);requestFailures.push({origin:url?.origin||'',method:request.method(),path:url?.pathname||'',failure:safeText(request.failure()?.errorText)})})
  page.on('response',response=>{
   const request=response.request(),pathName=pathname(request)
-  if(pathName.startsWith('/rest/v1/'))responses.push({method:request.method(),path:pathName,status:response.status()})
+  if(url?.origin===supabaseOrigin&&pathName.startsWith('/rest/v1/'))responses.push({origin:url.origin,method:request.method(),path:pathName,status:response.status()})
  })
  await page.route('**/*',async route=>{
   const request=route.request(),method=request.method().toUpperCase(),url=requestUrl(request)
@@ -153,7 +153,7 @@ async function inspect(role,viewport,deployment,browser){
   await page.screenshot({path:path.join(output,learningSettledScreenshot),fullPage:false})
   const rawTerms=['PGRST','SQLSTATE','PostgREST','stack trace','supabase error','internal server error','TypeError:','ReferenceError:']
   for(const term of rawTerms){if((dashboardState.bodyText+' '+learningState.bodyText+' '+dashboardState.alerts.join(' ')+' '+learningState.alerts.join(' ')).toLowerCase().includes(term.toLowerCase()))rawBackendLeaks.push({term,role,viewport:viewport.key})}
-  const naturalErrorEvidence=classifyNaturalBackendErrorEvidence(responses,requestFailures,readOnlyRpcPaths)
+  const naturalErrorEvidence=classifyNaturalBackendErrorEvidence(responses,requestFailures,readOnlyRpcPaths,supabaseOrigin)
   const naturalErrorResponse=naturalErrorEvidence.hasBackendFailure
   const errorObserved=(dashboardState.errorMascotVisible||learningState.errorMascotVisible||dashboardState.alerts.length>0||learningState.alerts.length>0)&&naturalErrorResponse
   const learningErrorObserved=(learningState.errorMascotVisible||learningState.alerts.length>0)&&naturalErrorResponse
