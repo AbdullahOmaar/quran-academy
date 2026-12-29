@@ -71,7 +71,7 @@ Local Node 22 test command:
 node --test apps/web/scripts/boss-verdict-record.test.mjs
 ```
 
-Result: **8 tests passed, 0 failed**.
+Result: **11 tests passed, 0 failed**. The three mandatory verdict cases (no record, stale/wrong SHA, exact current SHA) are included.
 
 | Required case | Expected | Result |
 |---|---|---|
@@ -86,15 +86,20 @@ Additional passing tests:
 - Later ordinary owner comment without marker invalidates an earlier PASS.
 - Edited latest owner comment is ordered by `updated_at`.
 
-Node syntax checks passed for evaluator, runner and test files. The first PR run (run 52473021584, head 73bfb7eb) exposed a bootstrap checkout defect: it checked out main, where the new test script did not yet exist. The job log was inspected and the workflow was redesigned into a read-only PR-head bootstrap job plus trusted-main privileged jobs (`pull_request_target` / `issue_comment`). The corrected implementation is now committed; its new exact-head GitHub Actions result, not the failed earlier run, is the acceptance evidence. The workflow YAML parsed locally; GitHub Actions validation remains authoritative.
+Node syntax checks passed for evaluator, runner and test files. The first PR run (run 52473021584, head 73bfb7eb) exposed a bootstrap checkout defect: it checked out main, where the new test script did not yet exist. The job log was inspected and the workflow was redesigned into a read-only PR-head bootstrap job plus trusted-main privileged jobs (`pull_request_target` / `issue_comment`). On corrected head `9a4a6be7a6e6d765fd3799bef761caa6e4da755f`, run [52473497608](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52473497608) passed all 11 unit/workflow-contract tests; its evaluator then failed with `missing_owner_verdict`, which is the intended fail-closed result before Boss posts a verdict. That expected red gate is not represented as green. The workflow YAML parsed locally; GitHub Actions validation remains authoritative.
 
-## 6. Independence and settings limits
+## 6. Pre-verdict gate state and bootstrap exception
+
+- The CI check is deliberately fail-closed. Before a Boss PASS comment exists, `Boss verdict record (bootstrap)` must be red with `missing_owner_verdict`; it cannot truthfully be green at the same time as requiring a PASS to go green. The exact-head package therefore can only report all non-verdict checks green and this one expected gate failure, then request Boss's written decision. Once the marker is posted, the check is re-evaluated (manual **Re-run jobs** for this bootstrap PR; automatic `issue_comment` refresh after the workflow is on default branch).
+- The first corrected PR-head run on `9a4a6be7a6e6d765fd3799bef761caa6e4da755f` completed its 11-test step successfully and failed only at the verdict evaluation because no Boss record had yet been posted.
+
+## 7. Independence and settings limits
 
 - The current verdict author identity is the same `AbdullahOmaar` repository-owner account. This gate proves **binding of a written verdict to the exact current PR head**, not independent review or separation of duties.
 - A dedicated QA account is still an explicit owner decision. This PR does not create an account, grant permissions, or claim independence.
 - Preflight repository metadata marked `main` protected but reported `required_status_checks.enforcement_level=off` and empty required-check contexts. The detailed branch-protection endpoint returned 403 to the connected GitHub integration. This PR adds a failing check and Draft-return automation; it does **not** claim to have configured the GitHub branch-protection required-check setting. If strict server-side required-check enforcement is desired, the owner must add `Boss verdict record` to required status checks in GitHub settings.
 
-## 7. Fixed boundaries
+## 8. Fixed boundaries
 
 - WIRD-14 and WIRD-17 remain PARTIAL; evidence map remains 20 PROVEN / 7 PARTIAL / 2 BLOCKED.
 - Nusuk remains `not_signed_off`.
