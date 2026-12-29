@@ -145,10 +145,9 @@ test('natural WIRD-14 audit fails closed before output creation or browser launc
  assert.ok(credentialGuard>=0,'missing owner-managed identities must produce an explicit fail-closed guard')
  assert.ok(outputCreation>credentialGuard,'credential preflight must run before creating an evidence output directory')
  assert.ok(browserLaunch>credentialGuard,'credential preflight must run before launching Chromium')
- for(const role of ['STUDENT','TEACHER','ADMIN']){
-  assert.ok(script.includes('LIVE_DEMO_'+role+'_EMAIL'),'missing existing '+role.toLowerCase()+' email prerequisite')
-  assert.ok(script.includes('LIVE_DEMO_'+role+'_PASSWORD'),'missing existing '+role.toLowerCase()+' password prerequisite')
- }
+ for(const role of ['student','teacher','admin']) assert.ok(script.includes("key:'"+role+"'"),'missing existing '+role+' role')
+ assert.ok(script.includes("process.env['LIVE_DEMO_'+role.toUpperCase()+'_EMAIL']"),'existing role email is read through the role-scoped environment key')
+ assert.ok(script.includes("process.env['LIVE_DEMO_'+role.toUpperCase()+'_PASSWORD']"),'existing role password is read through the role-scoped environment key')
  assert.match(script,/const missing=roles\.flatMap\(/)
  assert.match(script,/authenticated_supabase/)
  assert.match(script,/productionWrites:0/)
