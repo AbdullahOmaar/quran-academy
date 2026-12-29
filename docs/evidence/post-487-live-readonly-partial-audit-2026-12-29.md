@@ -110,3 +110,18 @@ Artifacts: [run 52520014338](https://github.com/AbdullahOmaar/quran-academy/acti
 ## 6. حد المراجعة
 
 الـPR التالي توثيقي فقط. يبقى Draft. تُنشر حزمة exact-head بعد انتهاء كل الفحوص المطلوبة على SHA ثابت، ثم يتوقف التنفيذ عند حكم بوس المستقل. لا Ready، لا PASS من المساعد، لا دمج ذاتي، ولا دفع بعد نشر الحزمة.
+
+
+---
+
+## متابعة بعد دمج #488 — تحقق حي وتقدم WIRD-18 (2026-12-29)
+
+- main/live على `fb2820ffc1c66dd3c32b91f770d95989a95916ca`; deploy run `52524889662` وmain build run `52524889708` انتهيا SUCCESS.
+- live-production-qa run `52525661760` أثبت `version=2.0.0` وSHA مطابقًا، والباندل `/assets/index-D--jf9YD.js` HTTP 200؛ Home/Login عند 390 و1440؛ الهيرو `رحلتك مع القرآن تبدأ بوِرد`؛ الباقات الإدارية 8/40 و12/55 و16/70 USD؛ `rawBackendError=false`؛ ولا console/runtime errors مسجلة. `strictConsoleErrors=false`، فلا ندعي strict-console pass.
+- حدود الإنتاج: `authentication=none`, `productionWrites=0`, `productionDeletes=0`, `supabaseMutations=[]`. أزرار الأدوار visibility-only دون نقر أو مصادقة.
+- WIRD-18: أضيف اختبار timezone-invariance لمهيّئ التاريخ الحالي؛ ظهر `ok 16` في كل من build×2، مع 16/16 tests في الملف و0 failures. هذا تقدم في سلامة عرض التاريخ فقط؛ لا يثبت lifecycle persistence.
+- الفجوة الحرفية لإغلاق WIRD-18: لا يوجد owner-designated existing non-zero postponement request محدد، ولا دليل read/reload على persisted lifecycle لطلب حقيقي. خطوة schedule-readiness الخاصة بـWIRD-17/18 كانت SKIPPED في هذا التشغيل.
+- الخريطة تبقى **20 PROVEN / 7 PARTIAL / 2 BLOCKED**؛ WIRD-18 PARTIAL. لا ترقية ورقية.
+- التفاصيل والأرتيفاكتات وحدود skipped والـcheck suites في [ملحق ما بعد #488](post-488-live-and-wird18-date-stability-2026-12-29.md).
+- PR #489 Draft فقط؛ اللاندنج والأسعار لم تتغير؛ لا كتابة إنتاجية؛ #200 لم يُلمس؛ نُسك `not_signed_off`.
+
