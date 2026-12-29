@@ -11,7 +11,8 @@ export function classifyNaturalBackendErrorEvidence(responses, requestFailures, 
   let trustedOrigin = ''
   try {
     const parsed = new URL(String(trustedSupabaseOrigin || ''))
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') trustedOrigin = parsed.origin
+    if (parsed.protocol === 'https:' && !parsed.username && !parsed.password &&
+        parsed.pathname === '/' && !parsed.search && !parsed.hash) trustedOrigin = parsed.origin
   } catch {
     // Missing or malformed trust configuration fails closed.
   }
