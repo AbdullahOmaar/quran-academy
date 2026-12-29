@@ -89,3 +89,14 @@ The next exact-head build attempt confirmed the translation coverage fix compile
 - Push build `52618272237`: 210044 bytes versus the same ceiling.
 - No budget threshold or assertion will be weakened. Keep all eight exact seeded-title translations and shorten only their English display labels to concise equivalents, reducing shipped bytes while preserving distinct meaning; keep the Arabic source keys and unknown-title fallback unchanged.
 - Re-run both exact-head builds and the candidate/live preview workflow. The localized title regression assertions must match the concise labels. No other bundle or product behavior changes.
+
+
+## Root-cause plan after second WIRD-068 failure — 2026-12-29
+
+The concise static dictionary still exceeded the strict initial JS gzip budget on the next exact head:
+- PR run `52618728237`: 210162 bytes versus 210000.
+- The same run's PR build and OS-213..215 validation both fail from WIRD-068; the push build was also triggered and is being checked to terminal.
+- The root cause is placing fixture-only title translations in `session-utils.ts`, which is in the initial application chunk, although the source titles themselves belong to the lazily imported local-demo fixture module.
+- Chosen bounded architectural correction (no threshold change): keep the pre-existing general translation dictionary in the initial helper; move only the eight exact renewable demo-session title translations into `academy-demo-data.ts`, which already ships as a lazy chunk; export that map and register it through a small setter from the existing `import('./lib/academy-demo-data')` success path before fixture state is hydrated. The synchronous helper consults the registered fixture map after the existing general dictionary. This preserves the current unknown-title fallback and does not add the fixture map to the initial bundle.
+- Add focused helper assertions for all eight registered titles, plus a contract assertion that the demo fixture map is exported and registered before demo session hydration. No changes to bundle budgets, allowlists, fixture records, or UI.
+- Then run the focused WIRD-088 contract and all exact-head CI/preview checks. This is the single root-cause fix plan; do not make further speculative size tweaks.
