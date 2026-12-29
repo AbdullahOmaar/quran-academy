@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { filterAndPrioritizePostponements, formatPostponementDate } from '../src/lib/teacher-postponement-triage.mjs'
 
@@ -153,4 +154,20 @@ test('malformed, impossible, blank and non-string postponement dates use a safe 
 test('leap-day validation accepts only real Gregorian leap dates',()=>{
  assert.notEqual(formatPostponementDate('2024-02-29','en'),'Date unavailable')
  assert.equal(formatPostponementDate('2025-02-29','en'),'Date unavailable')
+})
+
+test('postponement date labels are invariant across extreme process timezones',()=>{
+ const formatterUrl=new URL('../src/lib/teacher-postponement-triage.mjs',import.meta.url).href
+ const script=`const {formatPostponementDate}=await import(${JSON.stringify(formatterUrl)}); console.log(JSON.stringify(['2026-12-29','2024-02-29','2026-02-30'].map(value=>[formatPostponementDate(value,'en'),formatPostponementDate(value,'ar')])))`
+ const render=timezone=>execFileSync(process.execPath,['--input-type=module','-e',script],{
+  encoding:'utf8',
+  env:{...process.env,TZ:timezone}
+ }).trim()
+ const cairoOffset=render('Pacific/Kiritimati')
+ const pacificOffset=render('America/Los_Angeles')
+ assert.equal(cairoOffset,pacificOffset)
+ const labels=JSON.parse(cairoOffset)
+ assert.match(labels[0][0],/December/)
+ assert.equal(labels[2][0],'Date unavailable')
+ assert.equal(labels[2][1],'التاريخ غير متاح')
 })
