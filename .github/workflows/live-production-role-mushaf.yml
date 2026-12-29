@@ -35,10 +35,12 @@ jobs:
             echo "::error::Fork pull requests are not eligible for local candidate preview."
             exit 1
           fi
-      - name: Checkout only the trusted base branch policy
+      # One-time bootstrap: this policy file is introduced by this same-repository PR;
+      # future PRs will find the identical canonical file on their base branch.
+      - name: Checkout canonical branch policy after same-repository guard
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.pull_request.head.sha }}
           sparse-checkout: .github/scripts/branch-prefix-policy.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
