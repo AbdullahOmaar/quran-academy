@@ -13,19 +13,18 @@ jobs:
   preview-eligibility:
     if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'
     runs-on: ubuntu-24.04
-    permissions: {}
+    permissions:
+      contents: read
     outputs:
       local_preview: ${{ steps.policy.outputs.local_preview }}
     steps:
-      - name: Reject forks and unapproved preview namespaces before credentials
-        id: policy
+      - name: Reject forks and non-main targets before checkout
+        id: repository_guard
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.event.pull_request.base.ref || '' }}
           HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || '' }}
           BASE_REPOSITORY: ${{ github.repository }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref || '' }}
-          BRANCH_PREFIX_POLICY_SCRIPT: ${{ github.workspace }}/.github/scripts/branch-prefix-policy.mjs
         run: |
           set -euo pipefail
           if [ "$EVENT_NAME" != "pull_request" ] || [ "$BASE_REF" != "main" ]; then
@@ -36,6 +35,20 @@ jobs:
             echo "::error::Fork pull requests are not eligible for local candidate preview."
             exit 1
           fi
+      - name: Checkout only the trusted base branch policy
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          sparse-checkout: .github/scripts/branch-prefix-policy.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Reject unapproved preview namespaces before credentials
+        id: policy
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref || '' }}
+          BRANCH_PREFIX_POLICY_SCRIPT: ${{ github.workspace }}/.github/scripts/branch-prefix-policy.mjs
+        run: |
+          set -euo pipefail
           node "$BRANCH_PREFIX_POLICY_SCRIPT" "$HEAD_REF"
           echo "local_preview=true" >> "$GITHUB_OUTPUT"
   live-production-qa:
