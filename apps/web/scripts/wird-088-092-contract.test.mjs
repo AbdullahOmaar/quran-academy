@@ -124,10 +124,29 @@ test('WIRD-091 repeatable quick-access proof covers student, teacher, and admin 
  assert.match(script,/page\.screenshot/);
 });
 
+test('WIRD-088 demo title translations stay in the lazy fixture chunk and register before hydration',()=>{
+ const app=read('../src/App.tsx');
+ const demo=read('../src/lib/academy-demo-data.ts');
+ assert.match(demo,/export const demoSessionTitleTranslations:Record<string,string>/);
+ assert.match(app,/setDemoSessionTextTranslations\(data\.demoSessionTitleTranslations\)/);
+ assert.ok(app.indexOf('setDemoSessionTextTranslations(data.demoSessionTitleTranslations)')<app.indexOf('setSessions(data.initialSessions)'),'demo translations must register before fixture sessions hydrate');
+ for(const title of ['مراجعة سورة البقرة وإتقان المدود','تسميع ومراجعة الورد اليومي','نور البيان وتأسيس القراءة','حفظ سورة آل عمران','مراجعة الحروف والكلمات','تسميع سورة الفاتحة وأوائل البقرة','مراجعة سورة الملك','تأسيس القراءة — الحروف المتشابهة'])assert.ok(demo.includes(title),title);
+});
+
 test('WIRD-088 English session summaries translate known Arabic titles and names',()=>{
  assert.equal(sessions.safeSessionText('حفظ ومراجعة سورة البقرة','Untitled class'),'Memorization and review of Surah Al-Baqarah');
  assert.equal(sessions.safeSessionText('مريم علي','Unknown student'),'Mariam Ali');
  assert.equal(sessions.safeSessionText('حفظ ومراجعة سورة البقرة — 123e4567-e89b-12d3-a456-426614174000','Untitled class'),'Memorization and review of Surah Al-Baqarah');
+ sessions.setDemoSessionTextTranslations({
+  'مراجعة سورة البقرة وإتقان المدود':'Al-Baqarah review & madd',
+  'تسميع ومراجعة الورد اليومي':'Daily wird recitation & review',
+  'نور البيان وتأسيس القراءة':'Noor Al-Bayan reading',
+  'حفظ سورة آل عمران':'Aal-Imran memorization',
+  'مراجعة الحروف والكلمات':'Letters and words review',
+  'تسميع سورة الفاتحة وأوائل البقرة':'Al-Fatihah & Al-Baqarah recitation',
+  'مراجعة سورة الملك':'Al-Mulk review',
+  'تأسيس القراءة — الحروف المتشابهة':'Similar-letter reading'
+ });
  const seededTitles=[
   ['مراجعة سورة البقرة وإتقان المدود','Al-Baqarah review & madd'],
   ['تسميع ومراجعة الورد اليومي','Daily wird recitation & review'],
