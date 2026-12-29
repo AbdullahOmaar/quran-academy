@@ -171,3 +171,22 @@ test('postponement date labels are invariant across extreme process timezones',(
  assert.equal(labels[2][0],'Date unavailable')
  assert.equal(labels[2][1],'التاريخ غير متاح')
 })
+
+
+test('timezone-less postponement timestamps are stable and sort after explicit offsets',()=>{
+ const helperUrl=new URL('../src/lib/teacher-postponement-triage.mjs',import.meta.url).href
+ const script=`const {filterAndPrioritizePostponements}=await import(${JSON.stringify(helperUrl)}); const rows=[
+  {id:'timezone-less',status:'pending',createdAt:'2026-12-20T10:00:00'},
+  {id:'date-only',status:'pending',createdAt:'2026-12-19'},
+  {id:'explicit-z',status:'pending',createdAt:'2026-12-20T10:30:00.000Z'},
+  {id:'explicit-offset',status:'pending',createdAt:'2026-12-20T12:00:00+02:00'}
+ ]; console.log(JSON.stringify(filterAndPrioritizePostponements(rows).map(row=>row.id)))`
+ const render=timezone=>execFileSync(process.execPath,['--input-type=module','-e',script],{
+  encoding:'utf8',
+  env:{...process.env,TZ:timezone}
+ }).trim()
+ const cairoOffset=render('Pacific/Kiritimati')
+ const pacificOffset=render('America/Los_Angeles')
+ assert.equal(cairoOffset,pacificOffset)
+ assert.deepEqual(JSON.parse(cairoOffset),['explicit-offset','explicit-z','timezone-less','date-only'])
+})

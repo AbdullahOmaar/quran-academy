@@ -438,3 +438,15 @@ The post-#381 readback carries an aggregate of 20/6/3, but its item-level notes 
 - Nusuk `not_signed_off`; الصفحة العامة والأسعار لم تتغير؛ لا production writes/deletes؛ #200 لم يُلمس.
 - سجل main TypeScript build `52531280992` كان لا يزال IN_PROGRESS عند 38/49 في لحظة كتابة الملحق؛ لا يُحسب نجاحًا نهائيًا.
 
+
+
+## ملحق دفعة ما بعد #490 — 2026-12-29
+
+- main/الحي بعد #490: `de9ad29cfbc9b574d64eb947cf1fc6a980037b19`، version `2.0.0`.
+- Live read-only run `52546157353`: SUCCESS على SHA الحي نفسه. `version.json` والباندل مطابقان؛ Home و`/login` عند 390/1440؛ الهيرو المعتمد؛ الباقات الديناميكية 8/40 و12/55 و16/70 USD؛ الأدوار الثلاثة ظاهرة دون ضغط أو مصادقة؛ `rawBackendError=false` و`consoleErrors=[]` و`runtimeErrors=[]`؛ `authentication=none` وكتابات/حذف الإنتاج وSupabase mutations = صفر. `strictConsoleErrors=false` ولا ندعي strict-console PASS.
+- WIRD-18: اكتُشف أن `Date.parse` يقبل timestamp بلا timezone ويفسره بتوقيت الجهاز، ما ينتج ترتيبًا مختلفًا بين Kiritimati وLos Angeles. PR #491 يقيّد الفرز بطوابع ISO ذات `Z` أو offset صريح، ويضيف subprocess regression test لنفس القائمة عبر المنطقتين؛ القيم المحلية/التالفة تذهب للنهاية بترتيب ثابت.
+- هذا تقدم **اختباري/تنفيذي محدود** في فرز صندوق التأجيل؛ لا يثبت طلبًا حيًا أو قرارًا محفوظًا. WIRD-18 تظل PARTIAL، ولا ترقية.
+- الحصيلة ثابتة: **20 PROVEN / 7 PARTIAL / 2 BLOCKED**.
+- لم يُنشأ أو يُعدّل أو يُحذف طلب تأجيل؛ لا مصادقة، لا LIVE_DEMO، لا كتابة إنتاج، لا Supabase mutation، لا schema/RLS/migration/secrets أو cleanup.
+- نُسك يظل `not_signed_off`، واللاندنج والباقات وBottom Sheets دون تغيير. #200 مؤجل ولم يُلمس.
+- التالي للتحضير فقط: WIRD-17 ينتظر جلسة حقيقية معيّنة من المالك؛ لا إنشاء جلسة بديلة.
