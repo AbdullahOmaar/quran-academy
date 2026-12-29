@@ -91,7 +91,7 @@ async function inspect(role,viewport,deployment,browser){
  page.on('pageerror',error=>runtimeErrors.push(safeText(error.message)))
  page.on('requestfailed',request=>{const url=requestUrl(request);requestFailures.push({origin:url?.origin||'',method:request.method(),path:url?.pathname||'',failure:safeText(request.failure()?.errorText)})})
  page.on('response',response=>{
-  const request=response.request(),pathName=pathname(request)
+  const request=response.request(),url=requestUrl(request),pathName=url?.pathname||''
   if(url?.origin===supabaseOrigin&&pathName.startsWith('/rest/v1/'))responses.push({origin:url.origin,method:request.method(),path:pathName,status:response.status()})
  })
  await page.route('**/*',async route=>{
