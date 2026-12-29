@@ -1,0 +1,58 @@
+# Plan — post-#501 live release, remaining-map eligibility, and independent defect audit
+
+Date: 2026-12-29 (EET)
+Repository: `AbdullahOmaar/quran-academy`
+Exact base/main SHA: `b5b84531f6606ac006c3d6c41338c806384bcb9d`
+Branch: `qa/post501-live-audit-next-map-defect-2026-12-29`
+Scope: one grouped read-only release/evidence and defect-audit batch; one Draft PR; stop for Boss exact-head verdict.
+
+## Pre-change inspection
+
+- PR #501 received the trusted Boss PASS marker in comment `8199935489` on exact head `4bcf46bea2cf336e6ebb4f920c1bacb2ac0d08dc`; the trusted verdict workflow is expected to record SUCCESS. PR #501 is squash-merged as `b5b84531f6606ac006c3d6c41338c806384bcb9d`.
+- `main` was independently re-read from the Git refs API and resolves to that full SHA. The old #501 branch ref returns 404 (deleted).
+- #200 is the only open PR, titled `docs(wird): Arabic client presentation and product report`; it remains deferred and untouched.
+- Cloudflare Pages deploy run `52614830070` is terminal SUCCESS for the main push. Main TypeScript build run `52614830047` was still IN_PROGRESS at inspection and must be polled to terminal.
+- The live release marker had begun reporting `b5b84531` per owner observation; direct web fetch of `/version.json` and the site origin is not accessible from the current read surface. Exact live confirmation must come from the existing GitHub Actions live browser QA artifact/logs, not inference from the deploy request.
+- Current row-level 29-item ledger is 20 PROVEN / 7 PARTIAL / 2 BLOCKED. The PARTIAL rows are #06, #07, #11, #14, #17, #18, #28; BLOCKED rows are #16 and #25. Nusuk remains `parityStatus=not_signed_off`.
+- Eligibility re-check: #06/#07 require owner-supplied raw internal Nusuk reference captures and approved token provenance; #11 requires an owner-authorized writable non-production media target; #14/#28 require natural authenticated backend states and owner-managed read-only identities; #17 requires an actual owner-assigned teacher session; #18 requires an owner-designated postponement request/session and explicit approval for any write. None can be honestly promoted with current inputs. Fixtures, client-side injected faults, public unauthenticated routes, and test doubles are not substitutes.
+- Independent code-audit candidates selected for review (not presumed defective): session/timezone conversion and upcoming-session windows (`session-utils.ts`, `timezone.ts`); notification recipient/read-state isolation (`notification-badge.ts`, sync path); postponement triage/deduplication (`teacher-postponement-triage.mjs`, `postponement-dedupe.mjs`); placement-assessment validation/serialization (`placement-assessment.ts`). A source observation or test-harness mismatch alone is not a production defect.
+
+## Goals and work sequence
+
+1. Preserve this plan as the first branch commit before evidence or code changes.
+2. Re-poll main build run `52614830047` to terminal and independently confirm the main ref remains the exact base SHA.
+3. Run the existing read-only PR live QA path for this `qa/` branch. Inspect the resulting job steps and artifacts for:
+   - exact deployed `version.json` SHA and bundle identity;
+   - public Home and `/login` at 390px and 1440px;
+   - approved hero and admin-managed dynamic plans 8/$40, 12/$55, 16/$70 as observations only;
+   - all three login quick-access controls as visibility-only, with no clicks/authentication;
+   - raw backend error, runtime/console results and exact zero-write/delete/Supabase-mutation summary;
+   - candidate preview role/route/Bottom Sheet visual matrix, explicitly distinct from authenticated production proof.
+4. Re-read the seven PARTIAL rows and record each acceptance gap and owner dependency without changing its status.
+5. Perform a focused independent defect audit of the four source/test pairs above and inspect candidate-preview screenshots/metrics from the existing QA artifacts. Select a code fix only if a concrete user-visible/runtime/security defect is reproducible against the real shipped helper/component and a focused regression test can fail-before/pass-after. If no such defect is established, do not manufacture product changes; record the audited candidates, evidence, and rejected hypotheses.
+6. If a real defect is found, add its smallest source fix and regression test on this same branch, then rerun the full project check and all exact-head CI. No additional branch/PR.
+7. Add a post-#501 evidence report with exact run IDs, artifact IDs/digests, bundle, viewports, source/test findings, three evidence classes (قريت/اختبرت/شفت حي), and all SKIPPED/BLOCKED limitations. Append one dated reconciliation note to the 29-item ledger only after final evidence is available; preserve the historical rows and 20/7/2 totals unless item-specific acceptance is actually met.
+
+## Planned files
+
+- This plan (first commit).
+- `docs/evidence/post-501-live-release-and-defect-audit-2026-12-29.md` (after runs and audit terminate).
+- `docs/evidence/wird-29-item-evidence-closeout-2026-12-23.md` (append-only dated reconciliation after evidence is final).
+- Conditional only: the smallest affected runtime source file and its focused existing test file, if a reproducible defect is proven. No speculative fix.
+
+## Guardrails
+
+- One branch and one Draft PR only; no parallel execution PR. Keep PR #200 untouched.
+- No production login, account/session creation or reuse, writes, deletes, cleanup, or Supabase mutations. No LIVE_DEMO credentials or secrets. No migration/schema/RLS/config changes.
+- No landing-page edits. Do not alter pricing or admin plan data.
+- Nusuk remains the approved ready UI/UX reference, not a from-scratch redesign; do not claim sign-off.
+- Forms remain Bottom Sheets from below with visible persistent navigation and internal scrolling; crowded flows remain dedicated pages.
+- Never treat SKIPPED as PASS or preview fixtures as authenticated/natural production evidence.
+
+## Validation and acceptance
+
+- Main build and deploy results are separate; deploy SUCCESS alone is not live proof.
+- Exact live SHA must equal `b5b84531f6606ac006c3d6c41338c806384bcb9d`; bundle path and HTTP status must be captured by live QA.
+- PR validate, GitGuardian, both TypeScript builds, live-production-qa and any required project checks must be terminal SUCCESS on the same immutable final PR head. SKIPPED is never PASS.
+- If a source fix is made, its focused regression test must demonstrate the defect boundary and the complete `npm run check` must pass. No assertion weakening or rerun-as-fix.
+- Publish one complete exact-head evidence comment only after all checks and artifacts are final. Keep PR Draft and stop for Boss's trusted exact-head PASS/CHANGES_REQUESTED. No Ready transition, self-merge, or branch deletion.
