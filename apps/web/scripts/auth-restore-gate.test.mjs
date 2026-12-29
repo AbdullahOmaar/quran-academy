@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { resolveAuthRoute } from '../src/lib/auth-route-guard.mjs';
+import vm from 'node:vm';
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const decisionSource = app.match(/const resolveAuthRoute=\(booting,user,role\)=>[^;]+;/)?.[0];
+assert.ok(decisionSource, 'App must expose its pure route decision to the contract test');
+const resolveAuthRoute = vm.runInNewContext(`(${decisionSource.slice('const resolveAuthRoute='.length, -1)})`);
 
 test('a manual login invalidates an earlier in-flight session restore', () => {
   assert.match(app, /const authRestoreGeneration=useRef\(0\)/);
@@ -37,4 +40,5 @@ test('all protected role routes share the restore gate and retain role isolation
     assert.match(app, new RegExp(`<RoleRoute key=.*?user=\\{user\\} role="${role}" booting=\\{booting\\}`));
   }
   assert.equal(resolveAuthRoute(false, { id: 'member-1', role: 'student' }, 'teacher'), 'role-home');
+  assert.match(app, /if\(routeDecision==='loading'\)return <AcademyLoader visible=\{true\}\/>/);
 });
