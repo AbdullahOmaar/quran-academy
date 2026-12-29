@@ -129,7 +129,7 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
    setLearningInsightsHasLoaded(true)
   }catch{
    const retrySnapshot=resolveStudentInsightsRetrySnapshot(
-    [{status:'rejected'},{status:'rejected'},{status:'rejected'}],
+    [{status:'rejected',reason:new Error('unavailable')},{status:'rejected',reason:new Error('unavailable')},{status:'rejected',reason:new Error('unavailable')}],
     identityChanged?{plans:false,assessments:false,errors:false}:learningInsightsSources,
    )
    setLearningInsightsSources(retrySnapshot.sourceAvailability)
