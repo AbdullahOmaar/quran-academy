@@ -80,3 +80,12 @@ Both independent TypeScript-build workflows reached the same deterministic runti
 - Minimal fix: extend only the existing `safeSessionText` English dictionary with the exact missing seed-title strings. Preserve unknown Arabic fallback (no broad transliteration or allowlisting).
 - Regression: extend the existing WIRD-088 test with exact expected English labels for all missing seeded session titles, in addition to the unknown-title fallback.
 - No edits to fixture data, localization allowlists, routes, landing page, or UI layout.
+
+
+## Bundle-budget guard after localization fix — 2026-12-29
+
+The next exact-head build attempt confirmed the translation coverage fix compiles, but both push and PR builds failed the existing WIRD-068 initial JavaScript gzip budget by a small amount:
+- PR build `52618281589`: 210178 bytes versus the unchanged 210000-byte ceiling.
+- Push build `52618272237`: 210044 bytes versus the same ceiling.
+- No budget threshold or assertion will be weakened. Keep all eight exact seeded-title translations and shorten only their English display labels to concise equivalents, reducing shipped bytes while preserving distinct meaning; keep the Arabic source keys and unknown-title fallback unchanged.
+- Re-run both exact-head builds and the candidate/live preview workflow. The localized title regression assertions must match the concise labels. No other bundle or product behavior changes.
