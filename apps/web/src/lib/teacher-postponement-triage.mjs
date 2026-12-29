@@ -1,6 +1,6 @@
 const normalizeSearchText = (value) => String(value ?? '')
   .normalize('NFKD')
-  .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, '')
+  .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
   .replace(/[أإآٱ]/g, 'ا')
   .replace(/ى/g, 'ي')
   .toLocaleLowerCase()
@@ -24,7 +24,7 @@ const timestampOf = value => {
  */
 export function formatPostponementDate(value, language = 'ar') {
   const unavailable = language === 'en' ? 'Date unavailable' : 'التاريخ غير متاح'
-  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return unavailable
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return unavailable
 
   const date = new Date(value + 'T12:00:00Z')
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) return unavailable
