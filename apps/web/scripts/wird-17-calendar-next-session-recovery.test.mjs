@@ -168,6 +168,6 @@ test('academy-local session timing fails closed when timezone metadata is missin
  const start=sessionUtils.slice(startAt,endAt)
  assert.ok(start.includes('if(!timezone)return Number.NaN;'))
  assert.ok(!start.includes("new Date(date+'T'+time"))
- assert.ok(sessionUtils.includes("Date.parse(session.startsAt||'');return Number.isFinite(persisted)?persisted:academyDateTimeEpoch"))
+ assert.ok(sessionUtils.includes('parseStrictPersistedInstant(session.startsAt)')&&sessionUtils.includes('parseStrictPersistedInstant(session.endsAt)'))
  assert.ok(start.includes("academyLocalDateTimeToUtc(date+'T'+time,timezone)"))
 })
