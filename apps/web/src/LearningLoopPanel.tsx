@@ -15,7 +15,7 @@ import { seedDate, seedTimestamp } from './lib/academy-model'
 import WirdEmpty from './WirdEmpty'
 import { WirdMascot } from './WirdMascotSlot'
 import StudentLearningInsightsPanel from './StudentLearningInsightsPanel'
-import { resolveStudentInsightsLoadState, resolveStudentInsightsSourceAvailability } from './lib/learning-load-state.mjs'
+import { resolveStudentInsightsRetrySnapshot } from './lib/learning-load-state.mjs'
 
 type Role='student'|'teacher'|'admin'
 type Person={id:string;name:string;role:'طالب'|'معلم';active?:boolean}
@@ -91,13 +91,20 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
     loadHalaqaLearningProgress(),
    ] as const)
    const failures:string[]=[]
-   setLearningInsightsLoadState(resolveStudentInsightsLoadState(results))
-   setLearningInsightsSources(resolveStudentInsightsSourceAvailability(results))
+   const retrySnapshot=resolveStudentInsightsRetrySnapshot(
+    results,
+    identityChanged?{plans:false,assessments:false,errors:false}:learningInsightsSources,
+   )
+   setLearningInsightsLoadState(retrySnapshot.loadState)
+   setLearningInsightsSources(retrySnapshot.sourceAvailability)
    const [plansResult,assessmentsResult,errorsResult,sessionsResult,optionsResult,progressResult]=results
    if(plansResult.status==='fulfilled'){
     const p=plansResult.value;setPlans(p)
     if(identityChanged||!selectedPlan||!p.some(item=>item.id===selectedPlan))setSelectedPlan(p[0]?.id||'')
-   }else{setPlans([]);setSelectedPlan('');failures.push(ar('خطة الحفظ والمراجعة','memorization plan'))}
+   }else{
+    if(!retrySnapshot.sourceAvailability.plans){setPlans([]);setSelectedPlan('')}
+    failures.push(ar('خطة الحفظ والمراجعة','memorization plan'))
+   }
    if(assessmentsResult.status==='fulfilled')setAssessments(assessmentsResult.value)
    else failures.push(ar('التقييمات','assessments'))
    if(errorsResult.status==='fulfilled')setErrors(errorsResult.value)
@@ -120,7 +127,17 @@ export default function LearningLoopPanel({user,people,assignedStudentIds,homewo
     ? ar('تعذر تحميل بعض البيانات: '+failures.join('، ')+'. تظل الأقسام التي تم تحميلها متاحة؛ أعد المحاولة لتحديث الباقي.','Some learning data could not be loaded: '+failures.join(', ')+'. Successfully loaded sections remain available; retry to refresh the rest.')
     : '')
    setLearningInsightsHasLoaded(true)
-  }catch{setLearningInsightsSources({plans:false,assessments:false,errors:false});setPlanDaysLoadState('unavailable');setLearningInsightsLoadState('unavailable');setLearningInsightsHasLoaded(true);setProblem(ar('تعذر تحميل مسارات التعلّم حاليًا. حاول لاحقًا.','Learning plans are temporarily unavailable. Please try again later.'))}
+  }catch{
+   const retrySnapshot=resolveStudentInsightsRetrySnapshot(
+    [{status:'rejected',reason:new Error('unavailable')},{status:'rejected',reason:new Error('unavailable')},{status:'rejected',reason:new Error('unavailable')}],
+    identityChanged?{plans:false,assessments:false,errors:false}:learningInsightsSources,
+   )
+   setLearningInsightsSources(retrySnapshot.sourceAvailability)
+   setLearningInsightsLoadState(retrySnapshot.loadState)
+   if(!retrySnapshot.sourceAvailability.plans){setPlans([]);setSelectedPlan('')}
+   setPlanDaysLoadState('unavailable');setLearningInsightsHasLoaded(true)
+   setProblem(ar('تعذر تحميل مسارات التعلّم حاليًا. حاول لاحقًا.','Learning plans are temporarily unavailable. Please try again later.'))
+  }
   finally{setLearningInsightsRefreshing(false)}
  }
  useEffect(()=>{void refresh()},[user.id,demo])

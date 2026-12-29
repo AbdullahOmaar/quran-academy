@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { resolveStudentInsightsLoadState, resolveStudentInsightsSourceAvailability, resolveStudentInsightsSectionAvailability } from '../src/lib/learning-load-state.mjs'
+import { resolveStudentInsightsLoadState, resolveStudentInsightsSourceAvailability, resolveStudentInsightsSectionAvailability, resolveStudentInsightsRetrySnapshot } from '../src/lib/learning-load-state.mjs'
 
 const fulfilled = value => ({ status: 'fulfilled', value })
 const rejected = reason => ({ status: 'rejected', reason })
@@ -21,10 +21,34 @@ test('all failed or missing critical sources are unavailable', () => {
   assert.equal(resolveStudentInsightsLoadState([]), 'unavailable')
 })
 
+test('first-load failures stay unavailable while retries retain previously successful sources as partial', () => {
+  const failed = [rejected(new Error('private')), rejected(new Error('private')), rejected(new Error('private'))]
+  assert.deepEqual(resolveStudentInsightsRetrySnapshot(failed), {
+    loadState: 'unavailable',
+    sourceAvailability: { plans: false, assessments: false, errors: false },
+  })
+  assert.deepEqual(resolveStudentInsightsRetrySnapshot(failed, { plans: true, assessments: true, errors: true }), {
+    loadState: 'partial',
+    sourceAvailability: { plans: true, assessments: true, errors: true },
+  })
+  assert.deepEqual(resolveStudentInsightsRetrySnapshot([fulfilled([]), rejected(new Error('private')), fulfilled([])], { plans: true, assessments: true, errors: true }), {
+    loadState: 'partial',
+    sourceAvailability: { plans: true, assessments: true, errors: true },
+  })
+  assert.deepEqual(resolveStudentInsightsRetrySnapshot([fulfilled([]), rejected(new Error('private')), fulfilled([])]), {
+    loadState: 'partial',
+    sourceAvailability: { plans: true, assessments: false, errors: true },
+  })
+  assert.deepEqual(resolveStudentInsightsRetrySnapshot([fulfilled([]), fulfilled([]), fulfilled([])], { plans: true, assessments: true, errors: true }), {
+    loadState: 'ready',
+    sourceAvailability: { plans: true, assessments: true, errors: true },
+  })
+})
+
 test('the panel distinguishes loading, partial, unavailable, timezone and derivation failure', async () => {
   const panel = await readFile(new URL('../src/StudentLearningInsightsPanel.tsx', import.meta.url), 'utf8')
   const loop = await readFile(new URL('../src/LearningLoopPanel.tsx', import.meta.url), 'utf8')
-  assert.match(loop, /resolveStudentInsightsLoadState\(results\)/)
+  assert.match(loop, /resolveStudentInsightsRetrySnapshot\(\s*results,/)
   assert.match(loop, /setLearningInsightsLoadState\('loading'\)/)
   assert.match(loop, /loadState=\{learningInsightsLoadState\}/)
   assert.match(loop, /onRetry=\{\(\) =>/)
@@ -83,7 +107,9 @@ test('each insight section is guarded by the sources it actually depends on', as
   assert.match(loop, /if\(active\)\{setDays\(rows\);loadedPlanDaysFor\.current=selectionKey;setPlanDaysLoadState\('ready'\)\}/)
   assert.match(loop, /if\(active\)\{setPlanDaysLoadState\('unavailable'\)/)
   assert.match(loop, /sourceAvailability=\{learningInsightsSources\}/)
+  assert.match(loop, /identityChanged\?\{plans:false,assessments:false,errors:false\}:learningInsightsSources/)
   assert.match(loop, /daysLoadState=\{planDaysLoadState\}/)
+  assert.match(loop, /if\(!retrySnapshot\.sourceAvailability\.plans\)\{setPlans\(\[\]\);setSelectedPlan\(''\)\}/)
 })
 
 
