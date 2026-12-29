@@ -212,8 +212,8 @@ assert.ok(design.includes('prefers-reduced-motion:reduce') && design.includes(':
 console.log('PASS: malformed local records, stale chat selection, academic avatar persistence and accessibility regressions are checked.');
 
 // Logged-out route regression: page components must not be constructed before auth is verified.
-assert.ok(app.includes('function RoleRoute({user,role,render}') && app.includes('if(!user?.id)return <Navigate to="/login" replace/>'),'Protected role routes must redirect logged-out or invalid sessions before rendering page components.');
-for(const role of ['student','teacher','admin']) assert.ok(app.includes('role="'+role+'" render={authenticatedUser=>'),'Each role route must lazily render only after receiving an authenticated user.');
+assert.ok(app.includes('function RoleRoute({user,role,booting,render}') && app.includes('if(booting)return <AcademyLoader visible={true}/>;if(!user?.id)return <Navigate to="/login" replace/>'),'Protected role routes must wait for auth restore, then redirect logged-out or invalid sessions before rendering page components.');
+for(const role of ['student','teacher','admin']) assert.ok(app.includes('role="'+role+'" booting={booting} render={authenticatedUser=>'),'Each role route must share the restore gate and lazily render only after receiving an authenticated user.');
 assert.ok(app.includes('chatThreads[studentChatKey]||[]') && app.includes('chatThreads[teacherChatKey]||[]'),'Student and teacher chat messages must read the exact paired thread.');
 assert.ok(app.includes('sendAcademyChatMessage({studentId,teacherId,body:clean})') && app.includes('loadAcademyChatMessages(studentId,teacherId)') && app.includes('[studentChatKey]') && app.includes('[teacherChatKey]'),'Authenticated chat must load and send against the verified student/teacher pair while demo threads remain pair-keyed.');
 assert.ok(!app.includes('<Protected user={user} role="teacher"><TeacherPage user={user!}') && !app.includes('<Protected user={user} role="admin"><AdminPage user={user!}'),'Teacher and admin page props must not dereference nullable auth state before route protection.');
