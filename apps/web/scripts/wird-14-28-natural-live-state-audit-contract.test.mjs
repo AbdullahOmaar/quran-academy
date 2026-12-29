@@ -136,3 +136,21 @@ test('the provenance audit branch is explicitly excluded from every production-w
  assert.ok(writeGateLine.includes('vars.PRODUCTION_WRITE_ALLOWED_BRANCHES')&&workflow.includes('isProductionWriteAllowed'),'production-write access is fail-closed behind the centralized exact allowlist')
  assert.ok(!writeGateLine.includes(branch),'this audit branch is not implicitly granted write approval')
 })
+
+
+test('natural WIRD-14 audit fails closed before output creation or browser launch without existing owner-managed identities',()=>{
+ const credentialGuard=script.indexOf("if(missing.length)throw new Error('Natural live-state audit requires existing owner-managed role credentials:")
+ const outputCreation=script.indexOf('await fs.mkdir(output')
+ const browserLaunch=script.indexOf('await chromium.launch')
+ assert.ok(credentialGuard>=0,'missing owner-managed identities must produce an explicit fail-closed guard')
+ assert.ok(outputCreation>credentialGuard,'credential preflight must run before creating an evidence output directory')
+ assert.ok(browserLaunch>credentialGuard,'credential preflight must run before launching Chromium')
+ for(const role of ['STUDENT','TEACHER','ADMIN']){
+  assert.ok(script.includes('LIVE_DEMO_'+role+'_EMAIL'),'missing existing '+role.toLowerCase()+' email prerequisite')
+  assert.ok(script.includes('LIVE_DEMO_'+role+'_PASSWORD'),'missing existing '+role.toLowerCase()+' password prerequisite')
+ }
+ assert.match(script,/const missing=roles\.flatMap\(/)
+ assert.match(script,/authenticated_supabase/)
+ assert.match(script,/productionWrites:0/)
+ assert.match(script,/productionDeletes:0/)
+})
