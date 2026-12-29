@@ -254,7 +254,7 @@ test('production QA proves admin-managed packages on exact live production at mo
   assert.match(plansProof,/sessions:8/);
   assert.match(plansProof,/sessions:12/);
   assert.match(plansProof,/sessions:16/);
-  assert.match(plansProof,/new Set\\(names\\)\\.size!==3/);
+  assert.match(plansProof,/new Set\(names\)\.size!==3/);
   assert.match(plansProof,/stablePlanFingerprint/);
   assert.ok(plansProof.includes('live-home-plans-390.png'));
   assert.ok(plansProof.includes('live-home-plans-1440.png'));
