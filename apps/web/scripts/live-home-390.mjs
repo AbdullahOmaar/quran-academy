@@ -172,7 +172,9 @@ try {
 
   const loginResponse = await page.goto(origin + '/login', { waitUntil: 'networkidle', timeout: 45000 });
   if (!loginResponse || loginResponse.status() !== 200) throw new Error('Live /login did not return HTTP 200: ' + loginResponse?.status());
-  await page.locator('.login-card').waitFor({ state: 'visible' });
+  // React may hydrate after the network becomes idle; wait for the app root before querying its login form.
+  await page.locator('#root > *').first().waitFor({ state: 'visible', timeout: 20000 });
+  await page.locator('.login-card').waitFor({ state: 'visible', timeout: 20000 });
   const login = await page.evaluate(() => ({
     lang: document.documentElement.lang, dir: document.documentElement.dir,
     width: innerWidth, documentWidth: document.documentElement.scrollWidth,
