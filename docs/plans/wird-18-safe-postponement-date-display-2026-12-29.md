@@ -33,7 +33,9 @@ Render valid postponement dates consistently in the current locale, and replace 
    - Preserve existing ordering/deduplication and input-immutability coverage.
 4. `apps/web/scripts/teacher-postponement-triage-contract.test.mjs`
    - Assert the component uses the guarded helper for both original and proposed dates and does not construct dates inline.
-5. This plan remains the first branch commit, before any implementation changes.
+5. `.github/workflows/live-production-role-mushaf.yml` — add this exact branch to the exact-merge-SHA UI/UX-only post-deploy resolver and selector, so the post-merge run cannot fall back to the full production lifecycle. Keep the default PR lane read-only and all owner credentials/session IDs blank.
+6. `apps/web/scripts/live-production-role-mushaf-workflow.test.mjs` — assert exact branch inclusion in both post-deploy resolver and UI/UX-only case, while preserving all other branch and lifecycle guards.
+7. This plan remains the first branch commit, before any implementation changes. The workflow addition is a safety-routing requirement discovered during read-only preflight.
 
 ## Validation and acceptance
 
