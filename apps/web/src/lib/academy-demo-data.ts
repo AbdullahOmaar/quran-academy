@@ -70,3 +70,14 @@ export const initialWirdEntries:WirdEntry[]=[
 {id:'wird-4',student:'عمر خالد',studentId:'s3',sessionId:'session-lastweek-3',d:seedDate(-5),s:'سورة الملك',r:'الآيات ١–١٠',v:'جيد جدًا',n:'يحتاج إلى ربط خواتيم الآيات.',h:'مراجعة الآيات ٦–١٠.'},
 {id:'wird-5',student:'ليلى أحمد',studentId:'s6',sessionId:'session-lastweek-4',d:seedDate(-4),s:'نور البيان',r:'الحروف المتشابهة',v:'جيد',n:'تحسن تدريجي في التمييز بين الضاد والظاء.',h:'تدريب قراءة يومي لمدة عشر دقائق.'}
 ];
+
+export const demoSessionTitleTranslations:Record<string,string>={
+ 'مراجعة سورة البقرة وإتقان المدود':'Al-Baqarah review & madd',
+ 'تسميع ومراجعة الورد اليومي':'Daily wird recitation & review',
+ 'نور البيان وتأسيس القراءة':'Noor Al-Bayan reading',
+ 'حفظ سورة آل عمران':'Aal-Imran memorization',
+ 'مراجعة الحروف والكلمات':'Letters and words review',
+ 'تسميع سورة الفاتحة وأوائل البقرة':'Al-Fatihah & Al-Baqarah recitation',
+ 'مراجعة سورة الملك':'Al-Mulk review',
+ 'تأسيس القراءة — الحروف المتشابهة':'Similar-letter reading'
+};
