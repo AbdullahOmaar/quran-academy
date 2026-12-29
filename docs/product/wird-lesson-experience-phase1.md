@@ -57,3 +57,11 @@ The lesson card is a compact summary: title, teacher, date/time, duration, mode,
 - Dedicated pages preserve navigation/back behavior and do not overflow on mobile.
 - Every visible filter demonstrably changes results; otherwise it is removed.
 - No changes to prices, demo account credentials, live session rows, or production auth before owner approval.
+
+
+## Evidence note — WIRD-14 focused learning-route audit (2026-12-29)
+
+- PR #492 adds a read-only evidence follow-through for the existing `/<role>/learning` routes. The candidate-preview audit covers student/teacher/admin at 390×844 and 1440×1000, existing reversible section disclosures, mobile end-scroll clearance above the persistent bottom navigation, and desktop geometry.
+- The initial candidate run is archived in [PR #492 live-production-qa artifact 18159497299](https://github.com/AbdullahOmaar/quran-academy/actions/runs/52557069292/artifacts/18159497299). All six captures were explicitly `demo_ui_only_BLOCKED_OWNER` / `candidate-preview-ui-only`; no authenticated role credentials or production mutations were used.
+- This is a QA evidence improvement, not a product feature completion or authenticated production proof. WIRD-14 remains PARTIAL until a natural backend error is observed in an owner-approved authenticated environment. Do not use injected failures or local fixtures as natural backend evidence.
+- Preserve the Quran-first flow, existing shell and role model, Nusuk as the interaction-quality reference, compact forms as Bottom Sheets beneath the persistent pressable bottom bar, crowded workflows as pages, and owner-managed dynamic prices. No landing, price, account, session, or runtime behavior was changed.
