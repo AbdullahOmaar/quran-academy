@@ -50,3 +50,12 @@ Scope: one grouped batch, read-only live verification plus the highest eligible 
 - The failing step from run `52628625928` is explained by source/log/artifact evidence, not guesswork.
 - Any source fix has a focused regression test proving fail-before/pass-after; complete project check/build and all required CI checks are terminal SUCCESS on the final exact PR head.
 - One evidence comment is published with exact-head identifiers, artifacts/digests and explicit SKIPPED/BLOCKED items. Boss verdict remains the merge gate.
+
+
+## Confirmed failure diagnosis and bounded correction — 2026-12-30
+
+- Full log for failed post-merge run `52628625928`, job `162861021186`, shows the exact failure: `locator.waitFor: Timeout 30000ms exceeded` waiting for `.login-card` at `apps/web/scripts/live-home-390.mjs:175`. The step had already received HTTP 200 from `/login`; it did not fail the public assessment Bottom Sheet assertions.
+- Independent exact-production verification in PR run `52629064943`, job `162862594596`, ran `live-production-readiness.mjs` and passed on exact SHA `14a64aeec33952ace42dab8622c0bb94e1c09bb6`: deployed SHA matched; `/assets/index-Gswb5MP2.js` returned HTTP 200; Home and `/login` passed at 390px and 1440px; document/body widths matched each viewport; approved hero matched; live admin-managed catalogue contained 8/$40, 12/$55, 16/$70; three quick-access buttons were observed only (no clicks/authentication); rawBackendError=false; consoleErrors=[]; runtimeErrors=[]; authentication=none; productionWrites=0; productionDeletes=0; supabaseMutations=[]. Strict console mode was false, so do not claim strict-console verification.
+- This establishes that the public login UI was present in the exact production release; the failed 390px script was missing the React-root hydration wait after navigating to `/login`. The production app and login UI are not changed.
+- Bounded fix on this same branch: wait for visible `#root > *` before waiting for `.login-card`, with an explicit 20-second bound; reduce the form-selector timeout to the same bound. Add a contract assertion in `bottom-sheet-contract.test.mjs` that the login-root wait precedes the login-card wait. No selector weakening, production changes, or rerun-as-fix.
+- The remaining 20/7/2 rows are unchanged. Owner-controlled partials and blocked rows remain unpromoted. Candidate preview evidence remains distinct from authenticated production proof.
