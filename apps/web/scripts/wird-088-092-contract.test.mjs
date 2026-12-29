@@ -142,6 +142,14 @@ test('WIRD-088 teacher calendar fallback proof selects the localized student nam
  assert.match(calendar,/text\.includes\(student\) && text\.includes\(title\)/);
 });
 
+test('WIRD-088 preview calendar renders seeded demo lesson titles in English',()=>{
+ const calendar=read('./teacher-calendar-metadata.mjs');
+ assert.match(calendar,/Daily wird recitation & review/);
+ assert.match(calendar,/Aal-Imran memorization/);
+ assert.match(calendar,/missingSeededTranslations/);
+ assert.match(calendar,/PASS English seeded demo session titles/);
+});
+
 test('WIRD-088 English session summaries translate known Arabic titles and names',()=>{
  assert.equal(sessions.safeSessionText('حفظ ومراجعة سورة البقرة','Untitled class'),'Memorization and review of Surah Al-Baqarah');
  assert.equal(sessions.safeSessionText('مريم علي','Unknown student'),'Mariam Ali');
