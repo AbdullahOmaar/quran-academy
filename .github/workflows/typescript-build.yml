@@ -81,6 +81,19 @@ jobs:
           cat /tmp/wird-preview.log
           exit 1
         working-directory: apps/web
+      - name: Capture WIRD-17 teacher waiting state in local preview only
+        run: node scripts/wird-17-teacher-waiting-dark.mjs
+        working-directory: apps/web
+        env:
+          WIRD_PREVIEW_URL: http://127.0.0.1:4173
+      - name: Upload WIRD-17 local dark waiting-state fixture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wird17-teacher-waiting-dark
+          path: apps/web/artifacts/wird-17-teacher-waiting-dark/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Verify student, teacher and admin quick access at 390px
         run: node scripts/wird-091-quick-access-390.mjs
         working-directory: apps/web
