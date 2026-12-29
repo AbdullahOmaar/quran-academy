@@ -88,7 +88,8 @@ test('WIRD-100 labels retain translation keys and intentional short primary vari
 test('WIRD-101 app shell renders the same drawer and four primary links with role guards intact', () => {
   assert.match(app, /drawerNav\.map\(\(\{key,path,drawerLabel,DrawerIcon\}\)/)
   assert.match(app, /primaryNav\.map\(\(\{path,label,Icon\}\)/)
-  assert.match(app, /function RoleRoute\(\{user,role,render\}/)
+  assert.match(app, /function RoleRoute\(\{user,role,booting,render\}/)
+  assert.match(app, /if\(booting\)return <AcademyLoader visible=\{true\}\/>;if\(!user\?\.id\)return <Navigate to="\/login" replace\/>/)
   assert.match(app, /if\(user\.role!==role\)return <Navigate to=\{roleHomes\[user\.role\]\} replace\/>/)
   for (const role of ['student', 'teacher', 'admin']) {
     const primary = entries(roleSection(role)).filter(row => row.primaryOrder !== null)
