@@ -423,3 +423,18 @@ The post-#381 readback carries an aggregate of 20/6/3, but its item-level notes 
 - A separate exact-production verification of `553cf200` **was captured** by the #462 PR workflow `52389833939`, job `live-production-qa`. The job log at 21:33:47Z (23:33:47 Cairo) reports `expectedSha=deployedSha=553cf200...`, bundle `/assets/index-DQbzco76.js` HTTP 200, and Home/Login screenshots at 390px and 1440px. Home hero: «رحلتك مع القرآن تبدأ بوِرد»; live admin-managed plans: 8/$40, 12/$55 featured, 16/$70; all three quick-access role buttons visible only (not clicked); `rawBackendError=false`, `runtimeErrors=[]`, `authentication=none`, zero production writes/deletes/Supabase mutations, and public Home mascot count 0.
 - This post-#461-merge proof landed **after the 23:30 Cairo closeout target by about four minutes**, not before it. Therefore the accurate statement is: the deadline was missed, but the exact-head 390/1440 evidence was subsequently captured before #462 merged. It was not absent altogether. This proof is distinct from #462's own post-merge verification at `779d7b82`.
 - Exact artifacts from run `52389833939`: readiness `18087569481`, live production role/Mushaf bundle `18088653162`, and live price freshness `18090490430`. The authenticated internal role/Mushaf and natural-error steps were skipped/owner-blocked; this does not sign off internal Nusuk parity or promote any evidence-map item.
+
+
+---
+
+## متابعة ما بعد #489 — exact live release وWIRD-14 (2026-12-29)
+
+- #489 squash-merged بعد Boss PASS على الرأس الدقيق `6752fd63ed5f020c5ca75daa8708de55a4e7b6e0` (تعليق #8187132713). main/live صار `b8ec9641ec3e09c74925d7ca85256632cfe434d9`، version `2.0.0`.
+- Cloudflare deploy `52531280918` وLive public read-only QA `52531324426` انتهيا SUCCESS على SHA نفسه. `version.json` وbundle parity وHome/Login 390/1440 مثبتة في [ملحق ما بعد #489](post-489-live-and-wird14-natural-audit-guard-2026-12-29.md).
+- الباقات العامة المقروءة بقيت 8/$40 و12/$55 و16/$70 USD؛ `rawBackendError=false` في Home/Login؛ `consoleErrors=[]`, `runtimeErrors=[]`, و0 production writes/deletes/Supabase mutations. الأدوار visibility-only بلا نقر أو مصادقة. `strictConsoleErrors=false` ولا ندعي اجتيازه.
+- WIRD-14: أضيف عقد اختبار يحمي preflight لهويات student/teacher/admin الموجودة مسبقًا؛ يمنع إنشاء output أو تشغيل Chromium قبل وجود بيانات الأدوار الست. الاختبار المركّز 14/14 في validate run `52532607976` على الرأس السابق للتحديث التوثيقي. هذا تقدم في ضمانات التدقيق فقط، وليس backend error طبيعيًا.
+- المانع: لا توجد هويات أدوار مصادق عليها ومعتمدة من المالك متاحة لتشغيل natural audit. لا استخدام أو إنشاء credentials أو جلسات، ولا خطأ مصطنع. لذلك WIRD-14 يبقى PARTIAL.
+- خريطة الأدلة تبقى **20 PROVEN / 7 PARTIAL / 2 BLOCKED**؛ لا ترقية لأي جزئية. WIRD-28/WIRD-17/WIRD-18 وغيرها كما هي.
+- Nusuk `not_signed_off`; الصفحة العامة والأسعار لم تتغير؛ لا production writes/deletes؛ #200 لم يُلمس.
+- سجل main TypeScript build `52531280992` كان لا يزال IN_PROGRESS عند 38/49 في لحظة كتابة الملحق؛ لا يُحسب نجاحًا نهائيًا.
+
