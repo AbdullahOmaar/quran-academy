@@ -1,6 +1,6 @@
 import { readLanguage } from '../i18n'
 import { formatTime } from './formatters'
-import { academyLocalDateTimeToUtc } from './timezone'
+import { academyLocalDateTimeToUtc, parseStrictPersistedInstant } from './timezone'
 
 type SessionRecord = {id:string;syncSessionIds?:Record<string,string>;title:string;student:string;studentId?:string;students?:string[];studentIds?:string[];teacher:string;teacherId?:string;groupId?:string;groupName?:string;date:string;time:string;startsAt?:string;endsAt?:string;duration:number;academyTimezone?:string;mode:'online'|'in_person'|'hybrid';meetingUrl:string;meetingProvider?:'zoom'|'meet';status:'planned'|'active'|'completed'|'cancelled'}
 const uiText=(ar:string,en:string)=>readLanguage()==='en'?en:ar
@@ -17,8 +17,8 @@ export function academyDateTimeEpoch(date:string,time:string,timezone?:string){
  if(!timezone)return Number.NaN;
  try{return Date.parse(academyLocalDateTimeToUtc(date+'T'+time,timezone))}catch{return Number.NaN}
 }
-export function sessionStartEpoch(session:SessionRecord){const persisted=Date.parse(session.startsAt||'');return Number.isFinite(persisted)?persisted:academyDateTimeEpoch(session.date,session.time,session.academyTimezone)}
-export function sessionEndEpoch(session:SessionRecord){const persisted=Date.parse(session.endsAt||'');if(Number.isFinite(persisted))return persisted;const start=sessionStartEpoch(session);return Number.isFinite(start)?start+Math.max(0,Number(session.duration)||0)*60000:Number.NaN}
+export function sessionStartEpoch(session:SessionRecord){const persisted=parseStrictPersistedInstant(session.startsAt);return persisted!==null?persisted:academyDateTimeEpoch(session.date,session.time,session.academyTimezone)}
+export function sessionEndEpoch(session:SessionRecord){const persisted=parseStrictPersistedInstant(session.endsAt);if(persisted!==null)return persisted;const start=sessionStartEpoch(session);return Number.isFinite(start)?start+Math.max(0,Number(session.duration)||0)*60000:Number.NaN}
 export function isUpcomingSessionAt(session:Pick<SessionRecord,'status'>,start:number,end:number,now:number){
  if(session.status!=='planned'&&session.status!=='active')return false;
  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return false;

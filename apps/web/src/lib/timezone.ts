@@ -16,6 +16,16 @@ function validateDateOnly(value:string):Date{
  return date
 }
 
+/** Parse a persisted instant only when its calendar, clock and explicit zone are valid. */
+export function parseStrictPersistedInstant(value:unknown):number|null{
+ if(typeof value!=='string')return null
+ const match=/^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.exec(value)
+ if(!match)return null
+ try{validateDateOnly(match[1])}catch{return null}
+ const epoch=Date.parse(value)
+ return isNaN(epoch)?null:epoch
+}
+
 export function addAcademyCalendarDays(value:string,days:number):string{
  const date=validateDateOnly(value)
  if(!Number.isInteger(days))throw new Error(localize('عدد الأيام غير صالح.','The day offset is invalid.'))
